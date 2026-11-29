@@ -2637,7 +2637,7 @@ function nav(){
   var drawerHtml = '';
   if(ui.menu){
     var streamTabs = (C.id === 'ca') ? tabs : tabs.filter(function(t){
-      return ['today','papers','plan','results','log','ai','partner','settings'].indexOf(t[0]) !== -1;
+      return ['today','papers','plan','results','log','ai','partner','settings','icai'].indexOf(t[0]) !== -1;
     });
     drawerHtml = '<div class="dov" data-act="menuoff"></div><aside class="drawer"><div class="dhd"><b>'+esc(C.name)+'</b><button class="btn sec sm" data-act="menuoff" title="Close">✕</button></div>'+
       '<div style="padding:6px 10px 10px;border-bottom:1px solid var(--bd);margin-bottom:6px">'+
@@ -2710,14 +2710,16 @@ function viewOnboard(){
       ['law','Law & Legal Studies','⚖️'],
       ['edu','Education & Teaching','📚']
     ];
-    var facHtml='<div style="margin-bottom:12px">'+
-      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px">'+
+    var facHtml='<div style="margin-bottom:14px">'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+
       FAC_TABS.map(function(ft){
         var on=(curFac===ft[0]);
-        return '<button class="chip '+(on?'ok':'')+'" data-act="setonbfac" data-f="'+ft[0]+'" style="cursor:pointer;font-size:12px;white-space:nowrap;padding:6px 12px;border:1px solid '+(on?'var(--ok)':'var(--bd)')+';background:'+(on?'rgba(16,185,129,.15)':'var(--card)')+';color:'+(on?'var(--ok)':'var(--tx)')+'">'+ft[2]+' '+esc(ft[1])+'</button>';
+        return '<button class="pill-btn '+(on?'on':'')+'" data-act="setonbfac" data-f="'+ft[0]+'" style="cursor:pointer;padding:7px 14px;border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;'+(on?'background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;box-shadow:0 2px 8px rgba(79,70,229,.3);':'background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500;')+'">'+
+          '<span>'+ft[2]+'</span> <span>'+esc(ft[1])+'</span>'+
+        '</button>';
       }).join('')+
       '</div>'+
-      '<input type="text" data-chg="onbdegq" placeholder="🔍 Search degree (e.g. BPT, B.Pharm, B.Tech, B.Com, Nursing, Law, Civil, Agri)..." value="'+esc(ui.onbDegQ||'')+'" style="width:100%">'+
+      '<input type="text" data-chg="onbdegq" placeholder="🔍 Search degree (e.g. BPT, B.Pharm, B.Tech, B.Com, Nursing, Law, Civil, Agri)..." value="'+esc(ui.onbDegQ||'')+'" style="width:100%;padding:10px 14px;border-radius:12px;font-size:13.5px">'+
       '</div>';
     
     var filtered=courseLvls.filter(function(k){
@@ -2744,8 +2746,12 @@ function viewOnboard(){
       '</div>';
     }
   } else {
-    lv='<div class="opt" data-lv>'+courseLvls.map(function(k){
-      return '<label style="color:var(--tx);font-weight:500"><input type="radio" name="lv" data-ob="level" value="'+k+'"'+(o.level===k?' checked':'')+'> '+LEVELS[k].name+'</label>';
+    lv='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px" data-lv>'+courseLvls.map(function(k){
+      var sel=(o.level===k);
+      return '<label class="card" style="margin:0;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-color:'+(sel?'var(--ac)':'var(--bd)')+';background:'+(sel?'var(--ac2)':'var(--card)')+';transition:all .15s ease">'+
+        '<input type="radio" name="lv" data-ob="level" value="'+k+'"'+(sel?' checked':'')+' style="margin:0">'+
+        '<div style="font-weight:600;font-size:13.5px;color:'+(sel?'var(--ac)':'var(--tx)')+'">'+esc(LEVELS[k].name)+'</div>'+
+      '</label>';
     }).join('')+'</div>';
   }
 
@@ -7046,7 +7052,7 @@ function render(){
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
   var curCourseId = courseOf(P).id;
-  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt','icai'];
+  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt'];
   if(curCourseId !== 'ca' && caOnlyTabs.indexOf(ui.tab) !== -1){
     ui.tab = 'today';
   }
@@ -7150,7 +7156,7 @@ function act(a,d){
     if(nP){
       ui.course=courseOf(nP).id;
       if(ui.course!=='ca'){
-        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','nt','yt','icai'];
+        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','nt','yt'];
         if(caOnlyTabs.indexOf(ui.tab)!==-1)ui.tab='today';
       }
     }
