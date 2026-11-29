@@ -273,13 +273,13 @@
 
       <section class="st-lp-hero" id="top">
         <div>
-          <span class="st-pill">● CA • CS • CMA • School (CBSE & RBSE) • College (B.Tech, B.Com Hons, BCA, BBA, B.Sc, BA, MBA)</span>
+          <span class="st-pill">● CA • CS • CMA • Gov & Defense (UPSC, RAS, CDS, REET, SSC) • Med & Engg (NEET, JEE) • College & School</span>
           <h1 class="st-h1">${LANG === "hi"
             ? "Har Exam Pass Karne Ka <span>Smart Study System.</span>"
             : "One Platform. <span>Every Ambition.</span>"}</h1>
           <p class="st-sub">${LANG === "hi"
-            ? "Studify CA, Studify CS, Studify CMA, Studify School (CBSE & RBSE) aur Studify College (B.Tech, B.Com Hons, BCA, B.Sc, BA, MBA) — har exam aur degree ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
-            : "Dedicated study suites for CA, CS, CMA, School (CBSE & RBSE), and College Degrees (B.Tech, B.Com Hons, BCA, BBA, B.Sc, BA, MBA). Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
+            ? "Studify CA, CS, CMA, Gov & Defense (UPSC, RAS, CDS, REET), Med & Engg (NEET, JEE), College aur School — har stream ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
+            : "Dedicated study suites for CA, CS, CMA, Gov & Defense (UPSC, RAS, CDS, REET, SSC), Med & Engg (NEET, JEE), College, and School. Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
           
           <div class="st-suites-wrap" id="st-suites" style="margin:20px 0 16px">
             <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--lp-tx)">Choose Your Dedicated Study Suite:</div>
@@ -303,16 +303,28 @@
                 <button class="btn sm" data-act="startwithcourse" data-c="cma" style="width:100%">Enter CMA Suite →</button>
               </div>
               <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
-                <div style="font-size:26px">🎒</div>
-                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify School</b>
-                <div class="mut" style="font-size:11px;margin-bottom:10px">CBSE & RBSE • Classes 5th, 8th, 9th, 10th, 11th, 12th & CUET</div>
-                <button class="btn sm" data-act="startwithcourse" data-c="school" style="width:100%">Enter School Suite →</button>
+                <div style="font-size:26px">🏛️</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify Gov & Defense</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">UPSC • RAS • CDS • NDA • REET • SSC</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="gov" style="width:100%">Enter Gov Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">🔬</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify Med & Engg</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">NEET UG (Medical) • JEE Main & Adv</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="med_eng" style="width:100%">Enter Med/Engg →</button>
               </div>
               <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
                 <div style="font-size:26px">🎓</div>
                 <b style="font-size:15px;display:block;margin:4px 0 2px">Studify College</b>
-                <div class="mut" style="font-size:11px;margin-bottom:10px">B.Tech • B.Com (Hons) • BCA • BBA • B.Sc • BA • MBA • M.Com</div>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">B.Tech • B.Com Hons/BAF • BCA/MCA • B.Sc • BA • Law • MBA</div>
                 <button class="btn sm" data-act="startwithcourse" data-c="college" style="width:100%">Enter College Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">🎒</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify School</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">CBSE & RBSE • Classes 5th, 8th, 9th, 10th, 11th, 12th & CUET</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="school" style="width:100%">Enter School Suite →</button>
               </div>
             </div>
           </div>
