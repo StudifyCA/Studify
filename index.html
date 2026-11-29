@@ -2181,7 +2181,7 @@ function directOK(type,pct){
 function canStart(o){
   if(!o||!o.level)return {ok:true,msg:''};
   // Admin / Team / Owner / Local test mode ALWAYS has unrestricted access
-  if(cloud.isAdmin||cloud.isTeam||cloud.isOwner||(typeof window!=='undefined'&&window.__st_adm)||(o.name&&/harsh|studify|admin|owner|test/i.test(o.name)))return {ok:true,msg:''};
+  if(cloud.isAdmin||cloud.isTeam||cloud.isOwner||(typeof window!=='undefined'&&window.__st_adm))return {ok:true,msg:''};
 
   if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||
      o.level==='bcom'||o.level==='bcom_h'||o.level==='baf'||o.level==='bbi'||o.level==='bfm'||
@@ -5069,7 +5069,9 @@ function saveCourseStatus(s){
   s.ca=true; // CA is core and always enabled
   try{localStorage.setItem(C_ENABLE_KEY,JSON.stringify(s));}catch(e){}
   if(cloud.client&&cloud.isAdmin){
-    cloud.client.from('app_config').upsert({key:'courses_enabled',value:s}).catch(function(){});
+    cloud.client.rpc('admin_set_course_status',{p_status:s}).catch(function(){
+      cloud.client.from('app_config').upsert({key:'courses_enabled',value:s}).catch(function(){});
+    });
   }
 }
 function setCourseEnabled(cid,val){
