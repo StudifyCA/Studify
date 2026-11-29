@@ -1014,10 +1014,131 @@ function icsText(hhmm,url){
   var n=new Date(),day=''+n.getFullYear()+p2(n.getMonth()+1)+p2(n.getDate()),hm=String(hhmm||'06:30').replace(':','');
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Studify CA//EN','BEGIN:VEVENT','UID:studyos-daily@studyos','DTSTAMP:'+stamp,'DTSTART:'+day+'T'+hm+'00','DURATION:PT30M','RRULE:FREQ=DAILY','SUMMARY:Studify CA: open today\'s plan','DESCRIPTION:'+url,'URL:'+url,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Study time','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
 }
+function streamTargetOptions(cid, lvl, curDate){
+  var dNow=new Date();
+  var yr=dNow.getFullYear();
+  if(cid==='school'){
+    return {
+      secTitle:'3. Exam target & date sheet',
+      label:'Target School Exam',
+      hint:'Select your school or board exam date from your date sheet.',
+      options:[
+        {label:'Annual Board / Final Exam (Feb - Mar '+(yr+1)+')',date:(yr+1)+'-02-15'},
+        {label:'Pre-Board Exam (Dec '+yr+' - Jan '+(yr+1)+')',date:yr+'-12-15'},
+        {label:'Half-Yearly / Mid-Term Exam (Sep '+(yr+1)+')',date:(yr+1)+'-09-15'},
+        {label:'Annual Board Exam (Feb - Mar '+(yr+2)+')',date:(yr+2)+'-02-15'},
+        {label:'Custom Date from Date Sheet',date:curDate||((yr+1)+'-03-01')}
+      ]
+    };
+  }
+  if(cid==='college'){
+    return {
+      secTitle:'3. Exam term & semester timetable',
+      label:'Exam Session / Semester',
+      hint:'Adjust this date to match your university semester / annual exam timetable.',
+      options:[
+        {label:'Even Semester Exams (May - June '+(yr+1)+')',date:(yr+1)+'-05-15'},
+        {label:'Odd Semester Exams (Nov - Dec '+yr+')',date:yr+'-12-01'},
+        {label:'Annual University Exam (April - May '+(yr+1)+')',date:(yr+1)+'-05-01'},
+        {label:'Odd Semester Exams (Nov - Dec '+(yr+1)+')',date:(yr+1)+'-12-01'},
+        {label:'Custom Date from College Timetable',date:curDate||((yr+1)+'-05-15')}
+      ]
+    };
+  }
+  if(cid==='gov'){
+    var opts=[];
+    if(lvl==='upsc'){
+      opts.push({label:'UPSC Civil Services Prelims (May '+(yr+1)+')',date:(yr+1)+'-05-23'});
+      opts.push({label:'UPSC Civil Services Mains (Sep '+(yr+1)+')',date:(yr+1)+'-09-18'});
+    }else if(lvl==='ras'){
+      opts.push({label:'RAS Prelims Exam ('+(yr+1)+')',date:(yr+1)+'-10-15'});
+      opts.push({label:'RAS Mains Examination ('+(yr+1)+')',date:(yr+1)+'-06-20'});
+    }else if(lvl==='cds'){
+      opts.push({label:'CDS Exam 1 (April '+(yr+1)+')',date:(yr+1)+'-04-18'});
+      opts.push({label:'CDS Exam 2 (September '+(yr+1)+')',date:(yr+1)+'-09-05'});
+    }else if(lvl==='nda'){
+      opts.push({label:'NDA Exam 1 (April '+(yr+1)+')',date:(yr+1)+'-04-18'});
+      opts.push({label:'NDA Exam 2 (September '+(yr+1)+')',date:(yr+1)+'-09-05'});
+    }else if(lvl==='reet'){
+      opts.push({label:'REET Examination Cycle ('+(yr+1)+')',date:(yr+1)+'-07-25'});
+    }else if(lvl==='ssc_cgl'){
+      opts.push({label:'SSC CGL Tier-1 Exam ('+(yr+1)+')',date:(yr+1)+'-09-15'});
+    }else{
+      opts.push({label:'Bank PO / Clerk Prelims ('+(yr+1)+')',date:(yr+1)+'-08-20'});
+    }
+    opts.push({label:'Custom Date from Notification',date:curDate||((yr+1)+'-05-20')});
+    return {
+      secTitle:'3. Target exam & notification schedule',
+      label:'Target Exam Cycle',
+      hint:'Set your exam date as per official recruitment notification.',
+      options:opts
+    };
+  }
+  if(cid==='med_eng'){
+    var opts=[];
+    if(lvl==='neet'){
+      opts.push({label:'NEET UG Exam (First Sunday of May '+(yr+1)+')',date:(yr+1)+'-05-02'});
+      opts.push({label:'NEET UG Exam (May '+(yr+2)+')',date:(yr+2)+'-05-07'});
+    }else{
+      opts.push({label:'JEE Main Session 1 (January '+(yr+1)+')',date:(yr+1)+'-01-24'});
+      opts.push({label:'JEE Main Session 2 (April '+(yr+1)+')',date:(yr+1)+'-04-06'});
+      opts.push({label:'JEE Advanced (May/June '+(yr+1)+')',date:(yr+1)+'-05-28'});
+    }
+    opts.push({label:'Custom Date from NTA Schedule',date:curDate||((yr+1)+'-05-02')});
+    return {
+      secTitle:'3. Target entrance & test session',
+      label:'Target Entrance Session',
+      hint:'Set your scheduled exam date from NTA announcement.',
+      options:opts
+    };
+  }
+  if(cid==='cs'){
+    return {
+      secTitle:'3. ICSI exam session & schedule',
+      label:'ICSI Exam Session',
+      hint:'Set as per ICSI official June / December exam schedule.',
+      options:[
+        {label:'June '+(yr+1)+' Session',date:(yr+1)+'-06-01'},
+        {label:'December '+(yr+1)+' Session',date:(yr+1)+'-12-21'},
+        {label:'June '+(yr+2)+' Session',date:(yr+2)+'-06-01'},
+        {label:'Custom Exam Date',date:curDate||((yr+1)+'-06-01')}
+      ]
+    };
+  }
+  if(cid==='cma'){
+    return {
+      secTitle:'3. ICMAI exam term & schedule',
+      label:'ICMAI Exam Term',
+      hint:'Set as per ICMAI official June / December term schedule.',
+      options:[
+        {label:'June '+(yr+1)+' Term',date:(yr+1)+'-06-11'},
+        {label:'December '+(yr+1)+' Term',date:(yr+1)+'-12-10'},
+        {label:'June '+(yr+2)+' Term',date:(yr+2)+'-06-11'},
+        {label:'Custom Exam Date',date:curDate||((yr+1)+'-06-11')}
+      ]
+    };
+  }
+  return null;
+}
+
 function onbDate(o){
-  var gs=o.level==='foundation'?['ALL']:[o.g1?'G1':null,o.g2?'G2':null].filter(Boolean);
-  var d=icaiStart(o.level,gs,aLabel(o.idx));
-  o.date=d||iso(aDate(o.idx));o.auto=true;o.hasIcai=!!d;
+  var c=(o&&o.course)||(o&&o.level&&LEVELS[o.level]&&LEVELS[o.level].course)||'ca';
+  if(c==='ca'){
+    var gs=o.level==='foundation'?['ALL']:[o.g1?'G1':null,o.g2?'G2':null].filter(Boolean);
+    var d=icaiStart(o.level,gs,aLabel(o.idx));
+    o.date=d||iso(aDate(o.idx));o.auto=true;o.hasIcai=!!d;
+    return;
+  }
+  var stTarget=streamTargetOptions(c, o.level, o.date);
+  if(stTarget&&stTarget.options&&stTarget.options.length){
+    var sIdx=(typeof o.sessionIdx==='number'&&o.sessionIdx>=0&&o.sessionIdx<stTarget.options.length)?o.sessionIdx:0;
+    o.sessionIdx=sIdx;
+    if(!o.date||o.auto){
+      o.date=stTarget.options[sIdx].date;
+      o.auto=true;
+    }
+  }
+  o.hasIcai=false;
 }
 function newProfile(o){
   var L=LEVELS[o.level],papers={};
@@ -1644,10 +1765,23 @@ function viewOnboard(){
     '<label style="font-weight:700;font-size:13.5px;margin-bottom:6px">2. Your name & level</label>'+
     '<label>Your name</label><input type="text" data-ob="name" value="'+esc(o.name)+'" placeholder="Student name">'+
     '<label>Level / Stage</label><div class="opt" data-lv>'+lv+'</div>'+jr+gr+
-    '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">3. Exam target & schedule</label>'+
-    '<label>Exam attempt</label><select data-chg="onattempt">'+nextAttemptOptions(o.idx)+'</select>'+
-    '<label>Exam start date</label><input type="date" data-ob="date" value="'+esc(o.date)+'">'+
-    '<div class="mut" style="margin-top:4px">'+(o.auto&&o.hasIcai?'Set from official schedule. It will update by itself if published.':'You can adjust this date to your exam timetable.')+'</div>'+
+    (function(){
+      if(curCourse.id==='ca'){
+        return '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">3. Exam attempt & schedule</label>'+
+          '<label>Exam attempt</label><select data-chg="onattempt">'+nextAttemptOptions(o.idx)+'</select>'+
+          '<label>Exam start date</label><input type="date" data-ob="date" value="'+esc(o.date)+'">'+
+          '<div class="mut" style="margin-top:4px">'+(o.auto&&o.hasIcai?'Set from official ICAI schedule. It will update by itself if published.':'You can adjust this date to your exam timetable.')+'</div>';
+      }
+      var stTarget=streamTargetOptions(curCourse.id, o.level, o.date);
+      var curSIdx=(typeof o.sessionIdx==='number'&&o.sessionIdx>=0&&o.sessionIdx<stTarget.options.length)?o.sessionIdx:0;
+      var optHtml=stTarget.options.map(function(opt, oi){
+        return '<option value="'+oi+'"'+(oi===curSIdx?' selected':'')+'>'+esc(opt.label)+'</option>';
+      }).join('');
+      return '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">'+esc(stTarget.secTitle)+'</label>'+
+        '<label>'+esc(stTarget.label)+'</label><select data-chg="onsession">'+optHtml+'</select>'+
+        '<label>Exam start date</label><input type="date" data-ob="date" value="'+esc(o.date)+'">'+
+        '<div class="mut" style="margin-top:4px">'+esc(stTarget.hint)+'</div>';
+    })()+
     '<label>Study hours per day you can really give</label><input type="number" min="1" max="14" step="0.5" data-ob="hours" value="'+esc(o.hours)+'">'+
     '<label>Weekly rest day</label><select data-ob="rest">'+rest+'</select>'+
     '<label>When do you study best?</label><select data-ob="ptime">'+Object.keys(PTIME).map(function(k){return '<option value="'+k+'"'+(o.ptime===k?' selected':'')+'>'+PTIME[k]+'</option>';}).join('')+'</select>'+
@@ -1748,6 +1882,7 @@ function attemptOptions(P,A,X){
   return {rows:out,pick:pick,started:started};
 }
 function attemptCard(P,A,X,compact){
+  if(courseOf(P).id!=='ca')return '';
   if(!X.study.length)return '';
   var R=attemptOptions(P,A,X);if(!R.rows.length)return '';
   var sel=R.rows.filter(function(o){return o.sel;})[0];
@@ -2567,6 +2702,7 @@ function newsList(P){
   return up.concat(past).slice(0,9);
 }
 function newsCard(P){
+  if(courseOf(P).id!=='ca')return '';
   var l=newsList(P),fd=newsFeed(P);if(!l.length&&!fd.length)return '';
   var h='<div class="card"><h3>ICAI updates</h3><div class="mut">For your level and the levels just below and above it.</div>';
   l.forEach(function(x){
@@ -2621,6 +2757,7 @@ function sylBanner(P){
   return '<div class="card"><h3>Syllabus update available</h3><div>'+esc(parts.join(', '))+'.'+(SYLINFO?' '+esc(SYLINFO):'')+'</div><div class="mut" style="margin-top:4px">Your ticks and progress are kept. Chapters you already started are never deleted.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="applysyl">Apply update</button><button class="btn sec" data-act="skipsyl">Not now</button></div></div>';
 }
 function icaiCard(P,X){
+  if(courseOf(P).id!=='ca')return '';
   var lab=aLabel(aIdx(parse(P.examDate))),e=CAL.attempts[lab],t=today();
   if(!e)return '<div class="card"><h3>ICAI dates</h3><div class="mut">ICAI has not published the '+esc(lab)+' schedule in this app yet. Your exam date is an estimate and will be corrected automatically when it is added.</div></div>';
   var h='<div class="card"><h3>ICAI schedule: '+esc(lab)+'</h3>';
@@ -3834,10 +3971,15 @@ function viewSettings(c){
   if(P.level!=='foundation'){
     html+='<label>Groups you are preparing for</label><div class="opt">'+Object.keys(L.groups).map(function(g){return '<label style="color:var(--tx)"><input type="checkbox" data-grp="'+g+'"'+(P.groups.indexOf(g)>=0?' checked':'')+'> '+L.groups[g].n+'</label>';}).join('')+'</div>';
   }
-  var icd=icaiStart(P.level,P.groups,aLabel(aIdx(parse(P.examDate))));
+  var isCa=(courseOf(P).id==='ca');
+  var icd=isCa?icaiStart(P.level,P.groups,aLabel(aIdx(parse(P.examDate)))):null;
   html+='<label>Exam start date</label><input type="date" id="st-date" value="'+esc(P.examDate)+'">';
   html+='<label>When do you study best?</label><select data-chg="ptime"><option value="">Not set</option>'+Object.keys(PTIME).map(function(k){return '<option value="'+k+'"'+(P.prefTime===k?' selected':'')+'>'+PTIME[k]+'</option>';}).join('')+'</select>';
-  html+='<div class="mut" style="margin-top:4px">'+(P.dateAuto?(icd?'Following the ICAI schedule automatically.':'Estimate. Will be corrected automatically when ICAI publishes the date.'):'Set by you. ')+(icd&&P.examDate!==icd?' ICAI date is '+esc(fmt(parse(icd)))+'. ':'')+'</div>'+(icd&&P.examDate!==icd?'<div style="margin-top:6px"><button class="btn sec sm" data-act="useicai">Use ICAI date</button></div>':'');
+  if(isCa){
+    html+='<div class="mut" style="margin-top:4px">'+(P.dateAuto?(icd?'Following the ICAI schedule automatically.':'Estimate. Will be corrected automatically when ICAI publishes the date.'):'Set by you. ')+(icd&&P.examDate!==icd?' ICAI date is '+esc(fmt(parse(icd)))+'. ':'')+'</div>'+(icd&&P.examDate!==icd?'<div style="margin-top:6px"><button class="btn sec sm" data-act="useicai">Use ICAI date</button></div>':'');
+  } else {
+    html+='<div class="mut" style="margin-top:4px">Target exam date. Update this whenever your date sheet / exam timetable is announced.</div>';
+  }
   html+='<label>Study hours per day</label><input type="number" id="st-hours" min="1" max="14" step="0.5" value="'+P.dailyHours+'">';
   html+='<label>Weekly goal (hours)</label><input type="number" id="st-wg" min="1" max="90" step="1" value="'+P.weeklyGoal+'">';
   html+='<label>Target marks per paper (used to find weak papers)</label><input type="number" id="st-target" min="40" max="100" step="1" value="'+P.target+'">';
@@ -6533,6 +6675,18 @@ function chg(k,d,el){
   if(k==='dskauto'){try{localStorage.setItem('ca_studyos_dskauto',el.checked?'1':'0');}catch(e){}try{if(DSK)DSK.setAutoStart(el.checked);}catch(e){}return;}
   if(k==='tmpaper'){ui.tm=ui.tm||{};ui.tm.k=el.value;render();return;}
   if(k==='onattempt'){if(ui.onb){ui.onb.idx=Number(el.value);onbDate(ui.onb);render();}return;}
+if(k==='onsession'){
+  if(ui.onb){
+    ui.onb.sessionIdx=Number(el.value);
+    var stInfo=streamTargetOptions(ui.onb.course, ui.onb.level, ui.onb.date);
+    if(stInfo&&stInfo.options&&stInfo.options[ui.onb.sessionIdx]){
+      ui.onb.date=stInfo.options[ui.onb.sessionIdx].date;
+      ui.onb.auto=true;
+    }
+    render();
+  }
+  return;
+}
   if(k==='residx'){if(ui.res){ui.res.idx=Number(el.value);render();}return;}
   if(k==='importfile'){
     var f=el.files&&el.files[0];if(!f)return;
