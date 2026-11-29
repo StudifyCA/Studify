@@ -253,10 +253,11 @@
 
     return `<div class="st-lp">
       <nav class="st-lp-nav">
-        <a class="st-lp-brand" href="#top"><img src="logo.jpg" alt="Studify CA"><span>Studify CA</span><span class="chip">v1</span></a>
+        <a class="st-lp-brand" href="#top"><img src="logo.jpg" alt="Studify"><span>Studify</span><span class="chip">v1</span></a>
         <div class="st-lp-links">
+          <a href="#st-suites">${LANG === "hi" ? "कोर्सेस" : "Suites"}</a>
           <a href="#st-feat">${LANG === "hi" ? "फीचर्स" : "Features"}</a>
-          <a href="#st-lv">${LANG === "hi" ? "CA लेवल्स" : "CA Levels"}</a>
+          <a href="#st-lv">${LANG === "hi" ? "लेवल्स" : "Levels"}</a>
           <a href="#st-guides">${LANG === "hi" ? "गाइड्स" : "Guides"}</a>
           <a href="#st-pricing">${LANG === "hi" ? "प्राइसिंग" : "Pricing"}</a>
           <a href="#st-faq">FAQ</a>
@@ -272,13 +273,43 @@
 
       <section class="st-lp-hero" id="top">
         <div>
-          <span class="st-pill">● ICAI CA Foundation • Intermediate • Final</span>
+          <span class="st-pill">● CA • CS • CMA • Class 11, 12 Boards & CUET</span>
           <h1 class="st-h1">${LANG === "hi"
-            ? "CA Exam Pass Karne Ka <span>Smart Study System.</span>"
-            : "Your playlist got the vibe. <span>Studify gets the grades.</span>"}</h1>
+            ? "Har Exam Pass Karne Ka <span>Smart Study System.</span>"
+            : "One Platform. <span>Every Ambition.</span>"}</h1>
           <p class="st-sub">${LANG === "hi"
-            ? "Dynamic Daily Study Plan, 1-2-7 Spaced Revision, Strict Timer + Buddy Lock, PYQ/MTP/RTP Weightage, AI Tutor aur Global CA Leaderboard — ek lightweight app mein. Offline bhi chalta hai!"
-            : "Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, Past Papers (PYQ/MTP/RTP) chapter weightage, Homework MCQ drills, and AI Tutor grounded in ICAI papers."}</p>
+            ? "Studify CA, Studify CS, Studify CMA aur Studify School — har course ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
+            : "Dedicated study suites for CA, CS, CMA, and School. Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
+          
+          <div class="st-suites-wrap" id="st-suites" style="margin:20px 0 16px">
+            <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--lp-tx)">Choose Your Dedicated Study Suite:</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">⚖️</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify CA</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">Foundation • Inter • Final</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="ca" style="width:100%">Enter CA Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">📜</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify CS</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">CSEET • Exec • Prof</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="cs" style="width:100%">Enter CS Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">📊</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify CMA</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">Found • Inter • Final</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="cma" style="width:100%">Enter CMA Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">🎒</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify School</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">Class 11, 12 & CUET</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="school" style="width:100%">Enter School Suite →</button>
+              </div>
+            </div>
+          </div>
           <div class="st-cta">
             <button class="btn" id="st-hero-up">Start Free Account →</button>
             <button class="btn sec" id="st-hero-in">Sign In</button>
