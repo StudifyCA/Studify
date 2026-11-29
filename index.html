@@ -1898,7 +1898,7 @@ function commit(){var P=cur(),nb=[];if(P){P.dirty=true;try{nb=checkBadges(P);}ca
 /* ---------- views ---------- */
 function head(P){
   var C=courseOf(P);
-  var opts=S.profiles.map(function(p){return '<option value="'+p.id+'"'+(P&&p.id===p.id?' selected':'')+'>'+esc(p.name)+' \u2022 '+esc(LEVELS[p.level]?LEVELS[p.level].name:p.level)+(p.archived?' (done)':'')+'</option>';}).join('');
+  var opts=S.profiles.map(function(p){return '<option value="'+p.id+'"'+(P&&p.id===P.id?' selected':'')+'>'+esc(p.name)+' \u2022 '+esc(LEVELS[p.level]?LEVELS[p.level].name:p.level)+(p.archived?' (done)':'')+'</option>';}).join('');
   return '<header>'+(S.profiles.length?'<button class="btn sec sm" data-act="menu" title="Menu" style="position:relative;font-size:18px;padding:6px 10px">\u2630'+(gcUnread()>0?'<i class="ndot" style="top:2px;left:auto;right:2px"></i>':'')+'</button>':'')+'<img src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px"><h1>'+esc(C.name)+'</h1><button class="chip" data-act="opencourseswitcher" style="cursor:pointer;border:0;font-weight:700;margin-left:2px;background:var(--ac2);color:var(--ac)" title="Switch course">'+esc(C.short)+' ▾</button>'+(S.profiles.length?'<select data-chg="prof">'+opts+'</select>':'')+
     '<button class="btn sec sm" data-act="newprof" title="Add profile">\uff0b</button>'+
     '<button class="btn sec sm" data-act="lang" title="Language">\ud83c\udf10</button><button class="btn sec sm" data-act="theme" title="Theme">\u25d0</button></header>'+
@@ -7018,7 +7018,7 @@ function chg(k,d,el){
   if(k==='libq'){ui.libQ=el.value;render();return;}
   if(k==='apm'){var ri=Number(d&&d.i);if(ui.apSug&&ui.apSug.rows[ri]){var vv=Number(el.value);ui.apSug.rows[ri].m=isFinite(vv)&&vv>=0?vv:0;renderKeep();}return;}
   var P=cur();
-  if(k==='prof'){S.active=el.value;ui.res=null;ui.modal=null;save();render();return;}
+  if(k==='prof'){S.active=el.value;var nP=cur();if(nP)ui.course=courseOf(nP).id;ui.res=null;ui.modal=null;save();render();return;}
   if(k==='kbu'){ui.kbU=!!el.checked;return;}
   if(k==='accset'){ACC[d.k]=!!el.checked;accSave();renderKeep();return;}
   if(k==='xdtog'){var Px=cur(),Xx=xdS(Px),itx=Xx.items[Number(d.i)];if(itx){itx.done=!!el.checked;Px.dirty=true;commit();}return;}
