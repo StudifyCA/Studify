@@ -1904,7 +1904,7 @@ function head(P){
     cloudBadge()+offBanner()+(storageOK?'':'<div class="warnbox">Your browser is blocking saving. Data will be lost when you close this page. Use Settings \u2192 Export backup often.</div>');
 }
 var navHid=false,navY=0;
-(function(){var tick=false;window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;if(window.__noNavHide)return;var y=window.pageYOffset||0,d=y-navY;var n=document.querySelector('nav');
+(function(){var tick=false;window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;if(window.__noNavHide||!ui.menu)return;var y=window.pageYOffset||0,d=y-navY;var n=document.querySelector('.drawer');
   if(y<40||d<-8){if(navHid){navHid=false;if(n)n.classList.remove('nvh');}navY=y;}
   else if(d>12){if(!navHid){navHid=true;if(n)n.classList.add('nvh');}navY=y;}
 });},{passive:true});})();
@@ -3237,7 +3237,7 @@ function viewPapers(c){
           if(g&&g!==lastG&&gc[g].n>1)html+='<div class="row sp" style="margin-top:12px"><b>'+esc(g)+'</b><span class="mut">'+gc[g].d+' / '+gc[g].n+' done</span></div>';
           lastG=g;
           var nx=(ch.revs||[]).filter(function(r){return !r.done;}).sort(function(a,b){return a.due<b.due?-1:1;})[0];
-          html+='<div class="ch" style="'+(g&&gc[g].n>1?'margin-left:10px':'')+'"><span class="nm">'+esc(gc[g]&&gc[g].n>1?lblOf(ch):ch.name)+(ch.removed?' <span class="chip warn">Removed by ICAI</span>':'')+(nx?'<div class="mut" style="font-size:12px">next revision '+fmt(parse(nx.due))+'</div>':'')+'</span>'+
+          html+='<div class="ch" style="'+(g&&gc[g].n>1?'margin-left:10px':'')+'"><span class="nm">'+esc(gc[g]&&gc[g].n>1?lblOf(ch):ch.name)+(ch.removed?' <span class="chip warn">'+(courseOf(P).id==='ca'?'Removed by ICAI':(courseOf(P).id==='school'?'Rationalised / Deleted':'Removed'))+'</span>':'')+(nx?'<div class="mut" style="font-size:12px">next revision '+fmt(parse(nx.due))+'</div>':'')+'</span>'+
             '<select data-chg="chstatus" data-k="'+k+'" data-c="'+ch.id+'"><option value="todo"'+(ch.status==='todo'?' selected':'')+'>To do</option><option value="learning"'+(ch.status==='learning'?' selected':'')+'>Learning</option><option value="done"'+(ch.status==='done'?' selected':'')+'>Done</option></select>'+
             '<select data-chg="chconf" data-k="'+k+'" data-c="'+ch.id+'" title="Confidence">'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(ch.conf===n?' selected':'')+'>Conf '+n+'</option>';}).join('')+'</select>'+
             (ch.unit?'':'<button class="btn sec sm" data-act="splitch" data-k="'+k+'" data-c="'+ch.id+'" title="Split this chapter into units">Units</button>')+
@@ -4412,8 +4412,15 @@ function switchProfileLevel(P, newLevel){
     P.hist[oldL]=P.hist[oldL].concat(P.attempts);
     P.attempts=[];
   }
-  var idx=defaultAttemptIdx();
-  P.examDate=iso(aDate(idx));
+  if(L.course==='ca'){
+    var idx=defaultAttemptIdx();
+    P.examDate=iso(aDate(idx));
+  } else {
+    var stTarget=streamTargetOptions(L.course, newLevel, P.examDate);
+    if(stTarget&&stTarget.options&&stTarget.options[0]){
+      P.examDate=stTarget.options[0].date;
+    }
+  }
   P.dirty=true;
   commit();
 }
@@ -4694,7 +4701,7 @@ function qrSavePdf(){
 /* ===== v1.8: accessibility + exam-day checklist + error types ===== */
 var ACC={lh:false,hc:false,rm:false,tts:false};
 try{var _a=JSON.parse(localStorage.getItem('studify-acc')||'null');if(_a)ACC=Object.assign(ACC,_a);}catch(e){}
-function accApply(){var h=document.documentElement;h.classList.toggle('acc-lh',!!ACC.lh);h.classList.toggle('acc-hc',!!ACC.hc);h.classList.toggle('acc-rm',!!ACC.rm);}
+function accApply(){var h=document.documentElement;if(!h||!h.classList)return;h.classList.toggle('acc-lh',!!ACC.lh);h.classList.toggle('acc-hc',!!ACC.hc);h.classList.toggle('acc-rm',!!ACC.rm);}
 function accSave(){try{localStorage.setItem('studify-acc',JSON.stringify(ACC));}catch(e){}accApply();}
 function accSpeak(t){
   if(!window.speechSynthesis){toast('Your phone or browser cannot read aloud');return;}
@@ -6244,6 +6251,7 @@ function viewGate(){
 }
 function render(){
   var app=document.getElementById('app'),P=cur();
+  if(!app)return;
   var actC=P?courseOf(P):(ui.onb&&COURSES[ui.onb.course]?COURSES[ui.onb.course]:(ui.course&&COURSES[ui.course]?COURSES[ui.course]:COURSES.ca));
   if(actC&&actC.name)document.title=actC.name+' - Smart Study System';
   document.documentElement.dataset.theme=theme();applyFs();accApply();
@@ -6252,7 +6260,7 @@ function render(){
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
   var curCourseId = courseOf(P).id;
-  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt','icai'];
   if(curCourseId !== 'ca' && caOnlyTabs.indexOf(ui.tab) !== -1){
     ui.tab = 'today';
   }
@@ -6406,6 +6414,23 @@ function act(a,d){
   if(a==='pstab'){ui.ptab=d.s;render();window.scrollTo(0,0);return;}
   if(a==='menu'){ui.menu=true;render();return;}
   if(a==='menuoff'){ui.menu=false;render();return;}
+  if(a==='logsession'){
+    var curP=cur();
+    if(curP){
+      var defK=Object.keys(curP.papers)[0]||'';
+      ui.modal={type:'session',k:defK,min:60,ch:''};
+      render();
+    }
+    return;
+  }
+  if(a==='logblock'){
+    var curP=cur();
+    if(curP&&d&&d.k){
+      ui.modal={type:'session',k:d.k,min:Number(d.m)||45,ch:''};
+      render();
+    }
+    return;
+  }
   if(a==='tab'){navHid=false;ui.menu=false;ui.tab=d.t;if(d.t==='settings'&&d.s)ui.stab=d.s;render();window.scrollTo(0,0);if(d.t==='partner'&&cloud.user)refreshPartner();return;}
   if(a==='aiask'){aiAsk(P);return;}
   if(a==='applysyl'){var rr=applySyl(P);commit();toast(rr.added+' added'+(rr.removed?', '+rr.removed+' removed':'')+(rr.flagged?', '+rr.flagged+' marked removed':''));return;}
@@ -6847,7 +6872,7 @@ function act(a,d){
     np.prefTime=PTIME[o.ptime]?o.ptime:'';np.hist=o.hist||{};np.route=o.level==='inter'?(o.route==='direct'?'direct':'foundation'):(o.level==='final'?'passed':'start');
     if(o.level==='inter'&&o.route==='direct')np.grad={type:o.gtype,pct:o.gpct};
     if(o.fromId){var op=S.profiles.filter(function(x){return x.id===o.fromId;})[0];if(op){op.archived=true;op.dirty=true;}}
-    S.profiles.push(np);S.active=np.id;ui.onb=null;ui.tab='today';ui.res=null;commit();toast('Plan created');return;
+    S.profiles.push(np);S.active=np.id;ui.course=courseOf(np).id;ui.onb=null;ui.tab='today';ui.res=null;commit();toast('Plan created');return;
   }
   if(a==='mclose'){ui.modal=null;render();return;}
   if(a==='msave'){
