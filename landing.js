@@ -315,6 +315,7 @@
         <input type="text" id="cl-email" autocomplete="email" placeholder="you@example.com">
         <label>Password (min 6 characters)</label>
         <input type="password" id="cl-pw" autocomplete="${AUTH_MODE === "up" ? "new-password" : "current-password"}" placeholder="••••••">
+        ${AUTH_MODE === "in" ? `<div style="text-align:right;margin-top:4px"><a href="#" data-act="forgotpw" style="font-size:12px;color:var(--ac);text-decoration:none">Forgot password?</a></div>` : ""}
         ${AUTH_MODE === "up" ? `<label>Referral / Coupon Code (optional — 20% OFF + 7 days bonus)</label>
         <input type="text" id="cl-ref" maxlength="10" placeholder="e.g. CA20 or Friend Code" value="${ESC(REF_CODE)}" style="text-transform:uppercase">` : ""}
         <div class="row" style="margin-top:12px">
@@ -604,6 +605,7 @@
             <a href="#st-suites">College & School Hub</a>
             <a href="#st-pricing">Student-Friendly Pricing</a>
             <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
           </div>
         </div>
         <div>
