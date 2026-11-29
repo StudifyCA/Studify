@@ -227,15 +227,19 @@ SC_S8:{n:'Science Class 8',h:90,short:'P2'},
 SC_SST8:{n:'Social Science Class 8',h:80,short:'P3'},
 SC_EN8:{n:'English Class 8',h:60,short:'P4'},
 
-SC_M9:{n:'Mathematics Class 9',h:110,short:'P1'},
-SC_S9:{n:'Science Class 9',h:110,short:'P2'},
-SC_SST9:{n:'Social Science Class 9',h:90,short:'P3'},
-SC_EN9:{n:'English Class 9',h:70,short:'P4'},
+SC_M9:{n:'Mathematics Class 9 (Latest NCERT Rationalised)',h:110,short:'P1'},
+SC_S9:{n:'Science Class 9 (Latest NCERT Rationalised)',h:110,short:'P2'},
+SC_SST9:{n:'Social Science Class 9 (Latest NCERT 4 Books)',h:100,short:'P3'},
+SC_EN9:{n:'English Language & Literature Class 9 (Beehive & Moments)',h:70,short:'P4'},
+SC_H9:{n:'Hindi (Course A & B) Class 9 (Kshitij & Kritika)',h:70,short:'P5'},
+SC_IT9:{n:'Information Technology (Skill Code 402) Class 9',h:60,short:'P6'},
 
-SC_M10:{n:'Mathematics Class 10',h:120,short:'P1'},
-SC_S10:{n:'Science Class 10',h:120,short:'P2'},
-SC_SST10:{n:'Social Science Class 10',h:100,short:'P3'},
-SC_EN10:{n:'English Language & Literature Class 10',h:70,short:'P4'},
+SC_M10:{n:'Mathematics Class 10 (Latest NCERT Rationalised)',h:120,short:'P1'},
+SC_S10:{n:'Science Class 10 (Latest NCERT Rationalised)',h:120,short:'P2'},
+SC_SST10:{n:'Social Science Class 10 (Latest NCERT 4 Books)',h:100,short:'P3'},
+SC_EN10:{n:'English Language & Literature Class 10 (First Flight & Footprints)',h:70,short:'P4'},
+SC_H10:{n:'Hindi (Course A & B) Class 10 (Kshitij & Kritika)',h:70,short:'P5'},
+SC_IT10:{n:'Information Technology (Skill Code 402) Class 10',h:60,short:'P6'},
 
 SC_AC11:{n:'Accountancy Class 11',h:100,short:'P1'},
 SC_BS11:{n:'Business Studies Class 11',h:80,short:'P2'},
@@ -415,8 +419,8 @@ cmafinal:{course:'cma',name:'CMA Final',exempt:true,groups:{G1:{n:'Group 1',p:['
 
 c5:{course:'school',name:'Class 5 (Primary)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M5','SC_E5','SC_EN5','SC_H5']}}},
 c8:{course:'school',name:'Class 8 (Middle)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M8','SC_S8','SC_SST8','SC_EN8']}}},
-c9:{course:'school',name:'Class 9 (Foundation)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M9','SC_S9','SC_SST9','SC_EN9']}}},
-c10:{course:'school',name:'Class 10 Boards (CBSE / RBSE / State)',exempt:false,groups:{ALL:{n:'Board Subjects',p:['SC_M10','SC_S10','SC_SST10','SC_EN10','SC_RB10']}}},
+c9:{course:'school',name:'Class 9 (Foundation)',exempt:false,groups:{ALL:{n:'Latest NCERT Subjects',p:['SC_M9','SC_S9','SC_SST9','SC_EN9','SC_H9','SC_IT9']}}},
+c10:{course:'school',name:'Class 10 Boards (CBSE / RBSE / State)',exempt:false,groups:{ALL:{n:'Latest Board Subjects',p:['SC_M10','SC_S10','SC_SST10','SC_EN10','SC_H10','SC_RB10','SC_IT10']}}},
 c11:{course:'school',name:'Class 11 (Commerce & Core)',exempt:false,groups:{ALL:{n:'Core subjects',p:['SC_AC11','SC_BS11','SC_EC11','SC_EN11']}}},
 c12:{course:'school',name:'Class 12 Boards',exempt:false,groups:{ALL:{n:'Board subjects',p:['SC_AC12','SC_BS12','SC_EC12','SC_EN12']}}},
 cuet:{course:'school',name:'CUET UG (Entrance)',exempt:false,groups:{ALL:{n:'Domain + General',p:['CU_AC','CU_BS','CU_EC','CU_GT']}}},
@@ -498,20 +502,241 @@ SC_E5:['Super Senses','A Snake Charmer\'s Story','From Tasting to Digesting','Ma
 SC_EN5:['Ice-cream Man & Wonderful Waste!','Teamwork & Flying Together','My Shadow & Robinson Crusoe','Crying & My Elder Brother','Rip Van Winkle','Class Discussion & The Talkative Barber','Topsy-turvy Land & Gulliver\'s Travels','Nobody\'s Friend & The Little Bully','Sing a Song of People & Around the World','Malu Bhalu & Who Will be Ningthou?'],
 SC_H5:['राख की रस्सी','फ़सलों के त्योहार','खिलौनेवाला','नन्हा फनकार','जहाँ चाह वहाँ राह','चिट्ठी का सफ़र','डाकिए की कहानी','वे दिन भी क्या दिन थे','एक माँ की बेबसी','एक दिन की बादशाहत','चावल की रोटियाँ','गुरु और चेला','स्वामी की दादी','बाघ आया उस रात','बिशन की दिलेरी','पानी रे पानी','छोटी-सी हमारी नदी','चुनौती हिमालय की'],
 
-SC_M8:['Rational Numbers','Linear Equations in One Variable','Understanding Quadrilaterals','Data Handling','Square and Square Roots','Cube and Cube Roots','Comparing Quantities (Percentage, CI, Discount)','Algebraic Expressions and Identities','Mensuration (Area & Volume)','Exponents and Powers','Direct and Inverse Proportions','Factorisation','Introduction to Graphs'],
-SC_S8:['Crop Production and Management','Microorganisms: Friend and Foe','Coal and Petroleum','Combustion and Flame','Conservation of Plants and Animals','Reproduction in Animals','Reaching the Age of Adolescence','Force and Pressure','Friction','Sound','Chemical Effects of Electric Current','Some Natural Phenomena','Light'],
-SC_SST8:['History: How, When and Where','History: From Trade to Territory','History: Ruling the Countryside','History: Tribals and the Vision of a Golden Age','History: When People Rebel 1857','Geography: Resources','Geography: Land, Soil, Water & Wildlife','Geography: Agriculture & Industries','Civics: The Indian Constitution & Secularism','Civics: Parliament and Judiciary'],
-SC_EN8:['The Best Christmas Present in the World','The Tsunami','Glimpses of the Past','Bepin Choudhury\'s Memory','The Summit Within','This is Jody\'s Fawn','A Visit to Cambridge','A Short Monsoon Diary','Poetry & Supplementary Stories'],
+SC_M8:['Ch 1: Rational Numbers','Ch 2: Linear Equations in One Variable','Ch 3: Understanding Quadrilaterals','Ch 4: Data Handling','Ch 5: Square and Square Roots','Ch 6: Cube and Cube Roots','Ch 7: Comparing Quantities (Percentage, Profit-Loss, CI)','Ch 8: Algebraic Expressions and Identities','Ch 9: Mensuration (Area and Volume)','Ch 10: Exponents and Powers','Ch 11: Direct and Inverse Proportions','Ch 12: Factorisation','Ch 13: Introduction to Graphs'],
+SC_S8:['Ch 1: Crop Production and Management','Ch 2: Microorganisms: Friend and Foe','Ch 3: Coal and Petroleum','Ch 4: Combustion and Flame','Ch 5: Conservation of Plants and Animals','Ch 6: Reproduction in Animals','Ch 7: Reaching the Age of Adolescence','Ch 8: Force and Pressure','Ch 9: Friction','Ch 10: Sound','Ch 11: Chemical Effects of Electric Current','Ch 12: Some Natural Phenomena','Ch 13: Light'],
+SC_SST8:['History Ch 1: How, When and Where','History Ch 2: From Trade to Territory','History Ch 3: Ruling the Countryside','History Ch 4: Tribals, Dikus and the Vision of a Golden Age','History Ch 5: When People Rebel 1857 and After','History Ch 6: Civilising the Native, Educating the Nation','History Ch 7: Women, Caste and Reform','History Ch 8: The Making of the National Movement 1870s-1947','Geography Ch 1: Resources','Geography Ch 2: Land, Soil, Water, Natural Vegetation and Wildlife','Geography Ch 3: Agriculture','Geography Ch 4: Industries','Geography Ch 5: Human Resources','Civics Ch 1: The Indian Constitution','Civics Ch 2: Understanding Secularism','Civics Ch 3: Parliament and the Making of Laws','Civics Ch 4: Judiciary','Civics Ch 5: Understanding Marginalisation & Confronting It','Civics Ch 6: Public Facilities & Law and Social Justice'],
+SC_EN8:['Honeydew Prose: The Best Christmas Present in the World','Honeydew Prose: The Tsunami','Honeydew Prose: Glimpses of the Past','Honeydew Prose: Bepin Choudhury\'s Lapse of Memory','Honeydew Prose: The Summit Within','Honeydew Prose: This is Jody\'s Fawn','Honeydew Prose: A Visit to Cambridge','Honeydew Prose: A Short Monsoon Diary','Honeydew Poetry: The Ant and the Cricket, Geography Lesson, Macavity','Honeydew Poetry: The Last Bargain, The School Boy, On the Grasshopper and Cricket','It So Happened: How the Camel got his hump, Children at work, The Selfish Giant','It So Happened: The Treasure within, Princess September, The Fight, Jalebis, Ancient Education System'],
 
-SC_M9:['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables','Lines and Angles','Triangles','Quadrilaterals','Circles','Heron\'s Formula','Surface Areas and Volumes','Statistics'],
-SC_S9:['Matter in Our Surroundings','Is Matter Around Us Pure?','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life (Cell)','Tissues','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound','Improvement in Food Resources'],
-SC_SST9:['The French Revolution','Socialism in Europe & Russian Revolution','Nazism and the Rise of Hitler','India – Size and Location','Physical Features of India','Drainage & Climate','What is Democracy? Why Democracy?','Constitutional Design & Electoral Politics','Poverty as a Challenge & Food Security'],
-SC_EN9:['The Fun They Had','The Sound of Music','The Little Girl','A Truly Beautiful Mind','The Snake and the Mirror','My Childhood','Reach for the Top','Kathmandu','If I Were You','Poetry: The Road Not Taken, Wind, Rain on Roof','Moments Stories'],
+SC_M9:[
+  'Ch 1: Number Systems',
+  'Ch 2: Polynomials',
+  'Ch 3: Coordinate Geometry',
+  'Ch 4: Linear Equations in Two Variables',
+  'Ch 5: Introduction to Euclid\'s Geometry',
+  'Ch 6: Lines and Angles',
+  'Ch 7: Triangles',
+  'Ch 8: Quadrilaterals',
+  'Ch 9: Circles',
+  'Ch 10: Heron\'s Formula',
+  'Ch 11: Surface Areas and Volumes',
+  'Ch 12: Statistics'
+],
+SC_S9:[
+  'Chemistry Ch 1: Matter in Our Surroundings',
+  'Chemistry Ch 2: Is Matter Around Us Pure?',
+  'Chemistry Ch 3: Atoms and Molecules',
+  'Chemistry Ch 4: Structure of the Atom',
+  'Biology Ch 5: The Fundamental Unit of Life (Cell)',
+  'Biology Ch 6: Tissues (Plant & Animal Tissues)',
+  'Physics Ch 7: Motion',
+  'Physics Ch 8: Force and Laws of Motion',
+  'Physics Ch 9: Gravitation & Floatation',
+  'Physics Ch 10: Work and Energy',
+  'Physics Ch 11: Sound',
+  'Biology Ch 12: Improvement in Food Resources'
+],
+SC_SST9:[
+  'History Ch 1: The French Revolution',
+  'History Ch 2: Socialism in Europe and the Russian Revolution',
+  'History Ch 3: Nazism and the Rise of Hitler',
+  'History Ch 4: Forest Society and Colonialism',
+  'History Ch 5: Pastoralists in the Modern World',
+  'Geography Ch 1: India – Size and Location',
+  'Geography Ch 2: Physical Features of India',
+  'Geography Ch 3: Drainage',
+  'Geography Ch 4: Climate',
+  'Geography Ch 5: Natural Vegetation and Wildlife',
+  'Geography Ch 6: Population',
+  'Civics Ch 1: What is Democracy? Why Democracy?',
+  'Civics Ch 2: Constitutional Design',
+  'Civics Ch 3: Electoral Politics',
+  'Civics Ch 4: Working of Institutions',
+  'Civics Ch 5: Democratic Rights',
+  'Economics Ch 1: The Story of Village Palampur',
+  'Economics Ch 2: People as Resource',
+  'Economics Ch 3: Poverty as a Challenge',
+  'Economics Ch 4: Food Security in India'
+],
+SC_EN9:[
+  'Beehive Prose 1: The Fun They Had',
+  'Beehive Prose 2: The Sound of Music (Evelyn Glennie & Bismillah Khan)',
+  'Beehive Prose 3: The Little Girl',
+  'Beehive Prose 4: A Truly Beautiful Mind (Albert Einstein)',
+  'Beehive Prose 5: The Snake and the Mirror',
+  'Beehive Prose 6: My Childhood (APJ Abdul Kalam)',
+  'Beehive Prose 7: Reach for the Top (Santosh Yadav & Maria Sharapova)',
+  'Beehive Prose 8: Kathmandu',
+  'Beehive Prose 9: If I Were You',
+  'Beehive Poetry: The Road Not Taken & Wind',
+  'Beehive Poetry: Rain on the Roof & The Lake Isle of Innisfree',
+  'Beehive Poetry: A Legend of the Northland & No Men Are Foreign',
+  'Beehive Poetry: On Killing a Tree & A Slumber Did My Spirit Seal',
+  'Moments Ch 1: The Lost Child (Mulk Raj Anand)',
+  'Moments Ch 2: The Adventures of Toto (Ruskin Bond)',
+  'Moments Ch 3: Iswaran the Storyteller (RK Laxman)',
+  'Moments Ch 4: In the Kingdom of Fools (AK Ramanujan)',
+  'Moments Ch 5: The Happy Prince (Oscar Wilde)',
+  'Moments Ch 6: The Last Leaf (O Henry)',
+  'Moments Ch 7: A House Is Not a Home (Zan Gaudioso)',
+  'Moments Ch 8: The Beggar (Anton Chekhov)',
+  'Grammar: Tenses, Modals & Subject-Verb Concord',
+  'Grammar: Reported Speech (Commands, Requests, Statements, Questions)',
+  'Writing Skills: Descriptive Paragraph (Person, Place, Event)',
+  'Writing Skills: Diary Entry, Story Writing & Reading Comprehension'
+],
+SC_H9:[
+  'Kshitij Gadya 1: Do Bailon Ki Katha (Premchand)',
+  'Kshitij Gadya 2: Lhasha Ki Aur (Rahul Sankrityayan)',
+  'Kshitij Gadya 3: Upbhoktavadi Ki Sanskriti (Shyamacharan Dubey)',
+  'Kshitij Gadya 4: Sanwale Sapnon Ki Yaad (Jabir Husain)',
+  'Kshitij Gadya 5: Premchand Ke Phate Joote (Harishankar Parsai)',
+  'Kshitij Gadya 6: Mere Bachpan Ke Din (Mahadevi Verma)',
+  'Kshitij Kavya 1: Sakhiyan evam Sabad (Kabir)',
+  'Kshitij Kavya 2: Vaakh (Laldyad)',
+  'Kshitij Kavya 3: Savaiye (Raskhan)',
+  'Kshitij Kavya 4: Kaidi aur Kokila (Makhanlal Chaturvedi)',
+  'Kshitij Kavya 5: Gram Shree (Sumitranandan Pant)',
+  'Kshitij Kavya 6: Megh Aaye (Sarveshwar Dayal Saxena)',
+  'Kshitij Kavya 7: Yamraj Ki Disha (Chandrakant Devtale)',
+  'Kshitij Kavya 8: Bachche Kaam Par Ja Rahe Hain (Rajesh Joshi)',
+  'Kritika Ch 1: Is Jal Pralay Mein (Phanishwar Nath Renu)',
+  'Kritika Ch 2: Mere Sang Ki Auratein (Mridula Garg)',
+  'Kritika Ch 3: Reedh Ki Haddi (Jagdish Chandra Mathur)',
+  'Hindi Vyakaran: Upsarg evam Pratyay',
+  'Hindi Vyakaran: Samas (Tatpurush, Dvigu, Dwandva, Bahuvrihi)',
+  'Hindi Vyakaran: Vakya Bhed (Arth ki drishti se 8 Bhed)',
+  'Hindi Vyakaran: Alankar (Anupras, Yamak, Shlesh, Upma, Rupak, Utpreksha, Atishayokti, Manavikarana)',
+  'Hindi Lekhan: Anuched Lekhan, Formal & Informal Patra, Samvad Lekhan'
+],
+SC_IT9:[
+  'Employability Skills Unit 1: Communication Skills - I',
+  'Employability Skills Unit 2: Self-Management Skills - I',
+  'Employability Skills Unit 3: Information and Communication Technology (ICT) Skills - I',
+  'Employability Skills Unit 4: Entrepreneurial Skills - I',
+  'Employability Skills Unit 5: Green Skills - I',
+  'Subject Skills Unit 1: Introduction to IT-ITeS Industry & Applications',
+  'Subject Skills Unit 2: Data Entry and Keyboarding Skills (Rapid Typing)',
+  'Subject Skills Unit 3: Digital Documentation (LibreOffice Writer / MS Word)',
+  'Subject Skills Unit 4: Electronic Spreadsheet (Calc / Excel - Formulas & Charts)',
+  'Subject Skills Unit 5: Digital Presentation (Impress / PowerPoint - Slide Masters & Animations)'
+],
 
-SC_M10:['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions (AP)','Triangles','Coordinate Geometry','Introduction to Trigonometry','Applications of Trigonometry (Heights and Distances)','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'],
-SC_S10:['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','How do Organisms Reproduce?','Heredity','Light – Reflection and Refraction','The Human Eye and the Colourful World','Electricity','Magnetic Effects of Electric Current','Our Environment'],
-SC_SST10:['Nationalism in Europe','Nationalism in India','The Making of a Global World','Print Culture and the Modern World','Resources and Development','Agriculture & Minerals','Manufacturing Industries','Power Sharing & Federalism','Gender, Religion and Caste','Political Parties','Development & Sectors of the Economy','Money and Credit'],
-SC_EN10:['A Letter to God','Nelson Mandela: Long Walk to Freedom','Two Stories about Flying','From the Diary of Anne Frank','Glimpses of India','Mijbil the Otter','Madam Rides the Bus','The Sermon at Benares','The Proposal','Poetry: Dust of Snow, Fire and Ice, Amanda!','Footprints without Feet Stories'],
+SC_M10:[
+  'Ch 1: Real Numbers (Fundamental Theorem of Arithmetic, Irrationality)',
+  'Ch 2: Polynomials (Zeroes & Graph Relationship)',
+  'Ch 3: Pair of Linear Equations in Two Variables (Algebraic & Graphical)',
+  'Ch 4: Quadratic Equations (Factorisation & Quadratic Formula)',
+  'Ch 5: Arithmetic Progressions (nth Term & Sum of AP)',
+  'Ch 6: Triangles (Basic Proportionality Theorem & Similarity Criteria)',
+  'Ch 7: Coordinate Geometry (Distance & Section Formula)',
+  'Ch 8: Introduction to Trigonometry (Trig Ratios & Standard Angle Values)',
+  'Ch 9: Some Applications of Trigonometry (Heights and Distances)',
+  'Ch 10: Circles (Tangents from an External Point & Theorems)',
+  'Ch 11: Areas Related to Circles (Sectors & Segments)',
+  'Ch 12: Surface Areas and Volumes (Combination of Solids)',
+  'Ch 13: Statistics (Mean, Median and Mode of Grouped Data)',
+  'Ch 14: Probability (Theoretical Probability of Events)'
+],
+SC_S10:[
+  'Chemistry Ch 1: Chemical Reactions and Equations',
+  'Chemistry Ch 2: Acids, Bases and Salts',
+  'Chemistry Ch 3: Metals and Non-metals',
+  'Chemistry Ch 4: Carbon and its Compounds (Covalent Bonding & Functional Groups)',
+  'Biology Ch 5: Life Processes (Nutrition, Respiration, Transport, Excretion)',
+  'Biology Ch 6: Control and Coordination (Nervous System, Tropism, Hormones)',
+  'Biology Ch 7: How do Organisms Reproduce? (Asexual & Sexual Reproduction)',
+  'Biology Ch 8: Heredity (Mendelian Genetics & Sex Determination)',
+  'Physics Ch 9: Light – Reflection and Refraction (Mirrors, Lenses & Lens Formula)',
+  'Physics Ch 10: The Human Eye and the Colourful World (Atmospheric Refraction & Dispersion)',
+  'Physics Ch 11: Electricity (Ohm\'s Law, Resistance in Series/Parallel, Joule\'s Heating)',
+  'Physics Ch 12: Magnetic Effects of Electric Current (Field Lines, Solenoid, Motor/Induction)',
+  'Biology Ch 13: Our Environment (Trophic Levels, 10% Law, Ozone & Waste Management)'
+],
+SC_SST10:[
+  'History Ch 1: The Rise of Nationalism in Europe',
+  'History Ch 2: Nationalism in India',
+  'History Ch 3: The Making of a Global World',
+  'History Ch 4: The Age of Industrialisation',
+  'History Ch 5: Print Culture and the Modern World',
+  'Geography Ch 1: Resources and Development',
+  'Geography Ch 2: Forest and Wildlife Resources',
+  'Geography Ch 3: Water Resources',
+  'Geography Ch 4: Agriculture',
+  'Geography Ch 5: Minerals and Energy Resources',
+  'Geography Ch 6: Manufacturing Industries',
+  'Geography Ch 7: Lifelines of National Economy',
+  'Civics Ch 1: Power Sharing',
+  'Civics Ch 2: Federalism',
+  'Civics Ch 3: Gender, Religion and Caste',
+  'Civics Ch 4: Political Parties',
+  'Civics Ch 5: Outcomes of Democracy',
+  'Economics Ch 1: Development',
+  'Economics Ch 2: Sectors of the Indian Economy',
+  'Economics Ch 3: Money and Credit',
+  'Economics Ch 4: Globalisation and the Indian Economy',
+  'Economics Ch 5: Consumer Rights'
+],
+SC_EN10:[
+  'First Flight Prose 1: A Letter to God (GL Fuentes)',
+  'First Flight Prose 2: Nelson Mandela: Long Walk to Freedom',
+  'First Flight Prose 3: Two Stories about Flying (His First Flight, Black Aeroplane)',
+  'First Flight Prose 4: From the Diary of Anne Frank',
+  'First Flight Prose 5: Glimpses of India (A Baker from Goa, Coorg, Tea from Assam)',
+  'First Flight Prose 6: Mijbil the Otter (Gavin Maxwell)',
+  'First Flight Prose 7: Madam Rides the Bus (Vallikkannan)',
+  'First Flight Prose 8: The Sermon at Benares',
+  'First Flight Prose 9: The Proposal (Anton Chekhov)',
+  'First Flight Poetry: Dust of Snow & Fire and Ice (Robert Frost)',
+  'First Flight Poetry: A Tiger in the Zoo & How to Tell Wild Animals',
+  'First Flight Poetry: The Ball Poem & Amanda!',
+  'First Flight Poetry: The Trees, Fog & Tale of Custard the Dragon',
+  'First Flight Poetry: For Anne Gregory (WB Yeats)',
+  'Footprints Ch 1: A Triumph of Surgery (James Herriot)',
+  'Footprints Ch 2: The Thief\'s Story (Ruskin Bond)',
+  'Footprints Ch 3: The Midnight Visitor (Robert Arthur)',
+  'Footprints Ch 4: A Question of Trust (Victor Canning)',
+  'Footprints Ch 5: Footprints without Feet (HG Wells)',
+  'Footprints Ch 6: The Making of a Scientist (Robert W Peterson)',
+  'Footprints Ch 7: The Necklace (Guy de Maupassant)',
+  'Footprints Ch 8: Bholi (KA Abbas)',
+  'Footprints Ch 9: The Book That Saved the Earth (Claire Boiko)',
+  'Grammar: Tenses, Modals & Subject-Verb Concord',
+  'Grammar: Reported Speech (Commands, Requests, Statements, Questions)',
+  'Writing Skills: Formal Letters (Editor, Complaint, Inquiry, Order)',
+  'Writing Skills: Analytical Paragraph Writing based on Map/Chart/Graph'
+],
+SC_H10:[
+  'Kshitij Gadya 1: Netaji Ka Chashma (Swayam Prakash)',
+  'Kshitij Gadya 2: Balgobin Bhagat (Ramvriksh Benipuri)',
+  'Kshitij Gadya 3: Lakhnavi Andaaz (Yashpal)',
+  'Kshitij Gadya 4: Ek Kahani Yeh Bhi (Mannu Bhandari)',
+  'Kshitij Gadya 5: Naubat Khane Mein Ibadat (Yatindra Mishra)',
+  'Kshitij Gadya 6: Sanskriti (Bhadant Anand Kausalyayan)',
+  'Kshitij Kavya 1: Surdas Ke Pad',
+  'Kshitij Kavya 2: Ram-Lakshman-Parshuram Samvad (Tulsidas)',
+  'Kshitij Kavya 3: Utsah & At Nahin Rahi Hai (Suryakant Tripathi Nirala)',
+  'Kshitij Kavya 4: Yeh Danturit Muskaan & Fasal (Nagarjun)',
+  'Kshitij Kavya 5: Sangatkaar (Manglesh Dabral)',
+  'Kritika Ch 1: Mata Ka Aanchal (Shivpujan Sahay)',
+  'Kritika Ch 2: Sana Sana Hath Jodi (Madhu Kankariya)',
+  'Kritika Ch 3: Main Kyon Likhta Hoon? (Agyeya)',
+  'Hindi Vyakaran: Rachna ke aadhar par Vakya bhed (Saral, Sanyukt, Mishr)',
+  'Hindi Vyakaran: Vachya (Kartrivachya, Karmavachya, Bhavavachya)',
+  'Hindi Vyakaran: Pad Parichay (Sangya, Sarvanam, Visheshan, Kriya, Avyay)',
+  'Hindi Vyakaran: Alankar (Shabd alankar evam Arth alankar)',
+  'Hindi Lekhan: Anuched Lekhan, Formal Patra, Vigyapan Lekhan, Sandesh Lekhan, E-mail Lekhan'
+],
+SC_IT10:[
+  'Employability Skills Unit 1: Communication Skills - II',
+  'Employability Skills Unit 2: Self-Management Skills - II',
+  'Employability Skills Unit 3: Information and Communication Technology (ICT) Skills - II',
+  'Employability Skills Unit 4: Entrepreneurial Skills - II',
+  'Employability Skills Unit 5: Green Skills - II',
+  'Subject Skills Unit 1: Digital Documentation Advanced (Styles, Images, TOC, Mail Merge)',
+  'Subject Skills Unit 2: Electronic Spreadsheet Advanced (Consolidate, Subtotals, What-If, Macros)',
+  'Subject Skills Unit 3: Database Management System (RDBMS, Tables, Relationships, Forms, Queries, Reports)',
+  'Subject Skills Unit 4: Web Applications and Security (Networking, Accessibility, Workplace Safety, Cyber Security)'
+],
 
 SC_AC11:['Introduction to Accounting','Basic Accounting Terms','Theory Base of Accounting & AS','Accounting Equation','Rules of Debit and Credit','Source Documents and Vouchers','Journal Entries','Ledger Posting','Cash Book','Special Purpose Books','Bank Reconciliation Statement (BRS)','Trial Balance','Depreciation, Provisions & Reserves','Rectification of Errors','Financial Statements of Sole Proprietorship'],
 SC_AC12:['Partnership Fundamentals','Goodwill: Nature and Valuation','Change in Profit Sharing Ratio','Admission of a Partner','Retirement and Death of a Partner','Dissolution of a Partnership Firm','Accounting for Share Capital','Issue and Redemption of Debentures','Financial Statements of a Company','Financial Statement Analysis & Ratios','Cash Flow Statement (AS-3)'],
@@ -811,6 +1036,17 @@ function icaiStart(level,groups,label){
 }
 function normP(P){
   var ch=false;
+  if(P&&P.level&&LEVELS[P.level]){
+    var L=LEVELS[P.level];
+    Object.keys(L.groups||{}).forEach(function(g){
+      (L.groups[g].p||[]).forEach(function(k){
+        if(!P.papers[k]&&PAPERS[k]){
+          P.papers[k]={h:PAPERS[k].h,focus:false,conf:3,ch:starter(k)};
+          ch=true;
+        }
+      });
+    });
+  }
   if(P.dateAuto===undefined){var lab0=aLabel(aIdx(parse(P.examDate)));P.dateAuto=(P.examDate===iso(aDate(aIdx(parse(P.examDate)))))||(P.examDate===icaiStart(P.level,P.groups,lab0));}
   if(P.dateAuto){
     var d=icaiStart(P.level,P.groups,aLabel(aIdx(parse(P.examDate))));
@@ -1676,14 +1912,23 @@ var navHid=false,navY=0;
 function nav(){
   if(!ui.menu)return '';
   var P=cur(),C=courseOf(P);
+  var streamTabs = (C.id === 'ca') ? tabs : tabs.filter(function(t){
+    return ['today','papers','plan','icai','results','log','ai','partner','settings'].indexOf(t[0]) !== -1;
+  });
   return '<div class="dov" data-act="menuoff"></div><aside class="drawer"><div class="dhd"><b>'+esc(C.name)+'</b><button class="btn sec sm" data-act="menuoff" title="Close">✕</button></div>'+
     '<div style="padding:6px 10px 10px;border-bottom:1px solid var(--bd);margin-bottom:6px">'+
       '<button class="btn sm" data-act="opencourseswitcher" style="width:100%;justify-content:center;font-size:13px;background:var(--ac2);color:var(--ac);border-radius:10px">⇄ Switch Course ('+esc(C.short)+')</button>'+
     '</div>'+
-    tabs.map(function(t){
+    streamTabs.map(function(t){
       var lbl=t[2];
       if(t[0]==='icai'){
         lbl=(C.id==='cs'?'ICSI material':(C.id==='cma'?'ICMAI portal':(C.id==='gov'?'Gov & Defense Hub':(C.id==='med_eng'?'Med & Engg Hub':(C.id==='school'?'Board material & PYQ':(C.id==='college'?'College resources & PYQ':'ICAI material'))))));
+      } else if(t[0]==='papers' && C.id!=='ca'){
+        lbl='Subjects & Syllabus';
+      } else if(t[0]==='results' && C.id!=='ca'){
+        lbl='Academic Tracker';
+      } else if(t[0]==='plan' && C.id!=='ca'){
+        lbl='Study Plan';
       }
       return '<button class="'+(ui.tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'"><b>'+t[1]+'</b><span>'+lbl+'</span>'+(t[0]==='partner'&&gcUnread()>0?'<i class="ndot" style="position:static;margin-left:auto"></i>':'')+'</button>';
     }).join('')+'</aside>';
@@ -1841,6 +2086,7 @@ function levelUpCard(P,A){
   return '<div class="card"><h3>'+esc(LEVELS[P.level].name)+' passed</h3><div>'+esc(LEVELS[nx].name)+' is now open. Your marks and settings carry over, so you do not enter anything again.</div><div style="margin-top:8px"><button class="btn" data-act="levelup">Start '+esc(LEVELS[nx].name)+'</button></div></div>';
 }
 function journeyCard(P,A){
+  if(courseOf(P).id!=='ca')return '';
   var lv=P.level,both=!!(A.passed.G1&&A.passed.G2),hA=histA(P.hist,'foundation');
   var f=lv==='foundation'?'You are here':(P.route==='direct'?'Skipped (direct entry)':(hA.passed.ALL?'Passed '+hA.passed.ALL.label:(lv==='final'?'Passed':'Not recorded')));
   var i=lv==='inter'?'You are here'+(both?' (both groups passed)':''):(lv==='final'?'Passed':(A.passed.ALL?'Open':'Locked until Foundation is passed'));
@@ -2845,20 +3091,34 @@ function viewToday(c){
 
   var tm=tmGet(),tmActive=tm&&tm.pid===P.id;
   var heroBtn=tmActive?'<button class="hbtn" data-act="viewtimer">⏱ Active Focus: '+esc(pfull(tm.k))+' ('+tmText(tm)+')</button>':'<button class="hbtn" data-act="startstudy">▶ Start Study</button>';
-  var lvName=LVNAME[P.level]||'Intermediate';
+  var C=courseOf(P);
+  var lvName=(LEVELS[P.level]?LEVELS[P.level].name:P.level);
+  var exLabel=(C.id==='ca'?(aLabel(aIdx(I.ex))+' exam'):'Target Exam');
   var hero='<div class="hero-focus">'+
-    '<div class="row sp"><span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">⚡ Study Mode • CA '+esc(lvName)+'</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">🔥 '+streakDays(P)+' day streak</span></div>'+
-    '<div style="margin-top:14px"><h3>Ready to focus, '+esc(P.name)+'?</h3><div class="hsub">Today\u2019s target: <b>'+P.dailyHours+'h</b> \u2022 '+(I.days>=0?I.days+' days left for '+aLabel(aIdx(I.ex))+' exam ('+fmt(I.ex)+')':'Exam period')+'</div></div>'+
+    '<div class="row sp"><span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">⚡ Study Mode • '+esc(C.short)+' '+esc(lvName)+'</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">🔥 '+streakDays(P)+' day streak</span></div>'+
+    '<div style="margin-top:14px"><h3>Ready to focus, '+esc(P.name)+'?</h3><div class="hsub">Today\u2019s target: <b>'+P.dailyHours+'h</b> \u2022 '+(I.days>=0?I.days+' days left for '+exLabel+' ('+fmt(I.ex)+')':'Exam period')+'</div></div>'+
     heroBtn+
     '<div class="row" style="margin-top:14px;gap:8px"><span class="chip" style="background:rgba(255,255,255,.18);color:#fff;border:0">'+phl+'</span>'+(I.phase!=='over'&&X.study.length?'<span class="chip" style="background:rgba(255,255,255,.18);color:#fff;border:0">Plan: '+stl[0]+'</span>':'')+'</div>'+
   '</div>';
 
-  var toolkit='<div class="toolkit-grid">'+
-    '<div class="toolkit-item" data-act="tab" data-t="nt"><div class="t-icon">📝</div><div class="t-tit">Study Notes</div><div class="t-sub">Quick revision & mindmaps</div></div>'+
-    '<div class="toolkit-item" data-act="tab" data-t="hw"><div class="t-icon">🎯</div><div class="t-tit">Daily Homework</div><div class="t-sub">Subject-wise daily practice</div></div>'+
-    '<div class="toolkit-item" data-act="tab" data-t="pt"><div class="t-icon">⚡</div><div class="t-tit">MCQ Practice</div><div class="t-sub">Timed past papers & MTPs</div></div>'+
-    '<div class="toolkit-item" data-act="tab" data-t="guide"><div class="t-icon">📊</div><div class="t-tit">Exam Trends</div><div class="t-sub">Chapter weightage & trends</div></div>'+
-  '</div>';
+  var toolkit='';
+  if(C.id==='ca'){
+    toolkit='<div class="toolkit-grid">'+
+      '<div class="toolkit-item" data-act="tab" data-t="nt"><div class="t-icon">📝</div><div class="t-tit">Study Notes</div><div class="t-sub">Quick revision & mindmaps</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="hw"><div class="t-icon">🎯</div><div class="t-tit">Daily Homework</div><div class="t-sub">Subject-wise daily practice</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="pt"><div class="t-icon">⚡</div><div class="t-tit">MCQ Practice</div><div class="t-sub">Timed past papers & MTPs</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="guide"><div class="t-icon">📊</div><div class="t-tit">Exam Trends</div><div class="t-sub">Chapter weightage & trends</div></div>'+
+    '</div>';
+  }else{
+    var pLbl=C.id==='school'?'School Portal':(C.id==='college'?'College Hub':(C.id==='gov'?'Gov Hub':(C.id==='med_eng'?'Prep Hub':(C.id==='cs'?'ICSI Portal':'ICMAI Portal'))));
+    var pSub=C.id==='school'?'Board material & PYQ':(C.id==='college'?'Past university papers':(C.id==='gov'?'Past papers & syllabus':(C.id==='med_eng'?'NTA question papers':'Official study material')));
+    toolkit='<div class="toolkit-grid">'+
+      '<div class="toolkit-item" data-act="tab" data-t="papers"><div class="t-icon">📚</div><div class="t-tit">Subjects & Syllabus</div><div class="t-sub">Chapter progress & confidence</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="ai"><div class="t-icon">✨</div><div class="t-tit">AI Tutor</div><div class="t-sub">Concept doubt solver</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="icai"><div class="t-icon">🏛️</div><div class="t-tit">'+esc(pLbl)+'</div><div class="t-sub">'+esc(pSub)+'</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="plan"><div class="t-icon">🗺️</div><div class="t-tit">Study Plan</div><div class="t-sub">Countdown & roadmap</div></div>'+
+    '</div>';
+  }
 
   var html=hero+toolkit;
   if(I.phase==='over'){
@@ -2926,6 +3186,7 @@ async function loadPdfs(){
 }
 function fmtSize(n){n=Number(n)||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
 function libCard(P){
+  if(courseOf(P).id!=='ca')return '';
   var h='<h2>Past papers library (PDF)</h2><div class="card">';
   var cl=(cloud.lib&&cloud.lib.ok)?(cloud.lib.items||[]):[];
   if(!SLIB.length&&!cl.length){
@@ -3002,8 +3263,54 @@ function groupVerdict(g){
   if(g.aggFail)why.push('aggregate below 50%');
   return '<span class="chip bad">Not passed</span> '+g.n+': '+r1(g.sum)+'/'+g.max+(why.length?' \u2022 '+why.join('; '):'');
 }
+function viewStreamResults(c){
+  var P=c.P, C=courseOf(P), L=LEVELS[P.level];
+  var ks=Object.keys(P.papers||{});
+  var passMin=(C.id==='school'?33:(C.id==='college'?40:50));
+  if(!ui.stRes)ui.stRes={exam:'Term 1 Exam',marks:{}};
+  var r=ui.stRes;
+  var termOpts=(C.id==='school'?['Periodic Test 1','Mid-Term / Half-Yearly','Periodic Test 2','Pre-Board Exam','Final Annual Board Exam']:(C.id==='college'?['Mid-Semester Test','Internal Assessment','End-Semester University Exam']:(C.id==='gov'?['Prelims Mock 1','Prelims Mock 2','Full Length Test','Mains Answer Drill']:['NTA Mock Test 1','NTA Mock Test 2','Chapterwise Test','Full Syllabus Mock'])));
+  var html='<h2>'+esc(C.name)+' • Academic Tracker</h2><div class="card">';
+  html+='<div class="mut">Target passing standard for '+esc(L.name)+': <b>'+passMin+'%</b> minimum per subject. Record your test scores to identify weak areas.</div>';
+  html+='<div class="row sp" style="margin-top:10px"><b>Log Exam / Test Score</b><select id="st-res-term" data-chg="stresterm">'+termOpts.map(function(t){return '<option value="'+esc(t)+'"'+(r.exam===t?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>';
+  html+='<label style="margin-top:10px">Subject marks out of 100</label><div class="grid">';
+  ks.forEach(function(k){
+    html+='<div><div class="mut" style="font-size:12px">'+esc(pfull(k))+'</div><input type="number" min="0" max="100" step="0.5" data-stmk="'+k+'" value="'+(r.marks[k]===undefined?'':r.marks[k])+'" placeholder="Marks"></div>';
+  });
+  html+='</div><div class="row" style="margin-top:12px"><button class="btn" data-act="savestres">Save Test Result</button></div></div>';
+
+  html+='<h2>Recorded Results</h2>';
+  P.streamResults = P.streamResults || [];
+  if(!P.streamResults.length) html+='<div class="card mut">No exam or test marks logged yet. Record your first test above.</div>';
+  else {
+    P.streamResults.slice().reverse().forEach(function(rec, rIdx){
+      var realIdx = P.streamResults.length - 1 - rIdx;
+      var tot=0, maxTot=0, passAll=true;
+      ks.forEach(function(k){
+        var m=Number(rec.marks[k]);
+        if(!isNaN(m)){ tot+=m; maxTot+=100; if(m<passMin) passAll=false; }
+      });
+      var pct = maxTot>0?Math.round((tot/maxTot)*100):0;
+      var statusBadge = passAll?'<span class="chip ok">✓ Passed ('+pct+'%)</span>':'<span class="chip warn">Needs Revision ('+pct+'%)</span>';
+      html+='<div class="card"><div class="row sp"><h3>'+esc(rec.exam)+'</h3><span>'+statusBadge+' <button class="btn danger sm" data-act="delstres" data-idx="'+realIdx+'">Delete</button></span></div>';
+      html+='<div class="mut" style="font-size:12px;margin-bottom:8px">Logged on '+esc(rec.date)+' • Total: '+tot+' / '+maxTot+' ('+pct+'%)</div>';
+      html+='<div class="scroll"><table>';
+      ks.forEach(function(k){
+        var m=rec.marks[k];
+        if(m===undefined||m==='')return;
+        var numM=Number(m);
+        html+='<tr><td>'+esc(pfull(k))+'</td><td><b>'+m+'</b> / 100</td><td>'+(numM>=passMin?'<span class="chip ok">✓ Pass</span>':'<span class="chip bad">&lt;'+passMin+' Priority</span>')+'</td></tr>';
+      });
+      html+='</table></div></div>';
+    });
+  }
+  return html;
+}
+
 function viewResults(c){
-  var P=c.P,A=c.A,X=c.X,L=LEVELS[P.level],keys=[];
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return viewStreamResults(c);
+  var A=c.A,X=c.X,L=LEVELS[P.level],keys=[];
   Object.keys(L.groups).forEach(function(g){keys=keys.concat(L.groups[g].p);});
   if(!ui.res)ui.res={id:null,idx:aIdx(today()),marks:{}};
   var r=ui.res,base=aIdx(today()),opts='';
@@ -4202,11 +4509,13 @@ function hwOverdue(P){
   return n;
 }
 function hwTodayCard(P){
+  if(courseOf(P).id!=='ca')return '';
   var H=hwS(P);hwLoadAll(P);var day=hwGen(P),od=hwOverdue(P);
   if(!od)return '';
   return '<div class="card" style="border-color:var(--ac)"><div class="row sp"><div><b>Homework pending</b><div class="mut" style="color:var(--ac)">You are reading the same content if you did not submit your daily homework/test. '+od+' question'+(od>1?'s are':' is')+' from earlier days still pending.</div></div><button class="btn sm" data-act="tab" data-t="hw">Open</button></div></div>';
 }
 function hwPerfCard(P){
+  if(courseOf(P).id!=='ca')return '';
   var H=hwS(P),n=0,dn=0,sc=0,mx=0,from=iso(addDays(today(),-29));
   Object.keys(H.days).forEach(function(d){if(d<from)return;var its=H.days[d].items;Object.keys(its).forEach(function(k){var x=its[k];if(!x||!x.id)return;n++;if(x.done){dn++;if(x.mx){sc+=x.sc||0;mx+=x.mx;}}});});
   if(!n)return '';
@@ -4294,7 +4603,9 @@ function hwItemHtml(P,k,it,day,dd){
   return h+'</div>';
 }
 function viewHW(c){
-  var P=c.P,H=hwS(P);
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Daily homework sets are tailored for Studify CA. Practice your syllabus chapters in <b>Papers</b>.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
+  var H=hwS(P);
   hwLoadAll(P);var day=hwGen(P),st=hwStats(P),h='<div class="card"><div class="row sp"><h3>Daily homework</h3></div><div class="mut">One question for each subject, taken from chapters you have started or finished. It is like homework: finish it and it counts in your performance.</div>';
   h+='<div class="row sp" style="margin-top:8px"><span>Last 7 days</span><b>'+st.dn+' / '+st.n+' done'+(st.pct!==null?' • score '+st.pct+'%':'')+'</b></div>';
   h+='<label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" data-chg="hwstrict"'+(H.strict?' checked':'')+'> Strict mode (remind me if homework is pending)</label><div class="mut" style="margin-top:4px">Turn on Notifications in Settings to also get a reminder on your phone at 6 PM.</div>';
@@ -4657,6 +4968,7 @@ function ccEval(src){
   try{var v=ex();if(i!==s.length)return NaN;return v;}catch(e){return NaN;}
 }
 function viewCalc(c){
+  if(courseOf(c.P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(c.P).name)+'</h3><div class="mut">Group-wise 40%/50% aggregate passing rules apply to CA. Track your term marks in <b>Academic Tracker (Results)</b>.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
   if(!ui.cq)ui.cq=ccGen();
   var q=ui.cq,h='<div class="card"><h3>Calculator tricks</h3><div class="mut">Shortcuts to save time in the exam. Key names follow Casio fx-991/fx-82 style calculators. Try each trick once on your own calculator.</div></div>';
   h+='<div class="card"><h3>Practice</h3><div class="row sp mut"><span>Attempted '+CCS.n+'</span><span>Correct '+CCS.ok+(CCS.n?' ('+Math.round(CCS.ok/CCS.n*100)+'%)':'')+'</span></div>';
@@ -5267,7 +5579,9 @@ function ntTopic(P,u,t,ti){
   return h;
 }
 function viewNT(c){
-  var P=c.P,n=ntSt();ntLoad();
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Study notes are currently available for Studify CA. Check your syllabus in <b>Papers</b> or ask doubts in <b>AI Tutor</b>.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
+  var n=ntSt();ntLoad();
   var css='<style>.ntfl{margin:8px 0}.ntbx{border:2px solid var(--ac);border-radius:10px;padding:8px 10px;font-weight:600;display:flex;gap:8px;align-items:center;background:var(--card)}.ntn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.ntar{text-align:center;color:var(--ac);font-size:18px;line-height:1.1}</style>';
   if(n.cur&&n.cur.loading)return css+'<div class="card"><h3>Study notes</h3><div class="mut">Opening...</div></div>';
   if(n.cur){
@@ -5432,6 +5746,7 @@ function ntAct(a,d,P){
 }
 function viewGuide(c){
   var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Exam trends and passing guidelines are customized for CA. Use <b>Subjects & Syllabus</b> to track chapter confidence and weightage.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
   return gdHead('Exam guide','Exam pattern, your path, syllabus changes, study material and budget in one place.')+gdPattern(P)+gdPath(P)+gdSyl(P)+gdMat(P)+gdMeth()+gdBud(P);
 }
 function gdAct(a,d,P){
@@ -5454,7 +5769,9 @@ function gdChg(k,d,el){
   if(k==='gdbp'){if(!P.bgt)P.bgt={items:[]};var it=P.bgt.items[Number(d.i)];if(it){it.p=!!el.checked;P.dirty=true;commit();}return;}
 }
 function viewQR(c){
-  var P=c.P,ks=hwKeys(P),k=ui.qrK&&ks.indexOf(ui.qrK)>=0?ui.qrK:ks[0],R=qrS(P);
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Rapid recall drills are currently configured for Studify CA.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
+  var ks=hwKeys(P),k=ui.qrK&&ks.indexOf(ui.qrK)>=0?ui.qrK:ks[0],R=qrS(P);
   hwLoadAll(P);qrLoad();
   var dl='';try{var dd=Math.round((parse(P.examDate)-today())/864e5);if(dd>=0)dl=' • '+dd+' days to your exam';}catch(e){}
   var h='<div class="card"><h3>Quick revision</h3><div class="mut">Revise what gives the most marks, and track how many times you revised each chapter'+dl+'.</div></div>';
@@ -5535,7 +5852,9 @@ function qrAct(a,d,P){
 }
 function viewQRwrap(c){return viewQR(c);}
 function viewStar(c){
-  var P=c.P,ks=hwKeys(P),k=ui.repK&&ks.indexOf(ui.repK)>=0?ui.repK:ks[0];
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">High-weightage questions are tailored for Studify CA.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
+  var ks=hwKeys(P),k=ui.repK&&ks.indexOf(ui.repK)>=0?ui.repK:ks[0];
   var h='<div class="card"><h3>Starred chapters</h3><div class="mut">Starred chapters give the most marks in past papers. Below them are chapters without a star whose questions came again in different papers, so they are important too.</div>';
   h+='<div class="row" style="margin-top:8px;gap:8px"><select data-chg="hwrepk">'+ks.map(function(x){return '<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(pfull(x))+'</option>';}).join('')+'</select></div></div>';
   var B=HWQ[k];if(!B){hwLoad(k).then(function(){try{renderKeep();}catch(e){}});return h+'<div class="card mut">Loading...</div>';}
@@ -5617,7 +5936,9 @@ function rpCard(P,k,r,isS){
   return h;
 }
 function viewRep(c){
-  var P=c.P,ks=hwKeys(P),k=ui.repK&&ks.indexOf(ui.repK)>=0?ui.repK:ks[0];
+  var P=c.P;
+  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Repeated past paper questions are active for Studify CA.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
+  var ks=hwKeys(P),k=ui.repK&&ks.indexOf(ui.repK)>=0?ui.repK:ks[0];
   var h='<div class="card"><h3>Repeated questions</h3><div class="mut">Questions that came again in different papers (MTP, RTP, PYQ). Solve them, tick them, check your answer. When everything is ticked you can practice again, and the count of how many times you solved each one is kept.</div>';
   h+='<div class="row" style="margin-top:8px;gap:8px"><select data-chg="hwrepk">'+ks.map(function(x){return '<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(pfull(x))+'</option>';}).join('')+'</select></div></div>';
   var B=HWQ[k];if(!B){hwLoad(k).then(function(){try{renderKeep();}catch(e){}});return h+'<div class="card mut">Loading...</div>';}
@@ -5706,6 +6027,7 @@ function ptMixNote(r){
   return '<div class="card"><b>Mixed practice</b><div class="mut" style="margin-top:4px">'+(ks.length?'You missed questions from: '+esc(ks.slice(0,5).map(function(n){return n+' ('+miss[n]+')';}).join(', '))+'. Each question below shows its chapter, so check whether you picked the wrong method.':'You got every question right without seeing the chapter names.')+'</div></div>';
 }
 function viewPT(c){
+  if(courseOf(c.P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(c.P).name)+'</h3><div class="mut">Past paper MCQ bank is currently active for Studify CA. Check <b>Board Material & PYQ</b> for your course question papers.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
   var P=ptS(c.P),ks=hwKeys(P),pt=ui.pt||(ui.pt={k:ks[0],ch:'*',n:10,timed:true,run:null});
   if(ks.indexOf(pt.k)<0)pt.k=ks[0];
   hwLoadAll(P);
@@ -5930,6 +6252,11 @@ function render(){
   app.style.maxWidth='';
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
+  var curCourseId = courseOf(P).id;
+  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+  if(curCourseId !== 'ca' && caOnlyTabs.indexOf(ui.tab) !== -1){
+    ui.tab = 'today';
+  }
   var A=analyse(P),X=activeInfo(P,A),I=planInfo(P,A,X),c={P:P,A:A,X:X,I:I},body='';
   if(ui.tab==='today')body=hwTodayCard(P)+viewToday(c);
   else if(ui.tab==='hw')body=viewHW(c);
@@ -5986,6 +6313,30 @@ function allKeys(P){var L=LEVELS[P.level],k=[];Object.keys(L.groups).forEach(fun
 
 function act(a,d){
   var P=cur();
+  if(a==='savestres'){
+    if(!P)return;
+    P.streamResults=P.streamResults||[];
+    var ks=Object.keys(P.papers||{});
+    var mks={};
+    document.querySelectorAll('[data-stmk]').forEach(function(el){
+      var k=el.getAttribute('data-stmk'),v=el.value.trim();
+      if(v!=='')mks[k]=Number(v);
+    });
+    var exEl=document.getElementById('st-res-term');
+    var term=exEl?exEl.value:(ui.stRes&&ui.stRes.exam?ui.stRes.exam:'Test');
+    P.streamResults.push({id:uid(),exam:term,date:iso(today()),marks:mks});
+    ui.stRes={exam:term,marks:{}};
+    commit();toast('Result saved');return;
+  }
+  if(a==='delstres'){
+    if(!P||!P.streamResults)return;
+    var idx=Number(d.idx);
+    if(idx>=0&&idx<P.streamResults.length){
+      P.streamResults.splice(idx,1);
+      commit();toast('Result deleted');
+    }
+    return;
+  }
   if(a==='opencourseswitcher'){ui.courseSwitcher=true;render();return;}
   if(a==='closecourseswitcher'){ui.courseSwitcher=false;render();return;}
   if(a==='openlevelmodal'){ui.levelModal=true;render();return;}
@@ -6640,6 +6991,12 @@ function startOnb(courseId){
 }
 
 function chg(k,d,el){
+  if(k==='stresterm'){
+    ui.stRes=ui.stRes||{marks:{}};
+    ui.stRes.exam=el.value;
+    renderKeep();
+    return;
+  }
   if(k==='setstudych'){ui.studySheet=ui.studySheet||{};ui.studySheet.ch=el.value;return;}
   if(k==='proplan'){ui.proPlan=el.value;ui.proCode=readv('pro-code')||ui.proCode;render();return;}
   if(k==='ytlen'){ui.ytLen=Number(el.value)||40;return;}
