@@ -28,8 +28,8 @@
     var st = document.createElement("style");
     st.id = "st-lp-css";
     st.textContent = `
-      .st-lp{--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit}
-      .st-lp-nav{position:sticky;top:8px;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(15,23,42,.08);backdrop-filter:blur(10px);flex-wrap:wrap}
+      .st-lp{--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit;box-sizing:border-box;width:100%}
+      .st-lp-nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:0 0 16px 16px;background:var(--card);border:1px solid var(--bd);border-top:none;box-shadow:0 8px 24px rgba(15,23,42,.12);backdrop-filter:blur(10px);flex-wrap:wrap}
       .st-lp-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--tx);text-decoration:none}
       .st-lp-brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
       .st-lp-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}

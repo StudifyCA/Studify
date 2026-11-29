@@ -67,6 +67,10 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--mut);
 }
+html {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
 body {
   margin: 0;
   font: var(--fs, 15px)/1.6 system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -76,11 +80,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 #app {
+  width: 100%;
   max-width: 920px;
   margin: 0 auto;
   padding: 12px 16px calc(84px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
 }
 
 /* --- OVERLAY & DRAWER --- */
@@ -614,11 +622,14 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  z-index: 45;
+  z-index: 70;
   animation: dfade 0.18s ease-out;
 }
 .modal {
   background: var(--card);
+  color: var(--tx);
+  position: relative;
+  z-index: 71;
   width: 100%;
   max-width: 540px;
   border-radius: 24px 24px 0 0;
@@ -647,7 +658,7 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
   to { opacity: 1; transform: scale(1); }
 }
 
-.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 99px; z-index: 60; font-size: 14px; font-weight: 500; max-width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 99px; z-index: 80; font-size: 14px; font-weight: 500; max-width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
 .opt { display: flex; gap: 10px; flex-wrap: wrap; }
 .opt label { margin: 0; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; color: var(--tx); cursor: pointer; display: flex; gap: 8px; align-items: center; background: var(--bg); transition: all 0.15s; }
 .opt label:hover { border-color: var(--ac); }
@@ -2686,7 +2697,7 @@ function viewOnboard(){
   var visibleCourses = Object.keys(COURSES).filter(function(cid){ return isCourseOpenForUser(cid, null); });
   if(visibleCourses.indexOf(o.course)===-1){ o.course=visibleCourses[0]||'ca'; o.level=COURSES[o.course].defLevel; }
   var courseTabsHtml = '<label style="font-weight:700;font-size:13.5px;margin-bottom:8px">1. Select Your Course / Stream</label>'+
-    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px">'+
+    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px;width:100%">'+
     visibleCourses.map(function(cid){
       var c=COURSES[cid],sel=(o.course===cid);
       return '<div class="course-pick-card '+(sel?'on':'')+'" data-act="setonbcourse" data-c="'+cid+'">'+
@@ -2713,8 +2724,8 @@ function viewOnboard(){
       ['law','Law & Legal Studies','⚖️'],
       ['edu','Education & Teaching','📚']
     ];
-    var facHtml='<div style="margin-bottom:14px">'+
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+
+    var facHtml='<div style="margin-bottom:14px;width:100%">'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;width:100%">'+
       FAC_TABS.map(function(ft){
         var on=(curFac===ft[0]);
         return '<button class="pill-btn '+(on?'on':'')+'" data-act="setonbfac" data-f="'+ft[0]+'" style="cursor:pointer;padding:7px 14px;border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;'+(on?'background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;box-shadow:0 2px 8px rgba(79,70,229,.3);':'background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500;')+'">'+
@@ -2722,7 +2733,7 @@ function viewOnboard(){
         '</button>';
       }).join('')+
       '</div>'+
-      '<input type="text" data-chg="onbdegq" placeholder="🔍 Search degree (e.g. BPT, B.Pharm, B.Tech, B.Com, Nursing, Law, Civil, Agri)..." value="'+esc(ui.onbDegQ||'')+'" style="width:100%;padding:10px 14px;border-radius:12px;font-size:13.5px">'+
+      '<input type="text" data-chg="onbdegq" placeholder="🔍 Search degree (e.g. BPT, B.Pharm, B.Tech, B.Com, Nursing, Law, Civil, Agri)..." value="'+esc(ui.onbDegQ||'')+'" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;font-size:13.5px">'+
       '</div>';
     
     var filtered=courseLvls.filter(function(k){
@@ -2736,9 +2747,9 @@ function viewOnboard(){
     });
 
     if(!filtered.length){
-      lv=facHtml+'<div class="card mut" style="text-align:center;padding:16px">No degrees found matching "'+esc(degQ)+'". Try searching BPT, B.Tech, B.Com, Law, etc.</div>';
+      lv=facHtml+'<div class="card mut" style="text-align:center;padding:16px;width:100%">No degrees found matching "'+esc(degQ)+'". Try searching BPT, B.Tech, B.Com, Law, etc.</div>';
     } else {
-      lv=facHtml+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">'+
+      lv=facHtml+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;width:100%">'+
         filtered.map(function(k){
           var l=LEVELS[k],sel=(o.level===k);
           return '<label class="card" style="margin:0;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;border-color:'+(sel?'var(--ac)':'var(--bd)')+';background:'+(sel?'var(--ac2)':'var(--card)')+'">'+
@@ -2749,7 +2760,7 @@ function viewOnboard(){
       '</div>';
     }
   } else {
-    lv='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px" data-lv>'+courseLvls.map(function(k){
+    lv='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;width:100%" data-lv>'+courseLvls.map(function(k){
       var sel=(o.level===k);
       return '<label class="card" style="margin:0;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-color:'+(sel?'var(--ac)':'var(--bd)')+';background:'+(sel?'var(--ac2)':'var(--card)')+';transition:all .15s ease">'+
         '<input type="radio" name="lv" data-ob="level" value="'+k+'"'+(sel?' checked':'')+' style="margin:0">'+
@@ -2797,7 +2808,8 @@ function viewOnboard(){
     courseTabsHtml+
     '<label style="font-weight:700;font-size:13.5px;margin-bottom:6px">2. Your name & level</label>'+
     '<label>Your name</label><input type="text" data-ob="name" value="'+esc(o.name)+'" placeholder="Student name">'+
-    '<label>Level / Stage</label><div class="opt" data-lv>'+lv+'</div>'+jr+gr+
+    '<label style="font-weight:700;font-size:13.5px;margin-top:14px;margin-bottom:6px">2. Level / Stage</label>'+
+    '<div style="width:100%;margin-bottom:12px" data-lv>'+lv+'</div>'+jr+gr+
     (function(){
       if(curCourse.id==='ca'){
         return '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">3. Exam attempt & schedule</label>'+
@@ -5261,10 +5273,10 @@ function courseSwitcherModal(P){
     '</div>';
   }).join('');
 
-  return '<div class="ov" data-act="closecourseswitcher"><div class="modal" onclick="event.stopPropagation()" style="max-width:520px;border-radius:20px;padding:20px 22px">'+
+  return '<div class="ov" data-act="closecourseswitcher"><div class="modal" onclick="event.stopPropagation()" style="max-width:520px;border-radius:20px;padding:20px 22px;background:var(--card);color:var(--tx)">'+
     '<div class="row sp" style="margin-bottom:12px"><b style="font-size:18px">Switch Course / Study Suite</b><button class="btn sec sm" data-act="closecourseswitcher">✕</button></div>'+
     '<div class="mut" style="margin-bottom:14px">Studify has dedicated study branches for each professional exam & school stream. No overlap, zero congestion.</div>'+
-    cards+
+    '<div style="overflow-y:auto;max-height:65vh;padding-right:4px">'+cards+'</div>'+
     '</div></div>';
 }
 
@@ -7228,16 +7240,17 @@ function act(a,d){
     }
     return;
   }
-  if(a==='opencourseswitcher'){ui.courseSwitcher=true;render();return;}
-  if(a==='closecourseswitcher'){ui.courseSwitcher=false;render();return;}
-  if(a==='openlevelmodal'){ui.levelModal=true;render();return;}
-  if(a==='closelevelmodal'){ui.levelModal=false;render();return;}
+  if(a==='opencourseswitcher'){ui.menu=false;ui.courseSwitcher=true;render();return;}
+  if(a==='closecourseswitcher'){ui.menu=false;ui.courseSwitcher=false;render();return;}
+  if(a==='openlevelmodal'){ui.menu=false;ui.levelModal=true;render();return;}
+  if(a==='closelevelmodal'){ui.menu=false;ui.levelModal=false;render();return;}
   if(a==='applylevelswitch'){
     var targetLvl=d.lvl,curP=cur();
     if(targetLvl&&curP&&targetLvl!==curP.level){
       switchProfileLevel(curP,targetLvl);
       toast('Profile updated to '+LEVELS[targetLvl].name);
     }
+    ui.menu=false;
     ui.levelModal=false;
     render();
     return;
@@ -7252,6 +7265,7 @@ function act(a,d){
         if(caOnlyTabs.indexOf(ui.tab)!==-1)ui.tab='today';
       }
     }
+    ui.menu=false;
     ui.courseSwitcher=false;
     ui.res=null;
     ui.modal=null;
@@ -7260,13 +7274,13 @@ function act(a,d){
     if(nP)toast('Switched to '+nP.name);
     return;
   }
-  if(a==='startcourseonb'){ui.courseSwitcher=false;startOnb(d.c);render();window.scrollTo(0,0);return;}
-  if(a==='startwithcourse'){if(typeof unlockCourseForUser==='function')unlockCourseForUser(d.c);ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
+  if(a==='startcourseonb'){ui.menu=false;ui.courseSwitcher=false;startOnb(d.c);render();window.scrollTo(0,0);return;}
+  if(a==='startwithcourse'){if(typeof unlockCourseForUser==='function')unlockCourseForUser(d.c);ui.menu=false;ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
   if(a==='setonbfac'){ui.onbFac=d.f;render();return;}
   if(a==='setonbcourse'){if(!ui.onb)return;var cid=d.c;if(COURSES[cid]){ui.onb.course=cid;ui.onb.level=COURSES[cid].defLevel;ui.onb.date='';ui.onb.auto=true;ui.onb.sessionIdx=0;onbDate(ui.onb);render();}return;}
-  if(a==='startstudy'){ui.startStudy=true;render();return;}
-  if(a==='closestudy'){ui.startStudy=false;render();return;}
-  if(a==='viewtimer'){ui.startStudy=false;var el=document.getElementById('tm-el');if(el)el.scrollIntoView({behavior:'smooth'});else{ui.tab='today';render();}return;}
+  if(a==='startstudy'){ui.menu=false;ui.startStudy=true;render();return;}
+  if(a==='closestudy'){ui.menu=false;ui.startStudy=false;render();return;}
+  if(a==='viewtimer'){ui.menu=false;ui.startStudy=false;var el=document.getElementById('tm-el');if(el)el.scrollIntoView({behavior:'smooth'});else{ui.tab='today';render();}return;}
   if(a==='setstudysubj'){ui.studySheet=ui.studySheet||{};ui.studySheet.k=d.k;ui.studySheet.ch='';render();return;}
   if(a==='setstudydur'){ui.studySheet=ui.studySheet||{};ui.studySheet.dur=d.d;render();return;}
   if(a==='setstudystyle'){ui.studySheet=ui.studySheet||{};ui.studySheet.style=d.s;render();return;}
