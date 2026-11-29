@@ -1716,6 +1716,7 @@ function applyRemote(r){
   if(r.pyw_global&&typeof r.pyw_global==='object'){var g0={};Object.keys(r.pyw_global).slice(0,40).forEach(function(k){var v=r.pyw_global[k];if(PAPERS[k]&&v&&typeof v.m==='object'){var m0={};Object.keys(v.m).slice(0,200).forEach(function(n){var x=Number(v.m[n]);if(x>0&&x<100000)m0[n]=x;});g0[k]={n:Math.min(9999,Number(v.n)||0),m:m0};}});Object.keys(g0).forEach(function(k){if(Object.keys(g0[k].m).length)GPW[k]=g0[k];});}
   if('ai_open' in r)AIOPEN=r.ai_open===true;
   ANNC=(r.announce&&r.announce.text)?{id:String(r.announce.id||''),text:String(r.announce.text).slice(0,400)}:null;
+  if(r.courses_enabled&&typeof r.courses_enabled==='object'){try{localStorage.setItem('ca_studyos_courses_enabled',JSON.stringify(r.courses_enabled));}catch(e){}}
   if(r.calendar&&r.calendar.attempts){CAL.attempts=Object.assign({},CAL.attempts,r.calendar.attempts);if(r.calendar.version)CAL.version=r.calendar.version>CAL.version?r.calendar.version:CAL.version;}
   if(r.icai_news&&Array.isArray(r.icai_news.items))NEWSR=r.icai_news.items.filter(newsOk).slice(0,60);
   if(r.icai_news_feed&&Array.isArray(r.icai_news_feed.items)){NEWSF=r.icai_news_feed.items.filter(feedOk).slice(0,30);NEWSFU=String(r.icai_news_feed.updated||'').slice(0,40);}
@@ -1802,7 +1803,7 @@ async function fetchRemote(){
     var r=await cloud.client.from('app_config').select('key,value');
     if(r.error||!r.data)return;
     var o={};r.data.forEach(function(x){o[x.key]=x.value;});
-    if(!o.calendar&&!o.syllabus&&!o.icai_news&&!o.icai_news_feed&&!o.pyw_global&&!('ai_open' in o)&&!o.announce)return;
+    if(!o.calendar&&!o.syllabus&&!o.icai_news&&!o.icai_news_feed&&!o.pyw_global&&!('ai_open' in o)&&!o.announce&&!o.courses_enabled)return;
     try{localStorage.setItem(RCK,JSON.stringify(o));}catch(e){}
     applyRemote(o);renderKeep();
   }catch(e){}
@@ -2682,9 +2683,11 @@ function viewOnboard(){
   var curCourse=COURSES[o.course]||COURSES.ca;
   var L=LEVELS[o.level]||LEVELS[curCourse.defLevel];
 
+  var visibleCourses = Object.keys(COURSES).filter(function(cid){ return isCourseOpenForUser(cid, null); });
+  if(visibleCourses.indexOf(o.course)===-1){ o.course=visibleCourses[0]||'ca'; o.level=COURSES[o.course].defLevel; }
   var courseTabsHtml = '<label style="font-weight:700;font-size:13.5px;margin-bottom:8px">1. Select Your Course / Stream</label>'+
     '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px">'+
-    Object.keys(COURSES).map(function(cid){
+    visibleCourses.map(function(cid){
       var c=COURSES[cid],sel=(o.course===cid);
       return '<div class="course-pick-card '+(sel?'on':'')+'" data-act="setonbcourse" data-c="'+cid+'">'+
         '<div style="font-size:24px;margin-bottom:4px">'+c.icon+'</div>'+
@@ -5036,6 +5039,86 @@ function bugMonitorCard(){
   });
   return h+'</div>';
 }
+
+/* ---------- Course Access & Admin Launch Control ---------- */
+var C_ENABLE_KEY='ca_studyos_courses_enabled', C_UNL_KEY='ca_studyos_unlocked_courses';
+function getCourseStatus(){
+  var def={ca:true,cs:true,cma:true,school:true,college:false,med_eng:false,gov:false};
+  try{
+    var s=localStorage.getItem(C_ENABLE_KEY);
+    if(s){
+      var parsed=JSON.parse(s);
+      if(parsed&&typeof parsed==='object')return Object.assign({},def,parsed);
+    }
+  }catch(e){}
+  return def;
+}
+function saveCourseStatus(s){
+  s.ca=true; // CA is core and always enabled
+  try{localStorage.setItem(C_ENABLE_KEY,JSON.stringify(s));}catch(e){}
+  if(cloud.client&&cloud.isAdmin){
+    cloud.client.from('app_config').upsert({key:'courses_enabled',value:s}).catch(function(){});
+  }
+}
+function setCourseEnabled(cid,val){
+  var s=getCourseStatus();
+  s[cid]=!!val;
+  saveCourseStatus(s);
+  render();
+}
+function unlockCourseForUser(cid){
+  try{
+    var cur=(localStorage.getItem(C_UNL_KEY)||'').split(',').filter(Boolean);
+    if(cur.indexOf(cid)===-1){cur.push(cid);localStorage.setItem(C_UNL_KEY,cur.join(','));}
+  }catch(e){}
+}
+function isCourseOpenForUser(cid,P){
+  if(cid==='ca')return true;
+  // 1. Admin / Owner / Platform Team / Local tester ALWAYS has full unrestricted access
+  if(cloud.isAdmin||cloud.isOwner||cloud.isTeam||(typeof window!=='undefined'&&window.__st_adm))return true;
+  // 2. Toggled ON by admin
+  var s=getCourseStatus();
+  if(s[cid]===true)return true;
+  // 3. User already has an active profile in this course
+  if(P&&courseOf(P).id===cid)return true;
+  if(S.profiles&&S.profiles.some(function(p){var l=LEVELS[p.level];return l&&l.course===cid;}))return true;
+  // 4. User accessed via direct course/referral link (auto-unlocked)
+  try{
+    var unl=(localStorage.getItem(C_UNL_KEY)||'').split(',');
+    if(unl.indexOf(cid)!==-1)return true;
+  }catch(e){}
+  return false;
+}
+
+function courseControlCard(){
+  if(!cloud.isAdmin&&!cloud.isOwner&&!cloud.isTeam&&(typeof window==='undefined'||!window.__st_adm))return '';
+  var status=getCourseStatus();
+  return '<div class="card" style="border:2px solid var(--ac)">'+
+    '<div class="row sp" style="margin-bottom:8px">'+
+      '<div><h3 style="margin:0">🎓 Course Visibility & Access Control (Admin)</h3>'+
+      '<div class="mut" style="font-size:12.5px;margin-top:2px">Tick on/off which courses are open for public students. Unchecked courses remain hidden from public users unless they join via a direct link or already have a profile.</div></div>'+
+      '<span class="chip ok" style="font-size:11px">Admin Control</span>'+
+    '</div>'+
+    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px">'+
+    Object.keys(COURSES).map(function(cid){
+      var c=COURSES[cid],isCa=(cid==='ca'),isOn=isCa||(status[cid]!==false);
+      return '<label class="card" style="margin:0;padding:12px 14px;cursor:'+(isCa?'default':'pointer')+';border-color:'+(isOn?'var(--ac)':'var(--bd)')+';background:'+(isOn?'var(--ac2)':'var(--card)')+';display:flex;align-items:center;gap:10px;transition:all .15s ease">'+
+        '<input type="checkbox" data-chg="togglecourse" data-c="'+cid+'"'+(isOn?' checked':'')+(isCa?' disabled':'')+' style="margin:0;cursor:pointer">'+
+        '<div style="flex:1;min-width:0">'+
+          '<div class="row sp"><b style="font-size:13.5px;color:'+(isOn?'var(--ac)':'var(--tx)')+'">'+c.icon+' '+esc(c.name)+'</b>'+
+          '<span class="chip '+(isOn?'ok':'mut')+'" style="font-size:10.5px;padding:2px 8px">'+(isCa?'Always ON':(isOn?'✓ Open':'🔒 Off'))+'</span></div>'+
+          '<div class="mut" style="font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.title)+'</div>'+
+        '</div>'+
+      '</label>';
+    }).join('')+
+    '</div>'+
+    '<div class="row" style="margin-top:12px;gap:8px">'+
+      '<button class="btn sm sec" data-act="enableallcourses" style="font-size:12px">Turn All Courses ON</button>'+
+      '<button class="btn sm sec" data-act="resetcourses" style="font-size:12px">Core Only (CA / CS / CMA / School)</button>'+
+    '</div>'+
+  '</div>';
+}
+
 function adminCard(){
   if(!cloud.isAdmin)return '';
   var h='<div class="card"><h3>ICAI dates (admin)</h3><div class="mut">The app can look up ICAI’s announced dates. Nothing changes for anyone until you approve.</div><div style="margin-top:8px"><button class="btn sec" data-act="calcheck">Check ICAI now</button></div><label>Or paste the ICAI exam notice text (use this if the check says quota used up)</label><textarea id="cal-text" maxlength="12000" style="min-height:90px" placeholder="Paste the text of the exam schedule notice from icai.org"></textarea><div style="margin-top:6px"><button class="btn sec sm" data-act="calpaste">Read dates from this text</button></div>';
@@ -5099,7 +5182,7 @@ function viewSettings(c){
   html+=cloudCard();
   html+='<div class="mut" style="margin:6px 0">App v1 • ICAI calendar '+esc(CAL.version)+' • Syllabus '+esc(SYLVER)+(cloud.user?' • '+(cloud.isAdmin?(cloud.isOwner?'You are the owner':'You are an admin'):(cloud.isTeam?'Team: '+esc(cloud.teamRole):'Not admin')):'')+'</div>';
   var secAcct=html;html='';
-  html+=adminCard()+announceAdmin()+adminHub();var secAdm=html;html='';
+  html+=courseControlCard()+adminCard()+announceAdmin()+adminHub();var secAdm=html;html='';
   var secBugs=bugMonitorCard();
   html+=helpCard()+feedbackCard()+aboutCard()+privacyCard();
   var secHelp=html;
@@ -5154,7 +5237,8 @@ function startStudyModal(P,X){
 
 function courseSwitcherModal(P){
   var curC=courseOf(P);
-  var cards=Object.keys(COURSES).map(function(cid){
+  var visibleCourses=Object.keys(COURSES).filter(function(cid){ return isCourseOpenForUser(cid, P); });
+  var cards=visibleCourses.map(function(cid){
     var c=COURSES[cid];
     var isCur=(curC&&curC.id===cid);
     var profs=S.profiles.filter(function(p){var l=LEVELS[p.level];return l&&l.course===cid;});
@@ -7111,6 +7195,14 @@ function setDone(P,k,ch){
 function allKeys(P){var L=LEVELS[P.level],k=[];Object.keys(L.groups).forEach(function(g){k=k.concat(L.groups[g].p);});return k;}
 
 function act(a,d){
+  if(a==='enableallcourses'){
+    var s={};Object.keys(COURSES).forEach(function(cid){s[cid]=true;});
+    saveCourseStatus(s);toast('All courses are now OPEN for students!');render();return;
+  }
+  if(a==='resetcourses'){
+    var s={ca:true,cs:true,cma:true,school:true,college:false,med_eng:false,gov:false};
+    saveCourseStatus(s);toast('Reset to Core streams (College, NEET, Govt turned off)');render();return;
+  }
   var P=cur();
   if(a==='savestres'){
     if(!P)return;
@@ -7825,6 +7917,14 @@ function startOnb(courseId){
 }
 
 function chg(k,d,el){
+  if(k==='togglecourse'){
+    var cid=d.c;
+    if(cid&&cid!=='ca'){
+      setCourseEnabled(cid,el.checked);
+      toast(COURSES[cid].name+(el.checked?' is now OPEN for students':' is now turned OFF'));
+    }
+    return;
+  }
   if(k==='onbdegq'){ui.onbDegQ=el.value;renderKeep();return;}
   if(k==='stresterm'){
     ui.stRes=ui.stRes||{marks:{}};
@@ -8079,8 +8179,11 @@ window.addEventListener('unhandledrejection',function(e){
   _stLastErrAt=Date.now();_stLastErrMsg=m;
   stCaptureShot(m).then(function(shot){stReportBug({source:'auto',severity:'error',title:m,details:String((e&&e.reason&&e.reason.stack)||e&&e.reason||''),screenshot_data:shot});});
 });
-window.__so={dsk:dsk,GC:GC,gcOpen:gcOpen,gcClose:gcClose,gcSend:gcSend,gcFetch:gcFetch,gcText:gcText,tm:{get:tmGet,tick:tmTick,pull:tmPull,opts:tmOpts,check:tmCheck,push:tmPush},refreshPartner:refreshPartner,applyRemote:applyRemote,act:act,starter:starter,newsFeed:newsFeed,feedOk:feedOk,newsList:newsList,newsCard:newsCard,newsOk:newsOk,pywParse:pywParse,pywFilesOk:pywFilesOk,regOk:regOk,regRegion:regRegion,pwAll:pwAll,bulkParse:bulkParse,bulkPrompt:bulkPrompt,bulkCard:bulkCard,fbAdminCard:fbAdminCard,privacyCard:privacyCard,libCard:libCard,libFilesOk:libFilesOk,loadPdfs:loadPdfs,idCard:idCard,adminHub:adminHub,viewAI:viewAI,focus3:focus3,focusCard:focusCard,weekFix:weekFix,weekPlus:weekPlus,wkBanner:wkBanner,hyIds:hyIds,pywCard:pywCard,simBudgets:simBudgets,simParse:simParse,simCard:simCard,simTick:simTick,chkCard:chkCard,bakBanner:bakBanner,kalBanner:kalBanner,kalRow:kalRow,kalGoals:kalGoals,helpCard:helpCard,offBanner:offBanner,mmss:mmss,fsGet:fsGet,pushPrefs:pushPrefs,pushCard:pushCard,groupCard:groupCard,nudgeBanner:nudgeBanner,boardToday:boardToday,b64u:b64u,buildSummary:buildSummary,badgeList:badgeList,checkBadges:checkBadges,burnoutInfo:burnoutInfo,cardsDue:cardsDue,tr:tr,getLang:getLang,attemptOptions:attemptOptions,canTick:canTick,tmCheck:tmCheck,misDue:misDue,tmMs:tmMs,priorScore:priorScore,weak:weak,canStart:canStart,directOK:directOK,histA:histA,CAL:function(){return CAL;},SYLV:function(){return SYLVER;},icaiStart:icaiStart,applyRemote:applyRemote,applySyl:applySyl,sylDiff:sylDiff,weakChapters:weakChapters,weekText:weekText,icsText:icsText,streakDays:streakDays,normP:normP,onbDate:onbDate,tmSet:tmSet,cloud:cloud,SYL:SYL,S:function(){return S;},analyse:analyse,activeInfo:activeInfo,planInfo:planInfo,newProfile:newProfile,todayPlan:todayPlan,roadmap:roadmap,makeRevs:makeRevs,render:render,ui:ui,aIdx:aIdx,aLabel:aLabel,cur:cur,save:save};
-try{var qs0=new URLSearchParams(location.search),go0=qs0.get('go'),rf0=qs0.get('ref'),c0=(qs0.get('c')||qs0.get('course')||'').toLowerCase();
+window.__so={dsk:dsk,GC:GC,gcOpen:gcOpen,gcClose:gcClose,gcSend:gcSend,gcFetch:gcFetch,gcText:gcText,tm:{get:tmGet,tick:tmTick,pull:tmPull,opts:tmOpts,check:tmCheck,push:tmPush},refreshPartner:refreshPartner,applyRemote:applyRemote,act:act,starter:starter,newsFeed:newsFeed,feedOk:feedOk,newsList:newsList,newsCard:newsCard,newsOk:newsOk,pywParse:pywParse,pywFilesOk:pywFilesOk,regOk:regOk,regRegion:regRegion,pwAll:pwAll,bulkParse:bulkParse,bulkPrompt:bulkPrompt,bulkCard:bulkCard,fbAdminCard:fbAdminCard,privacyCard:privacyCard,libCard:libCard,libFilesOk:libFilesOk,loadPdfs:loadPdfs,idCard:idCard,adminHub:adminHub,viewAI:viewAI,focus3:focus3,focusCard:focusCard,weekFix:weekFix,weekPlus:weekPlus,wkBanner:wkBanner,hyIds:hyIds,pywCard:pywCard,simBudgets:simBudgets,simParse:simParse,simCard:simCard,simTick:simTick,chkCard:chkCard,bakBanner:bakBanner,kalBanner:kalBanner,kalRow:kalRow,kalGoals:kalGoals,helpCard:helpCard,offBanner:offBanner,mmss:mmss,fsGet:fsGet,pushPrefs:pushPrefs,pushCard:pushCard,groupCard:groupCard,nudgeBanner:nudgeBanner,boardToday:boardToday,b64u:b64u,buildSummary:buildSummary,badgeList:badgeList,checkBadges:checkBadges,burnoutInfo:burnoutInfo,cardsDue:cardsDue,tr:tr,getLang:getLang,attemptOptions:attemptOptions,canTick:canTick,tmCheck:tmCheck,misDue:misDue,tmMs:tmMs,priorScore:priorScore,weak:weak,canStart:canStart,directOK:directOK,histA:histA,CAL:function(){return CAL;},SYLV:function(){return SYLVER;},icaiStart:icaiStart,applyRemote:applyRemote,applySyl:applySyl,sylDiff:sylDiff,weakChapters:weakChapters,weekText:weekText,icsText:icsText,streakDays:streakDays,normP:normP,onbDate:onbDate,tmSet:tmSet,cloud:cloud,SYL:SYL,S:function(){return S;},analyse:analyse,activeInfo:activeInfo,planInfo:planInfo,newProfile:newProfile,todayPlan:todayPlan,roadmap:roadmap,makeRevs:makeRevs,render:render,ui:ui,aIdx:aIdx,aLabel:aLabel,cur:cur,save:save,isCourseOpenForUser:isCourseOpenForUser,setCourseEnabled:setCourseEnabled,unlockCourseForUser:unlockCourseForUser};
+try{var qs0=new URLSearchParams(location.search),go0=qs0.get('go'),rf0=qs0.get('ref'),c0=(qs0.get('c')||qs0.get('course')||qs0.get('apply')||'').toLowerCase();
+  if(c0==='neet'||c0==='jee')c0='med_eng';
+  if(c0==='upsc'||c0==='ras'||c0==='defence'||c0==='defense'||c0==='cds'||c0==='nda')c0='gov';
+  if(c0&&COURSES[c0])unlockCourseForUser(c0);
   if(rf0&&/^[A-Za-z0-9]{4,8}$/.test(rf0))try{localStorage.setItem('studify_ref',rf0.toUpperCase());}catch(e){}
   if(c0&&COURSES[c0]){
     ui.course=c0;var matchP=null;
