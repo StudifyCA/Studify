@@ -839,38 +839,42 @@ function directOK(type,pct){
 }
 function canStart(o){
   if(!o||!o.level)return {ok:true,msg:''};
+  // Admin / Team / Owner ALWAYS has unrestricted access to all levels
+  if(cloud.isAdmin||cloud.isTeam||cloud.isOwner)return {ok:true,msg:''};
+
   if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||
      o.level==='bcom'||o.level==='bba'||o.level==='bca'||o.level==='mba'||o.level==='mcom'||
      o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='cuet')return {ok:true,msg:''};
+  
   if(o.level==='inter'){
+    if(o.confirmFound||o.route==='passed'||o.route==='direct')return {ok:true,msg:''};
+    if(S.profiles&&S.profiles.some(function(p){return p.level==='foundation';}))return {ok:true,msg:''};
     if(o.route==='direct'){var d=directOK(o.gtype,o.gpct);return {ok:d.ok,msg:d.msg+(d.ok?' Confirm on icai.org before registering.':'')};}
     var A=histA(o.hist,'foundation');
-    return A.passed.ALL?{ok:true,msg:'Foundation passed ('+A.passed.ALL.label+'). Intermediate is open.'}:{ok:false,msg:'Intermediate opens after you pass Foundation. Add your Foundation attempt marks below, or choose Direct entry if you are a graduate.'};
+    return A.passed.ALL?{ok:true,msg:'Foundation passed ('+A.passed.ALL.label+'). Intermediate is open.'}:{ok:false,msg:'Intermediate opens after you pass Foundation. Tick "I have passed CA Foundation" above or add your attempts.'};
   }
   if(o.level==='final'){
+    if(o.confirmInter)return {ok:true,msg:''};
+    if(S.profiles&&S.profiles.some(function(p){return p.level==='inter';}))return {ok:true,msg:''};
     var B=histA(o.hist,'inter');
-    if(o.confirmInter||(B.passed.G1&&B.passed.G2))return {ok:true,msg:'Final is open.'};
-    return {ok:false,msg:'Final opens after you pass both Intermediate groups. Add your Intermediate marks below or tick the box.'};
+    if(B.passed.G1&&B.passed.G2)return {ok:true,msg:'Final is open.'};
+    return {ok:false,msg:'Final opens after you pass both Intermediate groups. Tick the box above or add your attempts.'};
   }
   if(o.level==='csexec'){
-    if(o.route==='direct'||o.confirmInter)return {ok:true,msg:'CS Executive is open.'};
-    var C=histA(o.hist,'cseet');
-    return C.passed.ALL?{ok:true,msg:'CSEET passed ('+C.passed.ALL.label+'). Executive is open.'}:{ok:true,msg:''};
+    if(o.confirmFound||o.route==='direct'||o.confirmInter)return {ok:true,msg:''};
+    return {ok:true,msg:''};
   }
   if(o.level==='csprof'){
-    if(o.confirmInter)return {ok:true,msg:'CS Professional is open.'};
-    var D=histA(o.hist,'csexec');
-    return (D.passed.G1&&D.passed.G2)?{ok:true,msg:'Executive passed. Professional is open.'}:{ok:true,msg:''};
+    if(o.confirmInter)return {ok:true,msg:''};
+    return {ok:true,msg:''};
   }
   if(o.level==='cmainter'){
-    if(o.route==='direct'||o.confirmInter)return {ok:true,msg:'CMA Intermediate is open.'};
-    var E=histA(o.hist,'cmafound');
-    return E.passed.ALL?{ok:true,msg:'Foundation passed ('+E.passed.ALL.label+'). Intermediate is open.'}:{ok:true,msg:''};
+    if(o.confirmFound||o.route==='direct'||o.confirmInter)return {ok:true,msg:''};
+    return {ok:true,msg:''};
   }
   if(o.level==='cmafinal'){
-    if(o.confirmInter)return {ok:true,msg:'CMA Final is open.'};
-    var F=histA(o.hist,'cmainter');
-    return (F.passed.G1&&F.passed.G2)?{ok:true,msg:'Intermediate passed. Final is open.'}:{ok:true,msg:''};
+    if(o.confirmInter)return {ok:true,msg:''};
+    return {ok:true,msg:''};
   }
   return {ok:true,msg:''};
 }
@@ -1331,9 +1335,17 @@ function viewOnboard(){
 
   var jr='';
   if(o.level==='inter'){
-    jr='<label>How are you joining Intermediate?</label><div class="opt"><label style="color:var(--tx)"><input type="radio" name="rt" data-ob="route" value="foundation"'+(o.route!=='direct'?' checked':'')+'> I passed Foundation</label><label style="color:var(--tx)"><input type="radio" name="rt" data-ob="route" value="direct"'+(o.route==='direct'?' checked':'')+'> Direct entry (graduate)</label></div>';
-    if(o.route==='direct')jr+='<label>Your graduation</label><select data-ob="gtype"><option value="commerce"'+(o.gtype==='commerce'?' selected':'')+'>Commerce graduate / PG</option><option value="other"'+(o.gtype==='other'?' selected':'')+'>Other graduate / PG</option><option value="prof"'+(o.gtype==='prof'?' selected':'')+'>CS / CMA qualified</option><option value="none"'+(o.gtype==='none'?' selected':'')+'>Not a graduate</option></select><input type="number" min="0" max="100" data-ob="gpct" placeholder="Graduation marks %" value="'+esc(o.gpct||'')+'" style="margin-top:6px">';
-    else jr+=histEditor('onb','foundation');
+    jr='<div style="background:var(--ac2);border:1px solid var(--bd);padding:10px 12px;border-radius:12px;margin:8px 0">'+
+       '<label style="color:var(--tx);font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">'+
+         '<input type="checkbox" data-ob="confirmFound"'+(o.confirmFound?' checked':'')+'> \u2705 I have passed / cleared CA Foundation'+
+       '</label>'+
+       '<div class="mut" style="font-size:12px;margin-left:24px">Tick if you cleared Foundation or are an admin testing Intermediate.</div>'+
+       '</div>';
+    if(!o.confirmFound){
+      jr+='<label>How are you joining Intermediate?</label><div class="opt"><label style="color:var(--tx)"><input type="radio" name="rt" data-ob="route" value="foundation"'+(o.route!=='direct'?' checked':'')+'> I passed Foundation</label><label style="color:var(--tx)"><input type="radio" name="rt" data-ob="route" value="direct"'+(o.route==='direct'?' checked':'')+'> Direct entry (graduate)</label></div>';
+      if(o.route==='direct')jr+='<label>Your graduation</label><select data-ob="gtype"><option value="commerce"'+(o.gtype==='commerce'?' selected':'')+'>Commerce graduate / PG</option><option value="other"'+(o.gtype==='other'?' selected':'')+'>Other graduate / PG</option><option value="prof"'+(o.gtype==='prof'?' selected':'')+'>CS / CMA qualified</option><option value="none"'+(o.gtype==='none'?' selected':'')+'>Not a graduate</option></select><input type="number" min="0" max="100" data-ob="gpct" placeholder="Graduation marks %" value="'+esc(o.gpct||'')+'" style="margin-top:6px">';
+      else jr+=histEditor('onb','foundation');
+    }
   }
   if(o.level==='final'){
     jr='<label style="color:var(--tx)"><input type="checkbox" data-ob="confirmInter"'+(o.confirmInter?' checked':'')+'> I have passed both groups of Intermediate</label>'+histEditor('onb','inter');
@@ -3518,7 +3530,12 @@ function adminCard(){
 function viewSettings(c){
   var P=c.P,L=LEVELS[P.level],lg=getLang(),html='<div class="card"><h3>Language</h3><select data-chg="lang"><option value="en"'+(lg==='en'?' selected':'')+'>English</option><option value="hg"'+(lg==='hg'?' selected':'')+'>Hinglish</option><option value="hi"'+(lg==='hi'?' selected':'')+'>\u0939\u093f\u0928\u094d\u0926\u0940</option></select></div>'+fsCard()+'<div class="card"><h3>Profile settings</h3>';
   html+='<label>Name</label><input type="text" id="st-name" value="'+esc(P.name)+'">';
-  html+='<div class="mut" style="margin-top:6px">Level: '+esc(L.name)+' (when you pass it, the next level opens by itself on the Today tab)</div>';
+  var curC=courseOf(P);
+  var nextLvs=Object.keys(LEVELS).filter(function(k){return LEVELS[k].course===curC.id&&k!==P.level;});
+  html+='<div style="margin:10px 0;padding:10px 12px;background:var(--ac2);border:1px solid var(--bd);border-radius:12px">'+
+    '<div class="row sp"><div><b>Current Level: '+esc(L.name)+'</b><div class="mut" style="font-size:12px">Need to update or test a different stage?</div></div>'+
+    (nextLvs.length?'<button class="btn sm" data-act="openlevelmodal" style="font-size:12px">⇄ Switch / Upgrade Level</button>':'')+
+    '</div></div>';
   if(P.level!=='foundation'){
     html+='<label>Groups you are preparing for</label><div class="opt">'+Object.keys(L.groups).map(function(g){return '<label style="color:var(--tx)"><input type="checkbox" data-grp="'+g+'"'+(P.groups.indexOf(g)>=0?' checked':'')+'> '+L.groups[g].n+'</label>';}).join('')+'</div>';
   }
@@ -3632,8 +3649,52 @@ function courseSwitcherModal(P){
     '</div></div>';
 }
 
+function switchProfileLevel(P, newLevel){
+  var L=LEVELS[newLevel];
+  if(!L)return;
+  var oldL=P.level;
+  P.level=newLevel;
+  var newPapers={};
+  var gks=Object.keys(L.groups);
+  P.groups=gks.length===1?[gks[0]]:['G1','G2'];
+  Object.keys(L.groups).forEach(function(g){
+    L.groups[g].p.forEach(function(k){
+      newPapers[k]={h:PAPERS[k].h,focus:false,conf:3,ch:starter(k)};
+    });
+  });
+  P.papers=newPapers;
+  P.hist=P.hist||{};
+  if(P.attempts&&P.attempts.length){
+    P.hist[oldL]=P.hist[oldL]||[];
+    P.hist[oldL]=P.hist[oldL].concat(P.attempts);
+    P.attempts=[];
+  }
+  var idx=defaultAttemptIdx();
+  P.examDate=iso(aDate(idx));
+  P.dirty=true;
+  commit();
+}
+
+function levelModal(P){
+  var curC=courseOf(P);
+  var lvs=Object.keys(LEVELS).filter(function(k){return LEVELS[k].course===curC.id;});
+  return '<div class="ov" data-act="closelevelmodal"><div class="modal" onclick="event.stopPropagation()">'+
+    '<div class="row sp"><h3>⇄ Switch / Upgrade Level</h3><button class="btn sec sm" data-act="closelevelmodal">✕</button></div>'+
+    '<div class="mut" style="margin-bottom:12px">Select your active stage in '+esc(curC.name)+'. Your papers and syllabus will update automatically.</div>'+
+    '<div class="grid" style="gap:10px">'+
+    lvs.map(function(k){
+      var isCur=P.level===k;
+      return '<div class="card" style="margin:0;padding:12px;cursor:pointer;border-color:'+(isCur?'var(--ac)':'var(--bd)')+';background:'+(isCur?'var(--ac2)':'var(--card)')+'" data-act="applylevelswitch" data-lvl="'+k+'">'+
+        '<div class="row sp"><b>'+esc(LEVELS[k].name)+'</b>'+(isCur?'<span class="chip ok">Active</span>':'<span class="btn sec sm">Switch →</span>')+'</div>'+
+        '<div class="mut" style="font-size:12px;margin-top:4px">'+(LEVELS[k].groups?Object.keys(LEVELS[k].groups).map(function(g){return LEVELS[k].groups[g].n;}).join(' • '):'')+'</div>'+
+      '</div>';
+    }).join('')+
+    '</div></div></div>';
+}
+
 function modalHtml(c){
   if(ui.courseSwitcher)return courseSwitcherModal(c.P);
+  if(ui.levelModal)return levelModal(c.P);
   if(ui.startStudy)return startStudyModal(c.P,c.X);
   var m=ui.modal;if(!m)return '';
   var P=c.P;
@@ -5326,6 +5387,18 @@ function act(a,d){
   var P=cur();
   if(a==='opencourseswitcher'){ui.courseSwitcher=true;render();return;}
   if(a==='closecourseswitcher'){ui.courseSwitcher=false;render();return;}
+  if(a==='openlevelmodal'){ui.levelModal=true;render();return;}
+  if(a==='closelevelmodal'){ui.levelModal=false;render();return;}
+  if(a==='applylevelswitch'){
+    var targetLvl=d.lvl,curP=cur();
+    if(targetLvl&&curP&&targetLvl!==curP.level){
+      switchProfileLevel(curP,targetLvl);
+      toast('Profile updated to '+LEVELS[targetLvl].name);
+    }
+    ui.levelModal=false;
+    render();
+    return;
+  }
   if(a==='switchprof'){S.active=d.id;ui.courseSwitcher=false;commit();render();return;}
   if(a==='startcourseonb'){ui.courseSwitcher=false;startOnb(d.c);render();window.scrollTo(0,0);return;}
   if(a==='startwithcourse'){ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
@@ -6050,7 +6123,7 @@ document.addEventListener('change',function(e){
     ui.onb[d.ob]=t.type==='checkbox'?t.checked:t.value;
     if(d.ob==='level'){ui.onb.route=ui.onb.level==='inter'?'foundation':'passed';ui.hf=null;ui.onb.g1=true;ui.onb.g2=false;onbDate(ui.onb);render();}
     else if(d.ob==='g1'||d.ob==='g2'){if(!ui.onb.g1&&!ui.onb.g2){ui.onb[d.ob]=true;}onbDate(ui.onb);render();}
-    else if(d.ob==='route'||d.ob==='gtype'||d.ob==='confirmInter'){render();}
+    else if(d.ob==='route'||d.ob==='gtype'||d.ob==='confirmInter'||d.ob==='confirmFound'){render();}
     else if(d.ob==='date'){ui.onb.auto=false;ui.onb.hasIcai=false;render();}
     return;
   }
