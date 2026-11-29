@@ -273,7 +273,7 @@
 
       <section class="st-lp-hero" id="top">
         <div>
-          <span class="st-pill">● CA • CS • CMA • Class 11, 12 Boards & CUET</span>
+          <span class="st-pill">● CA • CS • CMA • Class 5th, 8th, 9th, 10th, 11th, 12th Boards & CUET</span>
           <h1 class="st-h1">${LANG === "hi"
             ? "Har Exam Pass Karne Ka <span>Smart Study System.</span>"
             : "One Platform. <span>Every Ambition.</span>"}</h1>
@@ -305,7 +305,7 @@
               <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
                 <div style="font-size:26px">🎒</div>
                 <b style="font-size:15px;display:block;margin:4px 0 2px">Studify School</b>
-                <div class="mut" style="font-size:11px;margin-bottom:10px">Class 11, 12 & CUET</div>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">Class 5th, 8th, 9th, 10th, 11th, 12th & CUET</div>
                 <button class="btn sm" data-act="startwithcourse" data-c="school" style="width:100%">Enter School Suite →</button>
               </div>
             </div>
