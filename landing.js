@@ -273,13 +273,13 @@
 
       <section class="st-lp-hero" id="top">
         <div>
-          <span class="st-pill">● CA • CS • CMA • Class 5th, 8th, 9th, 10th, 11th, 12th Boards & CUET</span>
+          <span class="st-pill">● CA • CS • CMA • School Boards • College Degrees (B.Com, BBA, BCA, MBA)</span>
           <h1 class="st-h1">${LANG === "hi"
             ? "Har Exam Pass Karne Ka <span>Smart Study System.</span>"
             : "One Platform. <span>Every Ambition.</span>"}</h1>
           <p class="st-sub">${LANG === "hi"
-            ? "Studify CA, Studify CS, Studify CMA aur Studify School — har course ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
-            : "Dedicated study suites for CA, CS, CMA, and School. Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
+            ? "Studify CA, Studify CS, Studify CMA, Studify School aur Studify College — har exam aur degree ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
+            : "Dedicated study suites for CA, CS, CMA, School, and College Degrees (B.Com, BBA, BCA, MBA). Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
           
           <div class="st-suites-wrap" id="st-suites" style="margin:20px 0 16px">
             <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--lp-tx)">Choose Your Dedicated Study Suite:</div>
@@ -307,6 +307,12 @@
                 <b style="font-size:15px;display:block;margin:4px 0 2px">Studify School</b>
                 <div class="mut" style="font-size:11px;margin-bottom:10px">Class 5th, 8th, 9th, 10th, 11th, 12th & CUET</div>
                 <button class="btn sm" data-act="startwithcourse" data-c="school" style="width:100%">Enter School Suite →</button>
+              </div>
+              <div class="card" style="text-align:center;padding:14px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--card)">
+                <div style="font-size:26px">🎓</div>
+                <b style="font-size:15px;display:block;margin:4px 0 2px">Studify College</b>
+                <div class="mut" style="font-size:11px;margin-bottom:10px">B.Com • BBA • BCA • MBA • M.Com</div>
+                <button class="btn sm" data-act="startwithcourse" data-c="college" style="width:100%">Enter College Suite →</button>
               </div>
             </div>
           </div>
