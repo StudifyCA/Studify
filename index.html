@@ -154,7 +154,7 @@ var COURSES={
 ca:{id:'ca',name:'Studify CA',short:'CA',title:'Chartered Accountancy',icon:'⚖️',color:'#6366f1',levels:['foundation','inter','final'],defLevel:'inter'},
 cs:{id:'cs',name:'Studify CS',short:'CS',title:'Company Secretary',icon:'📜',color:'#8b5cf6',levels:['cseet','csexec','csprof'],defLevel:'csexec'},
 cma:{id:'cma',name:'Studify CMA',short:'CMA',title:'Cost & Management Accounting',icon:'📊',color:'#10b981',levels:['cmafound','cmainter','cmafinal'],defLevel:'cmainter'},
-school:{id:'school',name:'Studify School',short:'School',title:'Class 11, 12 & CUET',icon:'🎒',color:'#f59e0b',levels:['c11','c12','cuet'],defLevel:'c12'}
+school:{id:'school',name:'Studify School',short:'School',title:'Class 5th, 8th, 9th, 10th, 11th, 12th & CUET',icon:'🎒',color:'#f59e0b',levels:['c5','c8','c9','c10','c11','c12','cuet'],defLevel:'c10'}
 };
 var PAPERS={
 FD1:{n:'Principles and Practices of Accounting',h:110,short:'P1'},
@@ -214,6 +214,26 @@ CM_FN6:{n:'Corporate Financial Reporting',h:150,short:'P6'},
 CM_FN7:{n:'Indirect Tax Laws and Practice',h:140,short:'P7'},
 CM_FN8:{n:'Strategic Performance Management & Business Valuation',h:130,short:'P8'},
 
+SC_M5:{n:'Mathematics Class 5',h:60,short:'P1'},
+SC_E5:{n:'Environmental Studies (EVS) Class 5',h:50,short:'P2'},
+SC_EN5:{n:'English Class 5',h:40,short:'P3'},
+SC_H5:{n:'Hindi Class 5',h:40,short:'P4'},
+
+SC_M8:{n:'Mathematics Class 8',h:90,short:'P1'},
+SC_S8:{n:'Science Class 8',h:90,short:'P2'},
+SC_SST8:{n:'Social Science Class 8',h:80,short:'P3'},
+SC_EN8:{n:'English Class 8',h:60,short:'P4'},
+
+SC_M9:{n:'Mathematics Class 9',h:110,short:'P1'},
+SC_S9:{n:'Science Class 9',h:110,short:'P2'},
+SC_SST9:{n:'Social Science Class 9',h:90,short:'P3'},
+SC_EN9:{n:'English Class 9',h:70,short:'P4'},
+
+SC_M10:{n:'Mathematics Class 10',h:120,short:'P1'},
+SC_S10:{n:'Science Class 10',h:120,short:'P2'},
+SC_SST10:{n:'Social Science Class 10',h:100,short:'P3'},
+SC_EN10:{n:'English Language & Literature Class 10',h:70,short:'P4'},
+
 SC_AC11:{n:'Accountancy Class 11',h:100,short:'P1'},
 SC_BS11:{n:'Business Studies Class 11',h:80,short:'P2'},
 SC_EC11:{n:'Economics Class 11',h:90,short:'P3'},
@@ -240,9 +260,13 @@ cmafound:{course:'cma',name:'CMA Foundation',exempt:false,groups:{ALL:{n:'All 4 
 cmainter:{course:'cma',name:'CMA Intermediate',exempt:true,groups:{G1:{n:'Group 1',p:['CM_IN1','CM_IN2','CM_IN3','CM_IN4']},G2:{n:'Group 2',p:['CM_IN5','CM_IN6','CM_IN7','CM_IN8']}}},
 cmafinal:{course:'cma',name:'CMA Final',exempt:true,groups:{G1:{n:'Group 1',p:['CM_FN1','CM_FN2','CM_FN3','CM_FN4']},G2:{n:'Group 2',p:['CM_FN5','CM_FN6','CM_FN7','CM_FN8']}}},
 
-c11:{course:'school',name:'Class 11 (Commerce)',exempt:false,groups:{ALL:{n:'Core subjects',p:['SC_AC11','SC_BS11','SC_EC11','SC_EN11']}}},
+c5:{course:'school',name:'Class 5 (Primary)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M5','SC_E5','SC_EN5','SC_H5']}}},
+c8:{course:'school',name:'Class 8 (Middle)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M8','SC_S8','SC_SST8','SC_EN8']}}},
+c9:{course:'school',name:'Class 9 (Foundation)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M9','SC_S9','SC_SST9','SC_EN9']}}},
+c10:{course:'school',name:'Class 10 Boards',exempt:false,groups:{ALL:{n:'All 4 board subjects',p:['SC_M10','SC_S10','SC_SST10','SC_EN10']}}},
+c11:{course:'school',name:'Class 11 (Commerce & Core)',exempt:false,groups:{ALL:{n:'Core subjects',p:['SC_AC11','SC_BS11','SC_EC11','SC_EN11']}}},
 c12:{course:'school',name:'Class 12 Boards',exempt:false,groups:{ALL:{n:'Board subjects',p:['SC_AC12','SC_BS12','SC_EC12','SC_EN12']}}},
-cuet:{course:'school',name:'CUET UG (Commerce)',exempt:false,groups:{ALL:{n:'Domain + General',p:['CU_AC','CU_BS','CU_EC','CU_GT']}}}
+cuet:{course:'school',name:'CUET UG (Entrance)',exempt:false,groups:{ALL:{n:'Domain + General',p:['CU_AC','CU_BS','CU_EC','CU_GT']}}}
 };
 /* Starter chapter catalogue. Compiled Oct 2026 from public sources (Physics Wallah, Careers360, CA Test Series).
    NOT an official ICAI document: names/order can differ from your study material. */
@@ -283,6 +307,26 @@ CM_IN1:['Commercial Laws & Contracts','Company Law & Administration','Industrial
 CM_IN2:['Accounting for Special Transactions','Preparation of Financial Statements','Corporate Accounting Overview','Accounting Standards Overview'],
 CM_IN3:['Direct Tax – Basic Concepts & Heads of Income','Direct Tax – Total Income & Tax Liability','Direct Tax – Assessment, TDS & TCS','Indirect Tax – Concept of GST & Levy','Indirect Tax – Time, Value & Place of Supply','Indirect Tax – Input Tax Credit (ITC)','Customs Law Basics'],
 CM_IN4:['Introduction to Cost Accounting','Cost Ascertainment – Elements of Cost','Cost Accounting Standards','Cost Book Keeping','Methods of Costing (Job, Batch, Process, Service)','Cost Accounting Techniques (Marginal, Standard, Budgetary)'],
+SC_M5:['Large Numbers & Place Value','Addition & Subtraction','Multiplication & Division','Factors and Multiples (HCF & LCM)','Fractions and Decimals','Measurement (Length, Weight, Capacity)','Perimeter, Area and Volume','Time and Temperature','Basic Geometry (Angles & Shapes)','Data Handling & Patterns'],
+SC_E5:['Super Senses','A Snake Charmer\'s Story','From Tasting to Digesting','Mangoes Round the Year','Seeds and Seeds','Every Drop Counts','Experiments with Water','A Treat for Mosquitoes','Up You Go!','Walls Tell Stories','Sunita in Space','What if it Finishes...?','A Shelter so High!','When the Earth Shook!','Blow Hot, Blow Cold','Who will do this Work?'],
+SC_EN5:['Ice-cream Man & Wonderful Waste!','Teamwork & Flying Together','My Shadow & Robinson Crusoe','Crying & My Elder Brother','Rip Van Winkle','Class Discussion & The Talkative Barber','Topsy-turvy Land & Gulliver\'s Travels','Nobody\'s Friend & The Little Bully','Sing a Song of People & Around the World','Malu Bhalu & Who Will be Ningthou?'],
+SC_H5:['राख की रस्सी','फ़सलों के त्योहार','खिलौनेवाला','नन्हा फनकार','जहाँ चाह वहाँ राह','चिट्ठी का सफ़र','डाकिए की कहानी','वे दिन भी क्या दिन थे','एक माँ की बेबसी','एक दिन की बादशाहत','चावल की रोटियाँ','गुरु और चेला','स्वामी की दादी','बाघ आया उस रात','बिशन की दिलेरी','पानी रे पानी','छोटी-सी हमारी नदी','चुनौती हिमालय की'],
+
+SC_M8:['Rational Numbers','Linear Equations in One Variable','Understanding Quadrilaterals','Data Handling','Square and Square Roots','Cube and Cube Roots','Comparing Quantities (Percentage, CI, Discount)','Algebraic Expressions and Identities','Mensuration (Area & Volume)','Exponents and Powers','Direct and Inverse Proportions','Factorisation','Introduction to Graphs'],
+SC_S8:['Crop Production and Management','Microorganisms: Friend and Foe','Coal and Petroleum','Combustion and Flame','Conservation of Plants and Animals','Reproduction in Animals','Reaching the Age of Adolescence','Force and Pressure','Friction','Sound','Chemical Effects of Electric Current','Some Natural Phenomena','Light'],
+SC_SST8:['History: How, When and Where','History: From Trade to Territory','History: Ruling the Countryside','History: Tribals and the Vision of a Golden Age','History: When People Rebel 1857','Geography: Resources','Geography: Land, Soil, Water & Wildlife','Geography: Agriculture & Industries','Civics: The Indian Constitution & Secularism','Civics: Parliament and Judiciary'],
+SC_EN8:['The Best Christmas Present in the World','The Tsunami','Glimpses of the Past','Bepin Choudhury\'s Memory','The Summit Within','This is Jody\'s Fawn','A Visit to Cambridge','A Short Monsoon Diary','Poetry & Supplementary Stories'],
+
+SC_M9:['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables','Lines and Angles','Triangles','Quadrilaterals','Circles','Heron\'s Formula','Surface Areas and Volumes','Statistics'],
+SC_S9:['Matter in Our Surroundings','Is Matter Around Us Pure?','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life (Cell)','Tissues','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound','Improvement in Food Resources'],
+SC_SST9:['The French Revolution','Socialism in Europe & Russian Revolution','Nazism and the Rise of Hitler','India – Size and Location','Physical Features of India','Drainage & Climate','What is Democracy? Why Democracy?','Constitutional Design & Electoral Politics','Poverty as a Challenge & Food Security'],
+SC_EN9:['The Fun They Had','The Sound of Music','The Little Girl','A Truly Beautiful Mind','The Snake and the Mirror','My Childhood','Reach for the Top','Kathmandu','If I Were You','Poetry: The Road Not Taken, Wind, Rain on Roof','Moments Stories'],
+
+SC_M10:['Real Numbers','Polynomials','Pair of Linear Equations in Two Variables','Quadratic Equations','Arithmetic Progressions (AP)','Triangles','Coordinate Geometry','Introduction to Trigonometry','Applications of Trigonometry (Heights and Distances)','Circles','Areas Related to Circles','Surface Areas and Volumes','Statistics','Probability'],
+SC_S10:['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','How do Organisms Reproduce?','Heredity','Light – Reflection and Refraction','The Human Eye and the Colourful World','Electricity','Magnetic Effects of Electric Current','Our Environment'],
+SC_SST10:['Nationalism in Europe','Nationalism in India','The Making of a Global World','Print Culture and the Modern World','Resources and Development','Agriculture & Minerals','Manufacturing Industries','Power Sharing & Federalism','Gender, Religion and Caste','Political Parties','Development & Sectors of the Economy','Money and Credit'],
+SC_EN10:['A Letter to God','Nelson Mandela: Long Walk to Freedom','Two Stories about Flying','From the Diary of Anne Frank','Glimpses of India','Mijbil the Otter','Madam Rides the Bus','The Sermon at Benares','The Proposal','Poetry: Dust of Snow, Fire and Ice, Amanda!','Footprints without Feet Stories'],
+
 SC_AC11:['Introduction to Accounting','Basic Accounting Terms','Theory Base of Accounting & AS','Accounting Equation','Rules of Debit and Credit','Source Documents and Vouchers','Journal Entries','Ledger Posting','Cash Book','Special Purpose Books','Bank Reconciliation Statement (BRS)','Trial Balance','Depreciation, Provisions & Reserves','Rectification of Errors','Financial Statements of Sole Proprietorship'],
 SC_AC12:['Partnership Fundamentals','Goodwill: Nature and Valuation','Change in Profit Sharing Ratio','Admission of a Partner','Retirement and Death of a Partner','Dissolution of a Partnership Firm','Accounting for Share Capital','Issue and Redemption of Debentures','Financial Statements of a Company','Financial Statement Analysis & Ratios','Cash Flow Statement (AS-3)'],
 SC_BS12:['Nature and Significance of Management','Principles of Management','Business Environment','Planning','Organising','Staffing','Directing','Controlling','Financial Management','Financial Markets','Marketing Management','Consumer Protection'],
@@ -714,7 +758,7 @@ function directOK(type,pct){
   return {ok:false,msg:'Direct entry needs a graduation/PG degree (or CS/CMA). Otherwise start with Foundation.'};
 }
 function canStart(o){
-  if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||o.level==='c11'||o.level==='c12'||o.level==='cuet')return {ok:true,msg:''};
+  if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='cuet')return {ok:true,msg:''};
   if(o.level==='inter'){
     if(o.route==='direct'){var d=directOK(o.gtype,o.gpct);return {ok:d.ok,msg:d.msg+(d.ok?' Confirm on icai.org before registering.':'')};}
     var A=histA(o.hist,'foundation');
@@ -2340,7 +2384,7 @@ function goalsCard(P){
   return h+'</div>';
 }
 
-var LVPFX={foundation:'FD',inter:'IN',final:'FN',cseet:'CS_ET',csexec:'CS_EX',csprof:'CS_PR',cmafound:'CM_FD',cmainter:'CM_IN',cmafinal:'CM_FN',c11:'SC_AC11',c12:'SC_AC12',cuet:'CU_AC'};
+var LVPFX={foundation:'FD',inter:'IN',final:'FN',cseet:'CS_ET',csexec:'CS_EX',csprof:'CS_PR',cmafound:'CM_FD',cmainter:'CM_IN',cmafinal:'CM_FN',c5:'SC_M5',c8:'SC_M8',c9:'SC_M9',c10:'SC_M10',c11:'SC_AC11',c12:'SC_AC12',cuet:'CU_AC'};
 async function loadPdfs(){
   if(!cloud.client||!cloud.user)return;
   try{var r=await cloud.client.rpc('library_list');if(r.error){cloud.lib=null;return;}cloud.lib=r.data&&typeof r.data==='object'?r.data:null;}catch(e){cloud.lib=null;}
@@ -3888,22 +3932,23 @@ function gdDocs(P){
   var f=ui.docC||'Useful',q=(ui.docQ||'').toLowerCase(),lv=ui.docL||P.level;
   var h='<div class="card"><h3>ICAI study material, MTP, RTP and past papers</h3><div class="mut">Files marked <b>Saved</b> are copied into Studify and download directly. Others open the original file on icai.org.</div>';
   h+='<div style="margin-top:8px">'+ICAIL.map(function(x){return '<a class="btn sec sm" style="margin:0 6px 6px 0;display:inline-block" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>';}).join('')+'</div>';
-  hdocLoad();var L=allDocs().filter(function(x){return (f==='All'||(f==='Useful'?USEFULC[x.c]:x.c===f))&&(lv==='all'||x.lv.indexOf(lv)>=0)&&(!q||x.t.toLowerCase().indexOf(q)>=0);});var nSaved=allDocs().filter(function(x){return x.f;}).length;
-  var seenT={};L=L.filter(function(x){var kk=String(x.t).toLowerCase().replace(/[^a-z0-9]+/g,'');if(seenT[kk])return false;seenT[kk]=1;return true;});
+  hdocLoad();var L=allDocs().filter(function(x){return (f==='All'||(f==='Useful'?USEFULC[x.c]:x.c===f))&&(lv==='all'||x.lv.indexOf(lv)>=0)&&(!q||x.t.toLowerCase().indexOf(q)>=0||docCleanTitle(x).toLowerCase().indexOf(q)>=0);});var nSaved=allDocs().filter(function(x){return x.f;}).length;
+  var seenT={};L=L.filter(function(x){var kk=String(docCleanTitle(x)||x.t).toLowerCase().replace(/[^a-z0-9]+/g,'');if(seenT[kk])return false;seenT[kk]=1;return true;});
   var pps={};L.forEach(function(x){pps[docPaper(x)]=(pps[docPaper(x)]||0)+1;});
   var pk=Object.keys(pps).sort(function(a,b){if(a==='General')return 1;if(b==='General')return -1;return a<b?-1:1;});
   var pf=ui.docP&&pps[ui.docP]?ui.docP:'all';
   if(pf!=='all')L=L.filter(function(x){return docPaper(x)===pf;});
-  L.sort(function(a,b){var pa=docPaper(a),pb=docPaper(b);if(pa!==pb){if(pa==='General')return 1;if(pb==='General')return -1;return pa<pb?-1:1;}return (b.f?1:0)-(a.f?1:0)||(a.t<b.t?-1:a.t>b.t?1:0);});
-  h+='<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-chg="gddl"><option value="all"'+(lv==='all'?' selected':'')+'>All levels</option>'+LVORD.map(function(v){return '<option value="'+v+'"'+(v===lv?' selected':'')+'>'+esc(LVNAME[v])+'</option>';}).join('')+'</select><select data-chg="gddp"><option value="all"'+(pf==='all'?' selected':'')+'>All papers</option>'+pk.map(function(v){return '<option value="'+esc(v)+'"'+(v===pf?' selected':'')+'>'+esc(v)+' ('+pps[v]+')</option>';}).join('')+'</select><select data-chg="gddc">'+DOCCATS.map(function(v){return '<option'+(v===f?' selected':'')+'>'+v+'</option>';}).join('')+'</select><input id="gd-dq" placeholder="Search" value="'+esc(ui.docQ||'')+'" data-chg="gddq" style="flex:1;min-width:120px"></div>';
+  L.sort(function(a,b){var pa=docPaper(a),pb=docPaper(b);if(pa!==pb){if(pa==='General')return 1;if(pb==='General')return -1;return pa<pb?-1:1;}var ta=docCleanTitle(a),tb=docCleanTitle(b);return (b.f?1:0)-(a.f?1:0)||(ta<tb?-1:ta>tb?1:0);});
+  h+='<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-chg="gddl"><option value="all"'+(lv==='all'?' selected':'')+'>All levels</option>'+LVORD.map(function(v){return '<option value="'+v+'"'+(v===lv?' selected':'')+'>'+esc(LVNAME[v])+'</option>';}).join('')+'</select><select data-chg="gddp"><option value="all"'+(pf==='all'?' selected':'')+'>All papers</option>'+pk.map(function(v){return '<option value="'+esc(v)+'"'+(v===pf?' selected':'')+'>'+esc(v)+' ('+pps[v]+')</option>';}).join('')+'</select><select data-chg="gddc">'+DOCCATS.map(function(v){return '<option'+(v===f?' selected':'')+'>'+v+'</option>';}).join('')+'</select><input id="gd-dq" placeholder="Search (e.g. May 2025, Taxation, RTP)" value="'+esc(ui.docQ||'')+'" data-chg="gddq" style="flex:1;min-width:120px"></div>';
   if(!allDocs().length)h+='<div class="mut" style="margin-top:10px">No documents synced yet. Use the buttons above to open ICAI directly'+(cloud.isAdmin?', or press Sync now.':'.')+'</div>';
   else if(!L.length)h+='<div class="mut" style="margin-top:10px">Nothing matches this filter.</div>';
   var td=iso(today());
   var lastP='';
   L.slice(0,ui.docN||40).forEach(function(x){
     var age=0;try{age=Math.round((parse(td)-parse(x.d))/864e5);}catch(e){}
-    var pp=docPaper(x);if(pf==='all'&&pp!==lastP){lastP=pp;h+='<div style="margin-top:12px"><b>'+esc(pp)+'</b></div>';}
-    h+='<div class="blk" style="margin-top:8px"><div style="min-width:0"><b>'+esc(x.t)+'</b><div class="mut">'+esc(x.c||'Other')+(x.s?' \u2022 '+(x.s/1048576).toFixed(1)+' MB':'')+' \u2022 found '+esc(x.d||'')+'</div><div style="margin-top:6px">'+(x.f?'<button class="btn sm" data-act="gdview" data-u="'+esc(x.f)+'" data-t="'+esc(x.t)+'">View in app</button> <a class="btn sec sm" href="'+esc(x.f)+'" target="_blank" rel="noopener noreferrer">Download</a>':'<a class="btn sec sm" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+(x.pdf?'Open PDF on icai.org':'Open on icai.org')+'</a>')+'</div></div>'+(age<=14?'<span class="chip ok">New</span>':'')+'</div>';
+    var pp=docPaper(x);if(pf==='all'&&pp!==lastP){lastP=pp;h+='<div style="margin-top:16px;padding-bottom:4px;border-bottom:1px solid var(--bd)"><b style="font-size:15px;color:var(--ac)">'+esc(pp)+'</b></div>';}
+    var tit=docCleanTitle(x);
+    h+='<div class="blk" style="margin-top:8px"><div style="min-width:0"><b style="font-size:14.5px;color:var(--tx);display:block;line-height:1.4">'+esc(tit)+'</b><div class="mut" style="margin-top:3px"><span class="chip sm '+(x.c==='RTP'?'ok':(x.c==='MTP'?'warn':''))+'" style="font-size:11px;padding:2px 8px">'+esc(x.c||'Other')+'</span>'+(x.s?' \u2022 '+(x.s/1048576).toFixed(1)+' MB':'')+' \u2022 found '+esc(x.d||'')+'</div><div style="margin-top:6px">'+(x.f?'<button class="btn sm" data-act="gdview" data-u="'+esc(x.f)+'" data-t="'+esc(tit)+'">View in app</button> <a class="btn sec sm" href="'+esc(x.f)+'" target="_blank" rel="noopener noreferrer">Download</a>':'<a class="btn sec sm" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+(x.pdf?'Open PDF on icai.org':'Open on icai.org')+'</a>')+'</div></div>'+(age<=14?'<span class="chip ok">New</span>':'')+'</div>';
   });
   h+='<div class="mut" style="margin-top:6px">'+L.length+' files match ('+nSaved+' saved in the app in total).</div>';if(L.length>(ui.docN||40))h+='<button class="btn sec sm" style="margin-top:6px" data-act="gddocmore">Show more</button>';
   if(DOCSU)h+='<div class="mut" style="margin-top:8px">Last checked: '+esc(fmtTs(DOCSU))+'. Titles are read automatically from icai.org, so confirm details in the file.</div>';
@@ -4188,7 +4233,89 @@ function pvOpen(u,t){
   }).catch(function(e){if(document.getElementById('pv'))fail(e&&e.message?e.message:'');});
 }
 var USEFULC={'Study material':1,'RTP':1,'MTP':1,'Past paper':1,'Syllabus':1};
-function docPaper(x){var m=/(?:^|[^a-z0-9])(?:k?p|paper)[-_ ]?([1-6])\s?([ab])?(?![0-9a-z])/.exec((String(x.t||'')+' '+String(x.url||'')).toLowerCase());return m?'Paper '+m[1]+(m[2]?m[2].toUpperCase():''):'General';}
+var DOC_PAPERNAMES={
+  foundation:{1:'Accounting',2:'Business Laws',3:'Quantitative Aptitude',4:'Business Economics'},
+  inter:{1:'Advanced Accounting',2:'Corporate and Other Laws',3:'Taxation',4:'Cost & Management Accounting',5:'Auditing and Ethics',6:'FM & SM'},
+  final:{1:'Financial Reporting',2:'Advanced Financial Management',3:'Advanced Auditing',4:'Direct Tax Laws',5:'Indirect Tax Laws',6:'Integrated Business Solutions'}
+};
+
+function docCleanTitle(x){
+  if(!x)return '';
+  var raw=String(x.t||'').replace(/\s*\|\s*ICAI.*$/i,'').replace(/⬇\s*Download\s*\|\s*/i,'').trim();
+  var lv=(Array.isArray(x.lv)&&x.lv[0])||'inter';
+  var cat=x.c||'Document';
+
+  var attempt='';
+  var mYear=(x.p||'').match(/content_year=([^&]+)/i);
+  if(mYear){
+    attempt=decodeURIComponent(mYear[1]).replace(/,/g,'').trim();
+  }else{
+    var fullStr=[x.p,x.url,x.t,x.f].filter(Boolean).join(' ');
+    var m=fullStr.match(/(jan(?:uary)?|may|sep(?:tember)?|nov(?:ember)?|jun(?:e)?)[-_ ]?(\d{4})/i);
+    if(m){
+      var monMap={jan:'January',may:'May',sep:'September',nov:'November',jun:'June'};
+      var monPrefix=m[1].toLowerCase().slice(0,3);
+      attempt=(monMap[monPrefix]||m[1])+' '+m[2];
+    }
+  }
+
+  var pNum=null,pSub='';
+  var fullStr=[x.p,x.url,x.t,x.f].filter(Boolean).join(' ');
+  var pm=fullStr.match(/(?:^|[^a-z0-9])(?:p|paper)[-_ ]?([1-6])([ab])?(?![0-9a-z])/i);
+  if(pm){
+    pNum=parseInt(pm[1],10);
+    if(pm[2])pSub=' (Part '+pm[2].toUpperCase()+')';
+  }else if(typeof x.k==='number'&&x.k>=1&&x.k<=6){
+    pNum=x.k;
+  }
+
+  var isHindi=/hindi|\bhm\b|-hm(?:\.|$)/i.test(fullStr);
+  var langTag=isHindi?' (Hindi Medium)':'';
+  var paperName=(pNum&&DOC_PAPERNAMES[lv]&&DOC_PAPERNAMES[lv][pNum])?('Paper '+pNum+': '+DOC_PAPERNAMES[lv][pNum]+pSub):(pNum?'Paper '+pNum+pSub:'');
+
+  if(cat==='RTP'){
+    var attStr=attempt?('RTP '+attempt):'RTP';
+    if(paperName)return attStr+' • '+paperName+langTag;
+    if(raw&&!/^\d+bos/i.test(raw))return attStr+' • '+raw+langTag;
+    return attStr+langTag;
+  }
+
+  if(cat==='MTP'){
+    var isAns=/answer|ans/i.test(fullStr);
+    var isQ=/question|ques/i.test(fullStr);
+    var isS1=/series[-_ ]?i\b|series[-_ ]?1/i.test(fullStr);
+    var isS2=/series[-_ ]?ii\b|series[-_ ]?2/i.test(fullStr);
+    var sTag=isS1?' Series 1':(isS2?' Series 2':'');
+    var qaTag=isAns?' (Answers)':(isQ?' (Questions)':'');
+    var attStr=attempt?('MTP '+attempt+sTag):('MTP'+sTag);
+    if(paperName)return attStr+' • '+paperName+qaTag+langTag;
+    if(raw&&!/^\d+bos/i.test(raw))return raw;
+    return attStr+qaTag+langTag;
+  }
+
+  if(cat==='Past paper'){
+    var isAns=/suggested[-_ ]?answer|answer/i.test(fullStr);
+    var typeStr=isAns?'Suggested Answers':'Question Paper';
+    var attStr=attempt?(typeStr+' '+attempt):typeStr;
+    if(paperName)return attStr+' • '+paperName+langTag;
+    if(raw&&!/^\d+bos/i.test(raw))return attStr+' • '+raw+langTag;
+    return attStr+langTag;
+  }
+
+  return raw+langTag;
+}
+
+function docPaper(x){
+  var lv=(Array.isArray(x.lv)&&x.lv[0])||'inter';
+  var m=/(?:^|[^a-z0-9])(?:k?p|paper)[-_ ]?([1-6])\s?([ab])?(?![0-9a-z])/.exec((String(x.t||'')+' '+String(x.url||'')+' '+String(x.p||'')).toLowerCase());
+  var pNum=m?parseInt(m[1],10):(typeof x.k==='number'&&x.k>=1&&x.k<=6?x.k:null);
+  if(pNum){
+    var pSub=(m&&m[2])?(' ('+m[2].toUpperCase()+')'):'';
+    var pName=(DOC_PAPERNAMES[lv]&&DOC_PAPERNAMES[lv][pNum])?(': '+DOC_PAPERNAMES[lv][pNum]):'';
+    return 'Paper '+pNum+pName+pSub;
+  }
+  return 'General';
+}
 function qrSearchCard(P,ks){
   var q=(ui.qrQ||'').trim().toLowerCase();
   var h='<div class="card"><b>Search revision notes</b><div class="mut">Find a topic, term or formula across the AI quick-revision notes of all your subjects.</div><div class="row" style="gap:8px;margin-top:8px"><input id="qr-sq" placeholder="e.g. deferred tax, ITC, AS 2" value="'+esc(ui.qrQ||'')+'" data-chg="qrsq" style="flex:1;min-width:0"></div>';
