@@ -759,9 +759,19 @@ function newProfile(o){
     weeklyGoal:Math.round(o.dailyHours*6),target:50,rest:o.rest,planStart:iso(today()),papers:papers,attempts:[],sessions:[],mocks:[],created:iso(today()),dateAuto:!!o.dateAuto,sylVer:SYLVER};
 }
 
-/* ---------- results analysis + exemption ---------- */
+/* ---------- stream-specific pass criteria & results analysis ---------- */
+function passCriteriaOf(P){
+  var L=(P&&LEVELS[P.level])||{}, c=L.course||'ca';
+  if(c==='school') return {minSub:33, minAgg:0.33, hasExempt:false, label:'33% per subject (Board standard)'};
+  if(c==='college'){
+    if(P&&P.level&&['bcom','bba','bca'].indexOf(P.level)>=0) return {minSub:35, minAgg:0.40, hasExempt:false, label:'35% min / 40% aggregate (UGC standard)'};
+    return {minSub:40, minAgg:0.50, hasExempt:false, label:'40% min / 50% aggregate (Master standard)'};
+  }
+  return {minSub:40, minAgg:0.50, hasExempt:!!L.exempt, label:'40% min / 50% aggregate (Exemption on 60+)'};
+}
 function analyse(P){
   var L=LEVELS[P.level];
+  var crit=passCriteriaOf(P);
   var att=P.attempts.slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
   var ex={},passed={},rows=[];
   att.forEach(function(a){
@@ -777,12 +787,12 @@ function analyse(P){
       });
       if(!real)return;
       var sum=0,low=[];
-      G.p.forEach(function(k){if(eff[k]!==undefined){sum+=eff[k];if(eff[k]<40)low.push(k);}});
+      G.p.forEach(function(k){if(eff[k]!==undefined){sum+=eff[k];if(eff[k]<crit.minSub)low.push(k);}});
       var max=G.p.length*100;
-      var pass=miss.length===0&&low.length===0&&sum>=max*0.5;
-      var gr={g:g,n:G.n,pass:pass,sum:sum,max:max,miss:miss,low:low,aggFail:miss.length===0&&sum<max*0.5,newEx:[]};
+      var pass=miss.length===0&&low.length===0&&sum>=max*crit.minAgg;
+      var gr={g:g,n:G.n,pass:pass,sum:sum,max:max,miss:miss,low:low,aggFail:miss.length===0&&sum<max*crit.minAgg,newEx:[]};
       if(pass){passed[g]={label:a.label,idx:idx};}
-      else if(miss.length===0&&L.exempt){
+      else if(miss.length===0&&crit.hasExempt){
         G.p.forEach(function(k){
           var m=a.marks[k];
           if(typeof m==='number'&&m>=60&&!(ex[k]&&ex[k].exp>=idx)){ex[k]={mark:m,exp:idx+3,from:a.label};gr.newEx.push(k);}
@@ -796,13 +806,14 @@ function analyse(P){
 }
 function activeInfo(P,A){
   var L=LEVELS[P.level],tIdx=aIdx(parse(P.examDate)),groups=[],study=[],exempt=[];
+  var crit=passCriteriaOf(P);
   P.groups.forEach(function(g){
     var G=L.groups[g];if(!G)return;
     if(A.passed[g]){groups.push({g:g,n:G.n,p:G.p,passed:A.passed[g].label});return;}
     var exs=G.p.filter(function(k){return A.ex[k]&&A.ex[k].exp>=tIdx;});
     var rest=G.p.filter(function(k){return exs.indexOf(k)<0;});
     var sumEx=exs.reduce(function(s,k){return s+A.ex[k].mark;},0);
-    var need=Math.max(rest.length*40,G.p.length*50-sumEx);
+    var need=Math.max(rest.length*crit.minSub, Math.round(G.p.length*100*crit.minAgg - sumEx));
     groups.push({g:g,n:G.n,p:G.p,exs:exs,rest:rest,need:need,avg:rest.length?need/rest.length:0});
     exempt=exempt.concat(exs);study=study.concat(rest);
   });
@@ -827,7 +838,10 @@ function directOK(type,pct){
   return {ok:false,msg:'Direct entry needs a graduation/PG degree (or CS/CMA). Otherwise start with Foundation.'};
 }
 function canStart(o){
-  if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='cuet')return {ok:true,msg:''};
+  if(!o||!o.level)return {ok:true,msg:''};
+  if(o.level==='foundation'||o.level==='cseet'||o.level==='cmafound'||
+     o.level==='bcom'||o.level==='bba'||o.level==='bca'||o.level==='mba'||o.level==='mcom'||
+     o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='cuet')return {ok:true,msg:''};
   if(o.level==='inter'){
     if(o.route==='direct'){var d=directOK(o.gtype,o.gpct);return {ok:d.ok,msg:d.msg+(d.ok?' Confirm on icai.org before registering.':'')};}
     var A=histA(o.hist,'foundation');
@@ -837,6 +851,26 @@ function canStart(o){
     var B=histA(o.hist,'inter');
     if(o.confirmInter||(B.passed.G1&&B.passed.G2))return {ok:true,msg:'Final is open.'};
     return {ok:false,msg:'Final opens after you pass both Intermediate groups. Add your Intermediate marks below or tick the box.'};
+  }
+  if(o.level==='csexec'){
+    if(o.route==='direct'||o.confirmInter)return {ok:true,msg:'CS Executive is open.'};
+    var C=histA(o.hist,'cseet');
+    return C.passed.ALL?{ok:true,msg:'CSEET passed ('+C.passed.ALL.label+'). Executive is open.'}:{ok:true,msg:''};
+  }
+  if(o.level==='csprof'){
+    if(o.confirmInter)return {ok:true,msg:'CS Professional is open.'};
+    var D=histA(o.hist,'csexec');
+    return (D.passed.G1&&D.passed.G2)?{ok:true,msg:'Executive passed. Professional is open.'}:{ok:true,msg:''};
+  }
+  if(o.level==='cmainter'){
+    if(o.route==='direct'||o.confirmInter)return {ok:true,msg:'CMA Intermediate is open.'};
+    var E=histA(o.hist,'cmafound');
+    return E.passed.ALL?{ok:true,msg:'Foundation passed ('+E.passed.ALL.label+'). Intermediate is open.'}:{ok:true,msg:''};
+  }
+  if(o.level==='cmafinal'){
+    if(o.confirmInter)return {ok:true,msg:'CMA Final is open.'};
+    var F=histA(o.hist,'cmainter');
+    return (F.passed.G1&&F.passed.G2)?{ok:true,msg:'Intermediate passed. Final is open.'}:{ok:true,msg:''};
   }
   return {ok:true,msg:''};
 }
@@ -2808,7 +2842,46 @@ async function loadLB(){
 }
 var REGIONS={CRO:'Central',ERO:'Eastern',NRO:'Northern',SRO:'Southern',WRO:'Western'};
 function regNorm(x){return String(x||'').toUpperCase().replace(/\s+/g,'');}
-function regOk(x){return /^[A-Z]{3}[0-9]{6,8}$/.test(regNorm(x));}
+function idConfig(cid){
+  if(cid==='cs') return {
+    org:'ICSI',label:'ICSI Registration Number',placeholder:'110058291',nameLabel:'Name as on ICSI Admit Card / ID',
+    hint:'Enter your 7-14 character ICSI student registration number.',
+    validate:function(x){return /^[A-Z0-9]{7,14}$/.test(regNorm(x));},
+    formatHint:'Wrong format. Enter 7-14 digit/alphanumeric ICSI Reg No (e.g. 110058291)'
+  };
+  if(cid==='cma') return {
+    org:'ICMAI',label:'ICMAI Registration Number',placeholder:'02192004561',nameLabel:'Name as on ICMAI Admit Card / ID',
+    hint:'Enter your 7-14 character ICMAI student registration number.',
+    validate:function(x){return /^[A-Z0-9]{7,14}$/.test(regNorm(x));},
+    formatHint:'Wrong format. Enter 7-14 digit/alphanumeric ICMAI Reg No (e.g. 02192004561)'
+  };
+  if(cid==='school') return {
+    org:'School / Board',label:'School / Board Roll Number',placeholder:'CBSE1082941',nameLabel:'Student name as on School / Board Record',
+    hint:'Enter your School Student ID or Board Exam Roll Number.',
+    validate:function(x){return /^[A-Z0-9\-\/]{4,18}$/.test(regNorm(x));},
+    formatHint:'Enter 4-18 character Roll No / Student ID (e.g. CBSE1082941)'
+  };
+  if(cid==='college') return {
+    org:'University / College',label:'University Roll / Enrollment Number',placeholder:'DU202410842',nameLabel:'Name as on College / University ID',
+    hint:'Enter your College Enrollment No., PRN, or Exam Roll Number.',
+    validate:function(x){return /^[A-Z0-9\-\/]{4,20}$/.test(regNorm(x));},
+    formatHint:'Enter 4-20 character Enrollment / Roll No (e.g. DU202410842)'
+  };
+  return {
+    org:'ICAI',label:'ICAI Registration Number',placeholder:'CRO0813060',nameLabel:'Name as on your ICAI ID',
+    hint:'One number works for one account only. Never type your ICAI password anywhere in this app.',
+    validate:function(x){return /^[A-Z]{3}[0-9]{6,8}$/.test(regNorm(x));},
+    formatHint:'Wrong format. Example: CRO0813060'
+  };
+}
+function activeIdConfig(){
+  var P0=cur();var cid=P0?(courseOf(P0)||{}).id:(ui.course||'ca');
+  return idConfig(cid);
+}
+function regOk(x,cid){
+  var cfg=cid?idConfig(cid):activeIdConfig();
+  return cfg.validate(x);
+}
 function regRegion(x){var r=REGIONS[regNorm(x).slice(0,3)];return r?r+' region':'';}
 async function loadIcai(){
   try{var r=await cloud.client.rpc('my_icai_id');if(r.error){cloud.icaiLoaded=false;return;}cloud.icai=r.data||null;cloud.icaiLoaded=true;}catch(e){cloud.icaiLoaded=false;}
@@ -2832,25 +2905,27 @@ async function loadAdmin(){
 }
 function idBanner(){
   if(!cloud.user||!cloud.icaiLoaded||cloud.icai)return '';
-  return '<div class="card" style="border-color:var(--ac)"><b>Add your ICAI registration number</b><div class="mut">One number = one account. Needed for Partner, groups and the leaderboard.</div><div style="margin-top:8px"><button class="btn sm" data-act="tab" data-t="settings" data-s="acct">Add it now</button></div></div>';
+  var cfg=activeIdConfig();
+  return '<div class="card" style="border-color:var(--ac)"><b>Add your '+esc(cfg.label)+'</b><div class="mut">One number = one account. Needed for Partner, groups and the leaderboard.</div><div style="margin-top:8px"><button class="btn sm" data-act="tab" data-t="settings" data-s="acct">Add it now</button></div></div>';
 }
 function idCard(){
   if(!cloud.user)return '';
-  var i=cloud.icai,h='<div class="card"><h3>ICAI registration number</h3>';
+  var cfg=activeIdConfig();
+  var i=cloud.icai,h='<div class="card"><h3>'+esc(cfg.label)+'</h3>';
   if(!cloud.icaiLoaded)return h+'<div class="mut">Not available right now. Try again later.</div></div>';
   if(i){
     var rg=regRegion(i.reg_no);
     h+='<div><b>'+esc(i.reg_no)+'</b>'+(rg?' <span class="mut">'+esc(rg)+'</span>':'')+' '+(i.status==='verified'?'<span class="chip ok">\u2713 Verified</span>':'<span class="chip">Waiting for admin to verify</span>')+'</div>';
     if(i.name)h+='<div class="mut">'+esc(i.name)+'</div>';
-    if(i.status!=='verified')h+='<div class="mut" style="margin-top:6px">You can use the app while you wait. Send the admin a screenshot of your ICAI student ID page (without your password) to get verified faster.</div>'+(ui.idEdit?'':'<div style="margin-top:8px"><button class="btn sec sm" data-act="idedit">Change number</button></div>');
+    if(i.status!=='verified')h+='<div class="mut" style="margin-top:6px">You can use the app while you wait. Send the admin a screenshot of your '+esc(cfg.org)+' student ID or admit card (without passwords) to get verified faster.</div>'+(ui.idEdit?'':'<div style="margin-top:8px"><button class="btn sec sm" data-act="idedit">Change number</button></div>');
   }
   if(!i||ui.idEdit){
-    h+='<label>Registration number</label><input type="text" id="id-reg" maxlength="14" placeholder="CRO0813060" value="'+esc(ui.idReg||'')+'" style="text-transform:uppercase">'+
-       '<label>Name as on your ICAI ID</label><input type="text" id="id-name" maxlength="80" value="'+esc(ui.idName||'')+'">'+
+    h+='<label>'+esc(cfg.label)+'</label><input type="text" id="id-reg" maxlength="20" placeholder="'+esc(cfg.placeholder)+'" value="'+esc(ui.idReg||'')+'" style="text-transform:uppercase">'+
+       '<label>'+esc(cfg.nameLabel)+'</label><input type="text" id="id-name" maxlength="80" value="'+esc(ui.idName||'')+'">'+
        (ui.idMsg?'<div class="warnbox" style="margin-top:8px">'+esc(ui.idMsg)+'</div>':'')+
        '<div style="margin-top:8px"><button class="btn" data-act="idsave">Save</button></div>';
   }
-  h+='<div class="mut" style="margin-top:8px">One number works for one account only. Never type your ICAI password anywhere in this app. It never asks for it.</div>';
+  h+='<div class="mut" style="margin-top:8px">One number works for one account only. Never type your passwords anywhere in this app. It never asks for them.</div>';
   return h+'</div>';
 }
 function lbCard(){
@@ -2958,7 +3033,8 @@ function rfTick(){
   if(left<=0){q.done=true;q.sel=-1;q.to=(q.to||0)+1;q.times.push(60);renderKeep();}
 }
 function viewPartner(c){
-  if(cloud.user&&cloud.icaiLoaded&&!cloud.icai)return '<div class="card"><h3>Partner</h3><p>First add your ICAI registration number. One number = one account.</p></div>'+idCard();
+  var cfg=activeIdConfig();
+  if(cloud.user&&cloud.icaiLoaded&&!cloud.icai)return '<div class="card"><h3>Partner</h3><p>First add your '+esc(cfg.label)+'. One number = one account.</p></div>'+idCard();
   if(!cloud.cfg||cloud.state==='off')return '<div class="card"><h3>Partner</h3><p>Partner features need the free cloud account. Setting it up takes about 10 minutes, once.</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Open cloud setup</button></div>';
   if(cloud.state==='nolib')return '<div class="card"><h3>Partner</h3><p>The cloud library could not load. Check your internet and reload the page.</p></div>';
   if(!cloud.user)return '<div class="card"><h3>Partner</h3><p>Sign in first (Settings → Cloud account).</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Go to Settings</button></div>';
@@ -5512,7 +5588,8 @@ function act(a,d){
   if(a==='idsave'){
     var rg=regNorm(readv('id-reg')),nm=readv('id-name').trim();
     ui.idReg=rg;ui.idName=nm;
-    if(!regOk(rg)){ui.idMsg='Wrong format. Example: CRO0813060';render();return;}
+    var cfg=activeIdConfig();
+    if(!cfg.validate(rg)){ui.idMsg=cfg.formatHint;render();return;}
     cloud.client.rpc('set_icai_id',{p_reg:rg,p_name:nm}).then(async function(r){
       if(r.error){ui.idMsg='Could not save. Has the v11 SQL been run?';}
       else if(r.data!=='ok'){ui.idMsg=String(r.data||'Could not save');}
