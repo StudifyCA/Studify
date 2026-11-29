@@ -7261,7 +7261,7 @@ function act(a,d){
     return;
   }
   if(a==='startcourseonb'){ui.courseSwitcher=false;startOnb(d.c);render();window.scrollTo(0,0);return;}
-  if(a==='startwithcourse'){ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
+  if(a==='startwithcourse'){if(typeof unlockCourseForUser==='function')unlockCourseForUser(d.c);ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
   if(a==='setonbfac'){ui.onbFac=d.f;render();return;}
   if(a==='setonbcourse'){if(!ui.onb)return;var cid=d.c;if(COURSES[cid]){ui.onb.course=cid;ui.onb.level=COURSES[cid].defLevel;ui.onb.date='';ui.onb.auto=true;ui.onb.sessionIdx=0;onbDate(ui.onb);render();}return;}
   if(a==='startstudy'){ui.startStudy=true;render();return;}

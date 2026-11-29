@@ -1,6 +1,6 @@
 (function () {
   var SHOW_TAB = "plan";
-  var LEVEL_TAB = "inter";
+  var LEVEL_TAB = "ca";
   var LANG = "en";
   try { LANG = localStorage.getItem("studify_lp_lang") || "en"; } catch (e) {}
   var REF_CODE = "";
@@ -108,20 +108,97 @@
   };
 
   var LEVELS_INFO = {
-    foundation: {
-      name: "CA Foundation",
-      papers: ["FD1 Accounting", "FD2 Business Laws", "FD3 Quantitative Aptitude", "FD4 Business Economics"],
-      desc: "Strong conceptual base with MCQ drills, daily targets, and negative-marking mock practice."
+    ca: {
+      id: "ca",
+      name: "Studify CA",
+      badge: "Foundation • Inter • Final",
+      icon: "⚖️",
+      desc: "Comprehensive smart study workspace engineered for CA Foundation, Intermediate, and Final aspirants. Features 1-2-7 spaced revision, ICAI past paper vaults, chapter weightage stars, and group-wise daily targets.",
+      stages: ["CA Foundation", "CA Intermediate (Group 1 & 2)", "CA Final (Group 1 & 2)"],
+      papers: [
+        "FD1 Accounting", "FD2 Business Laws", "FD3 Quantitative Aptitude", "FD4 Business Economics",
+        "IN1 Adv Accounting", "IN2 Corporate Laws", "IN3 Taxation (DT+IDT)", "IN4 Cost Accounting", "IN5 Audit & Ethics", "IN6 FM & SM",
+        "FN1 Financial Reporting", "FN2 Adv Financial Mgmt", "FN3 Adv Auditing", "FN4 Direct Tax", "FN5 Indirect Tax", "FN6 IBS Case Studies"
+      ]
     },
-    inter: {
-      name: "CA Intermediate (Group 1 & 2)",
-      papers: ["IN1 Advanced Accounting", "IN2 Corporate & Other Laws", "IN3 Taxation (DT + IDT)", "IN4 Cost & Management Acc.", "IN5 Auditing & Ethics", "IN6 FM & Strategic Mgmt"],
-      desc: "Supports both Foundation route & Direct Entry, weightage stars, 1-2-7 revisions, and chapter-level PYQ mapping."
+    cs: {
+      id: "cs",
+      name: "Studify CS",
+      badge: "CSEET • Executive • Professional",
+      icon: "📜",
+      desc: "Dedicated workspace for Company Secretary students with ICSI module planning, secretarial audit checklists, corporate law cases, drafting drills, and timed MCQ mocks.",
+      stages: ["CSEET Entrance", "CS Executive (Group 1 & 2)", "CS Professional (Group 1 & 2)"],
+      papers: [
+        "CSEET Business Communication", "Legal Aptitude & Logical Reasoning", "Economic & Business Environment", "Current Affairs",
+        "Exec: Jurisprudence, Interpretation & General Laws", "Company Law & Practice", "Setting Up of Business Entities (SBEC)", "Corporate Accounting & FM",
+        "Prof: Environmental, Social & Governance (ESG)", "Drafting, Pleadings & Appearances", "Compliance Mgmt & Due Diligence", "Corporate Restructuring & Insolvency"
+      ]
     },
-    final: {
-      name: "CA Final (Group 1 & 2)",
-      papers: ["FN1 Financial Reporting", "FN2 Advanced Financial Mgmt", "FN3 Advanced Auditing", "FN4 Direct Tax Laws", "FN5 Indirect Tax Laws", "FN6 IBS Integrated Solutions"],
-      desc: "Built for articleship schedules — flexible study-hour planning, rest days, and marathon revision tracking."
+    cma: {
+      id: "cma",
+      name: "Studify CMA",
+      badge: "Foundation • Intermediate • Final",
+      icon: "📊",
+      desc: "Tailored for ICMAI Cost and Management Accountants. Master cost accounting, standard costing variances, direct and indirect taxation, financial management, and corporate laws.",
+      stages: ["CMA Foundation", "CMA Intermediate (Group 1 & 2)", "CMA Final (Group 1 & 2)"],
+      papers: [
+        "Found: Fundamentals of Comm & Law", "Fundamentals of Financial Accounting", "Fundamentals of Econ & Mgmt", "Fundamentals of Business Math & Stats",
+        "Inter: Business Laws & Ethics", "Financial Accounting", "Direct & Indirect Taxation", "Cost Accounting", "Operations Mgmt & Strategic Mgmt", "Corporate Accounting & Auditing", "Financial Mgmt & Business Data Analytics", "Management Accounting",
+        "Final: Corporate & Economic Laws", "Strategic Financial Mgmt", "Strategic Cost Mgmt", "Direct Tax Laws & Intl Tax"
+      ]
+    },
+    gov: {
+      id: "gov",
+      name: "Studify Govt & Defense",
+      badge: "UPSC • RAS • CDS • NDA • REET • SSC",
+      icon: "🏛️",
+      desc: "Civil services and defence exam ecosystem with daily newspaper & current affairs trackers, static General Studies modules, state PSC GK, and SSB interview logs.",
+      stages: ["UPSC Civil Services (Prelims & Mains)", "RAS (Rajasthan State PSC)", "Defence (CDS, NDA, AFCAT)", "Recruitment (SSC CGL, REET, Banking)"],
+      papers: [
+        "UPSC: GS Paper 1 (History, Geography, Society)", "GS Paper 2 (Polity, Governance, IR)", "GS Paper 3 (Economy, Science, Env, Security)", "GS Paper 4 (Ethics, Integrity, Aptitude)", "CSAT Aptitude",
+        "RAS: Rajasthan History, Art, Culture & Heritage", "Rajasthan Geography & Economy", "Admin Ethics & Public Mgmt",
+        "Defence: NDA Mathematics & GAT", "CDS Elementary Math, English & GK", "SSB 5-Day Testing Guide"
+      ]
+    },
+    med_eng: {
+      id: "med_eng",
+      name: "Studify Med & Engg",
+      badge: "NEET UG • JEE Main • JEE Advanced",
+      icon: "🔬",
+      desc: "High-yield daily MCQ and numerical drill workspace for medical and engineering entrance exams. Includes NCERT line-by-line question tracking, speed-accuracy timers, and formula revision sprints.",
+      stages: ["NEET UG (Medical Entrance)", "JEE Main (Engineering)", "JEE Advanced (IITs)"],
+      papers: [
+        "NEET: Physics (Mechanics, Electrodynamics, Modern Physics)", "Chemistry (Physical, Organic, Inorganic)", "Biology (Botany, Zoology, Genetics, Human Physiology)",
+        "JEE Main & Adv: Physics (Theory & Multi-Concept Numerical Problems)", "Chemistry (Mechanisms, Thermodynamics & Coordinate Compounds)", "Mathematics (Calculus, Coordinate Geometry, Algebra, Vectors & 3D)"
+      ]
+    },
+    college: {
+      id: "college",
+      name: "Studify College & Degrees",
+      badge: "B.Tech • B.Com • BBA/MBA • Medical (BPT/MBBS) • Law",
+      icon: "🎓",
+      desc: "Modular semester study system for university students across Engineering, Commerce, Medical & Paramedical (including BPT Physiotherapy, MBBS, Nursing), Computer Applications, Sciences, and Law.",
+      stages: ["Engineering & Tech (B.Tech)", "Commerce & Mgmt (B.Com, BBA, MBA)", "Medical & Paramedical (BPT Physiotherapy, MBBS, B.Pharm)", "Law & Arts (BA LLB, LLB, BA, B.Sc)"],
+      papers: [
+        "B.Tech CS/IT: Data Structures, OS, DBMS, Computer Networks, AI", "B.Tech Core: Mechanical, Civil, Electrical, Electronics",
+        "Commerce: Financial Accounting, Costing, Auditing, Company Law, Income Tax, Financial Mgmt",
+        "Medical & Allied: BPT (Anatomy, Physiology, Biomechanics, Exercise Therapy, Orthopedics, Neurology), MBBS (Pathology, Pharmacology, Medicine), B.Pharm, Nursing",
+        "Law: Jurisprudence, Constitutional Law, IPC / Bharatiya Nyaya Sanhita, Contract Law, CrPC"
+      ]
+    },
+    school: {
+      id: "school",
+      name: "Studify School Hub",
+      badge: "Classes 9th, 10th, 11th, 12th & CUET",
+      icon: "🎒",
+      desc: "Updated to the latest 2026 NCERT rationalized syllabus across CBSE & State Boards. Structured chapters, board blueprint weightage, Science/Commerce/Arts streams, and CUET UG readiness.",
+      stages: ["Secondary (Class 9th & 10th)", "Higher Secondary Science (Class 11th & 12th PCM/PCB)", "Higher Secondary Commerce & Arts (Class 11th & 12th)", "CUET UG Preparation"],
+      papers: [
+        "Class 9th & 10th: Mathematics, Science, Social Science (Hist/Geo/Pol/Econ), English",
+        "Class 11th & 12th Science: Physics, Chemistry, Biology, Mathematics",
+        "Class 11th & 12th Commerce: Accountancy, Business Studies, Economics, Applied Math",
+        "CUET UG: Section IA/IB Languages, Section II Domain Subjects, Section III General Test"
+      ]
     }
   };
 
@@ -219,7 +296,7 @@
     if (mk && opts.autoOpenAuth) AUTH_OPEN = true;
     var curTheme = document.documentElement.dataset.theme || "light";
     var sh = SHOW_DATA[SHOW_TAB] || SHOW_DATA.plan;
-    var lv = LEVELS_INFO[LEVEL_TAB] || LEVELS_INFO.inter;
+    var lv = LEVELS_INFO[LEVEL_TAB] || (LEVELS_INFO[LEVEL_TAB === "foundation" || LEVEL_TAB === "inter" || LEVEL_TAB === "final" ? "ca" : "ca"]) || LEVELS_INFO.ca;
     var pMo = calcPromo(49, REF_CODE), pAtt = calcPromo(249, REF_CODE), pYr = calcPromo(449, REF_CODE);
 
     var authModalHtml = AUTH_OPEN ? `<div class="st-mdl" id="st-auth-mdl">
@@ -355,29 +432,55 @@
       </section>
 
       <section class="st-sec" id="st-feat">
-        <h2>Everything a Serious CA Aspirant Needs</h2>
-        <div class="mut">No generic timers or bloated video ads — built around ICAI attempts and group strategy.</div>
+        <h2>Engineered for Serious Aspirants Across Every Stream</h2>
+        <div class="mut">No generic timers or bloated video ads — built around rigorous syllabus mastery, past papers, and genuine exam discipline for CA, CS, CMA, UPSC/RAS, NEET/JEE, College & School.</div>
         <div class="st-grid3">
-          <div class="st-feat"><h3>📅 Auto-Adjusting Study Plan</h3><div class="mut">Enter exam date, groups & daily hours. Miss a day? Targets rebalance cleanly across weak papers.</div></div>
-          <div class="st-feat"><h3>🔒 Strict Focus + Buddy Lock</h3><div class="mut">Timer stops when you leave the app. Hand your 4-digit PIN to a study buddy so discipline never slips.</div></div>
-          <div class="st-feat"><h3>🔁 1-2-7 Spaced Revision</h3><div class="mut">Every finished chapter schedules automatic Day +1, +2, +7 and mock revisions before your attempt.</div></div>
-          <div class="st-feat"><h3>📚 ICAI Vault & Chapter Stars ★</h3><div class="mut">PYQs, MTPs, RTPs mapped chapter-wise so you focus on high-weightage scoring topics first.</div></div>
-          <div class="st-feat"><h3>🤖 AI Tutor & Homework Check</h3><div class="mut">Doubt solving from past papers, written answer photo audits & 12-hour lecture key-moment clipping.</div></div>
-          <div class="st-feat"><h3>🏆 Partner & CA Leaderboard</h3><div class="mut">Sync study hours with your study partner, nudge each other, and compete safely via anonymous nicknames.</div></div>
+          <div class="st-feat"><h3>📅 Auto-Adjusting Study Plan</h3><div class="mut">Enter target exam date & daily hours. Miss a day? Study targets rebalance dynamically across weak subjects and high-weightage topics.</div></div>
+          <div class="st-feat"><h3>🔒 Strict Focus + Buddy Lock</h3><div class="mut">Timer stops if you exit or switch apps. Hand your 4-digit PIN to a friend or study buddy so discipline never slips.</div></div>
+          <div class="st-feat"><h3>🔁 1-2-7 Spaced Revision</h3><div class="mut">Every finished chapter schedules automatic Day +1, +2, +7 and pre-exam revisions to permanently conquer the forgetting curve.</div></div>
+          <div class="st-feat"><h3>📚 Resource Vault & Chapter Stars ★</h3><div class="mut">Official past papers, MTPs, and NCERT blueprints mapped chapter-wise so you prioritize high-scoring topics first.</div></div>
+          <div class="st-feat"><h3>🤖 AI Tutor & Homework Audit</h3><div class="mut">Instant step-by-step doubt solving from verified exam papers and written answer photo audits with step-marking feedback.</div></div>
+          <div class="st-feat"><h3>🏆 Study Partner & Live Leaderboard</h3><div class="mut">Sync study hours with your accountability partner, nudge each other daily, and compete safely with anonymous nicknames.</div></div>
         </div>
       </section>
 
       <section class="st-sec" id="st-lv">
-        <h2>Built for All Three CA Stages</h2>
-        <div class="row" style="margin-top:10px">
-          ${["foundation", "inter", "final"].map(function (k) {
-            return `<button class="chip stab ${LEVEL_TAB === k ? "on" : ""}" data-stlv="${k}">${ESC(LEVELS_INFO[k].name)}</button>`;
+        <h2>Built for Every Examination & Academic Level</h2>
+        <div class="mut">Isolated, focused workspaces with zero congestion — select your stream to preview covered stages and subjects:</div>
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          ${Object.keys(LEVELS_INFO).map(function (k) {
+            var item = LEVELS_INFO[k];
+            var isSel = (LEVEL_TAB === k) || (k === "ca" && (LEVEL_TAB === "foundation" || LEVEL_TAB === "inter" || LEVEL_TAB === "final"));
+            return `<button class="chip stab ${isSel ? "on" : ""}" data-stlv="${k}">${item.icon} ${ESC(item.name)}</button>`;
           }).join("")}
         </div>
-        <div class="card" style="margin-top:12px">
-          <h3>${ESC(lv.name)}</h3>
-          <div class="mut" style="margin-bottom:10px">${ESC(lv.desc)}</div>
-          <div class="row">${lv.papers.map(function (p) { return `<span class="chip">${ESC(p)}</span>`; }).join("")}</div>
+        <div class="card" style="margin-top:14px;border:2px solid var(--bd);border-radius:18px;background:var(--card);padding:20px;box-shadow:0 8px 24px rgba(15,23,42,.06)">
+          <div class="row sp" style="flex-wrap:wrap;gap:10px;align-items:flex-start">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:24px">${lv.icon || "📚"}</span>
+                <h3 style="margin:0;font-size:20px;font-weight:800">${ESC(lv.name)}</h3>
+              </div>
+              <div class="chip ok" style="font-size:12px;margin-top:6px;font-weight:700">${ESC(lv.badge || "")}</div>
+            </div>
+            <button class="btn sm" data-act="startwithcourse" data-c="${lv.id || LEVEL_TAB}" style="padding:10px 18px;font-size:13px">Enter ${ESC(lv.name)} Suite →</button>
+          </div>
+          <div class="mut" style="margin:12px 0 14px;line-height:1.6;font-size:14px">${ESC(lv.desc)}</div>
+          
+          ${lv.stages && lv.stages.length ? `
+          <div style="margin-bottom:12px">
+            <div style="font-weight:700;font-size:12px;color:var(--lp-tx);margin-bottom:6px">Stream Stages / Levels:</div>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              ${lv.stages.map(function (stg) { return `<span class="chip" style="background:var(--ac2);color:var(--ac);font-weight:700;font-size:12px">${ESC(stg)}</span>`; }).join("")}
+            </div>
+          </div>` : ""}
+
+          <div>
+            <div style="font-weight:700;font-size:12px;color:var(--lp-tx);margin-bottom:6px">Covered Subjects, Papers & Modules:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${lv.papers.map(function (p) { return `<span class="chip" style="font-size:12px;padding:5px 10px;background:var(--bg);border:1px solid var(--bd)">${ESC(p)}</span>`; }).join("")}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -387,6 +490,31 @@
           <div class="st-feat"><h3>How 1-2-7 Revision Works</h3><div class="mut">Stop forgetting Ind AS, Tax amendments & sections before exams.</div><button class="btn sec sm" style="margin-top:10px" data-stgd="rev">Read Guide →</button></div>
           <div class="st-feat"><h3>Buddy Lock Focus Setup</h3><div class="mut">Lock strict mode with your partner's 4-digit PIN.</div><button class="btn sec sm" style="margin-top:10px" data-stgd="lock">Read Guide →</button></div>
           <div class="st-feat"><h3>Weightage Stars & Referrals</h3><div class="mut">Target 60+ exemptions and earn free Pro days via friend referrals.</div><button class="btn sec sm" style="margin-top:10px" data-stgd="earn">Read Guide →</button></div>
+        </div>
+      </section>
+
+      <!-- Creator Tribute & Personal Story -->
+      <section class="st-sec" style="padding-top:14px">
+        <div class="card" style="border:2px solid rgba(99,102,241,.32);background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(139,92,246,.04));border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(99,102,241,.07)">
+          <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap">
+            <div style="width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 8px 22px rgba(99,102,241,.35);flex-shrink:0">🎓</div>
+            <div style="flex:1;min-width:260px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="font-weight:800;font-size:19px;color:var(--lp-tx);letter-spacing:-.01em">Made by a CA Aspirant · Harshvardhan Sharma</span>
+                <span class="chip ok" style="font-size:11px;font-weight:700">Creator & Student</span>
+              </div>
+              <div class="mut" style="font-size:14px;line-height:1.65;margin-top:8px;color:var(--lp-tx)">
+                "Maine Studify ko kisi corporation ya commercial app ki tarah nahi, balki apni khud ki CA preparation journey se banaya hai. Distractions, syllabus mismanagement, revision bhool jaana aur inconsistent study hours — yeh har serious student ka dard hota hai. Studify is my promise: zero ads, zero distraction, and pure exam discipline for every ambitious learner in India."
+              </div>
+              <div style="display:flex;gap:14px;align-items:center;margin-top:12px;font-size:12px;font-weight:700;color:var(--ac);flex-wrap:wrap">
+                <span>★ 100% Student-First Architecture</span>
+                <span>•</span>
+                <span>🛡️ Zero Ads & Zero Spam</span>
+                <span>•</span>
+                <span>🇮🇳 Crafted with Dedication by Harshvardhan Sharma</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -463,26 +591,29 @@
 
       <footer class="st-foot" id="st-contact">
         <div>
-          <b>Studify CA</b>
-          <div class="mut" style="margin-top:6px">Built by & for Indian CA students. Smart planning, strict discipline & ICAI paper insights. Not affiliated with ICAI.</div>
-          <div class="mut" style="margin-top:8px">App v1 • Zero Ads</div>
+          <b>Studify</b>
+          <div class="mut" style="margin-top:6px">Crafted by Harshvardhan Sharma (CA Aspirant) for serious aspirants across India. Smart planning, strict discipline & past paper insights. Not affiliated with ICAI/CBSE/NTA/ICSI.</div>
+          <div class="mut" style="margin-top:8px">App v1 • Zero Ads • Made with ❤️ by a CA Aspirant</div>
         </div>
         <div>
-          <b>Product</b>
+          <b>Product Suites</b>
           <div style="display:grid;gap:6px;margin-top:8px;font-size:13px">
-            <a href="#st-feat">Features</a>
-            <a href="#st-lv">CA Foundation / Inter / Final</a>
-            <a href="#st-pricing">Pro Pricing & Discounts</a>
+            <a href="#st-suites">Studify CA, CS, CMA</a>
+            <a href="#st-suites">Govt & Defense (UPSC / RAS)</a>
+            <a href="#st-suites">Med & Engg (NEET / JEE)</a>
+            <a href="#st-suites">College & School Hub</a>
+            <a href="#st-pricing">Student-Friendly Pricing</a>
             <a href="privacy.html">Privacy Policy</a>
           </div>
         </div>
         <div>
-          <b>Contact Us</b>
+          <b>Contact Founder</b>
           <div style="display:grid;gap:6px;margin-top:8px;font-size:13px">
+            <div>👤 Harshvardhan Sharma (Founder)</div>
             <div>📞 <a href="tel:+919509707043">+91 95097 07043</a></div>
             <div>✉️ <a href="mailto:studifyca.official@gmail.com">studifyca.official@gmail.com</a></div>
             <div>🛟 <a href="mailto:studifyca.support@gmail.com">studifyca.support@gmail.com</a></div>
-            <div><a href="https://wa.me/919509707043?text=${encodeURIComponent("Hi Studify CA team! Need help with Studify CA.")}" target="_blank" style="color:#16a34a;font-weight:700;text-decoration:none">WhatsApp Us →</a></div>
+            <div><a href="https://wa.me/919509707043?text=${encodeURIComponent("Hi Harshvardhan! Need help with Studify.")}" target="_blank" style="color:#16a34a;font-weight:700;text-decoration:none">WhatsApp Directly →</a></div>
           </div>
         </div>
       </footer>
