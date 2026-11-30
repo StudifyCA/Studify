@@ -1,5 +1,8 @@
 (function () {
   var SHOW_TAB = "plan";
+  var REEL_PLAYING = true;
+  var REEL_TIMER = 0;
+  var REEL_ORDER = ["plan", "timer", "papers", "ai"];
   var LEVEL_TAB = "ca";
   var LANG = "en";
   try { LANG = localStorage.getItem("studify_lp_lang") || "en"; } catch (e) {}
@@ -61,6 +64,15 @@
       .st-mb-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;transition:border-color .15s}
       .st-mb-card:hover{border-color:var(--ac)}
       .st-mb-hero{grid-column:1/-1;background:var(--ac2);border:1px solid var(--bd)}
+      .st-reel-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+      .st-reel-bar{height:3px;border-radius:99px;background:var(--bd);overflow:hidden}
+      .st-reel-fill{height:100%;background:var(--ac);border-radius:99px;width:0%}
+      .st-reel-bar.done .st-reel-fill{width:100%}
+      .st-reel-bar.active.play .st-reel-fill{animation:stReelProg 3.8s linear forwards}
+      .st-reel-bar.active:not(.play) .st-reel-fill{width:55%}
+      @keyframes stReelProg{from{width:0%}to{width:100%}}
+      @keyframes stSceneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+      .st-mock-bento{animation:stSceneIn .26s cubic-bezier(.16,1,.3,1)}
       .btn{transition:transform .12s cubic-bezier(0.16,1,0.3,1),filter .12s,box-shadow .12s}
       .btn:active{transform:scale(0.96)!important}
       .chip{transition:transform .12s cubic-bezier(0.16,1,0.3,1),background-color .15s}
@@ -480,15 +492,26 @@
           <div class="mut" style="margin-top:10px;font-size:12px">✓ Works offline on Android & Windows • ✓ Never asks for your ICAI password • ✓ Zero ads</div>
         </div>
 
-        <div class="st-mock">
+        <div class="st-mock" id="st-mock-box">
           <div class="st-mock-chrome">
             <div class="st-mock-dots">
               <span class="st-mock-dot" style="background:#ef4444"></span>
               <span class="st-mock-dot" style="background:#f59e0b"></span>
               <span class="st-mock-dot" style="background:#10b981"></span>
             </div>
-            <div style="font-size:11px;font-weight:700;color:var(--lp-mut);letter-spacing:0.04em">STUDIFY OS COCKPIT</div>
-            <span class="chip ok" style="font-size:11px;padding:3px 8px;font-weight:700">${ESC(sh.badge)}</span>
+            <div style="font-size:11px;font-weight:700;color:var(--lp-mut);letter-spacing:0.04em;display:flex;align-items:center;gap:6px"><span class="st-hero-badge-dot"></span>LIVE PREVIEW</div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="chip" id="st-reel-tog" style="cursor:pointer;font-size:11px;padding:3px 8px;font-weight:700;border:1px solid var(--bd);background:var(--bg);color:var(--lp-tx)">${REEL_PLAYING ? "❚❚ Pause" : "▶ Play"}</button>
+              <span class="chip ok" style="font-size:11px;padding:3px 8px;font-weight:700">${ESC(sh.badge)}</span>
+            </div>
+          </div>
+
+          <div class="st-reel-bars">
+            ${REEL_ORDER.map(function (rid, ri) {
+              var curIdx = REEL_ORDER.indexOf(SHOW_TAB);
+              var cls = ri < curIdx ? "done" : (ri === curIdx ? ("active" + (REEL_PLAYING ? " play" : "")) : "");
+              return `<div class="st-reel-bar ${cls}"><div class="st-reel-fill"></div></div>`;
+            }).join("")}
           </div>
 
           <div class="st-mock-tabs">
@@ -500,7 +523,7 @@
           <div class="st-mock-bento">
             <div class="st-mb-card st-mb-hero">
               <div class="row sp" style="margin-bottom:6px">
-                <span class="chip" style="font-size:11px;font-weight:700;background:rgba(99,102,241,0.15);color:var(--ac)">CURRENT FOCUS</span>
+                <span class="chip" style="font-size:11px;font-weight:700;background:var(--ac2);color:var(--ac)">CURRENT FOCUS</span>
                 <span style="font-size:12px;font-weight:800;color:var(--ac)">${sh.progress}% TARGET</span>
               </div>
               <div style="font-size:16px;font-weight:800;color:var(--lp-tx);margin-bottom:3px">${ESC(sh.heroTopic)}</div>
@@ -756,8 +779,38 @@
       try { if (REF_CODE) localStorage.setItem("studify_ref", REF_CODE); } catch (e) {}
     };
     document.querySelectorAll("[data-stshow]").forEach(function (b) {
-      b.onclick = function () { SHOW_TAB = b.getAttribute("data-stshow"); rerender(); };
+      b.onclick = function () { SHOW_TAB = b.getAttribute("data-stshow"); REEL_PLAYING = false; clearInterval(REEL_TIMER); rerender(); };
     });
+    if (q("st-reel-tog")) q("st-reel-tog").onclick = function () {
+      REEL_PLAYING = !REEL_PLAYING;
+      if (!REEL_PLAYING) clearInterval(REEL_TIMER);
+      rerender();
+    };
+    clearInterval(REEL_TIMER);
+    if (REEL_PLAYING && q("st-mock-box")) {
+      REEL_TIMER = setInterval(function () {
+        var box = document.getElementById("st-mock-box");
+        if (!box || !REEL_PLAYING) { clearInterval(REEL_TIMER); return; }
+        var idx = (REEL_ORDER.indexOf(SHOW_TAB) + 1) % REEL_ORDER.length;
+        SHOW_TAB = REEL_ORDER[idx];
+        var tmp = document.createElement("div");
+        tmp.innerHTML = window.renderStudifyLanding({ mk: 0, autoOpenAuth: false });
+        var fresh = tmp.querySelector("#st-mock-box");
+        if (fresh && box.parentNode) {
+          box.parentNode.replaceChild(fresh, box);
+          if (document.getElementById("st-reel-tog")) {
+            document.getElementById("st-reel-tog").onclick = function () {
+              REEL_PLAYING = !REEL_PLAYING;
+              if (!REEL_PLAYING) clearInterval(REEL_TIMER);
+              rerender();
+            };
+          }
+          fresh.querySelectorAll("[data-stshow]").forEach(function (b) {
+            b.onclick = function () { SHOW_TAB = b.getAttribute("data-stshow"); REEL_PLAYING = false; clearInterval(REEL_TIMER); rerender(); };
+          });
+        }
+      }, 3800);
+    }
     document.querySelectorAll("[data-stlv]").forEach(function (b) {
       b.onclick = function () { LEVEL_TAB = b.getAttribute("data-stlv"); rerender(); };
     });
