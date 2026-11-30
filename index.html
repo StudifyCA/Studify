@@ -202,17 +202,12 @@ header select {
   white-space: nowrap;
   font-size: 12.5px;
   font-weight: 600;
-  padding: 6px 26px 6px 10px !important;
+  padding: 6px 10px !important;
   background-color: var(--bg);
   border: 1px solid var(--bd);
   color: var(--tx);
   border-radius: 10px;
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
   transition: all 0.15s ease;
 }
 header select:hover {
@@ -2846,7 +2841,7 @@ function viewOnboard(){
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;width:100%">'+
       FAC_TABS.map(function(ft){
         var on=(curFac===ft[0]);
-        return '<button class="pill-btn '+(on?'on':'')+'" data-act="setonbfac" data-f="'+ft[0]+'" style="cursor:pointer;padding:7px 14px;border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;'+(on?'background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;box-shadow:0 2px 8px rgba(79,70,229,.3);':'background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500;')+'">'+
+        return '<button class="pill-btn '+(on?'on':'')+'" data-act="setonbfac" data-f="'+ft[0]+'" style="cursor:pointer;padding:7px 14px;border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;'+(on?'background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;box-shadow:none;':'background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500;')+'">'+
           '<span>'+ft[2]+'</span> <span>'+esc(ft[1])+'</span>'+
         '</button>';
       }).join('')+
@@ -2920,17 +2915,17 @@ function viewOnboard(){
   if(gate.msg)jr+='<div class="'+(gate.ok?'mut':'warnbox')+'" style="margin-top:8px">'+esc(gate.msg)+'</div>';
   var rest='<option value="-1"'+(o.rest==-1?' selected':'')+'>No rest day</option>'+DAYN.map(function(d,i){return '<option value="'+i+'"'+(o.rest==i?' selected':'')+'>'+d+'</option>';}).join('');
 
-  return '<div style="text-align:center"><img src="logo.jpg" alt="Studify" width="130" height="130" style="border-radius:24px" onerror="this.onerror=null;this.src=\'icon-192.png\'"></div>'+
+  return '<div style="text-align:center"><img src="icon-192.png" alt="Studify" width="112" height="112" style="border-radius:24px"></div>'+
     '<div class="tagline">Your playlist got the vibe. Studify gets the grades.</div>'+
     '<div class="card"><h3>Create your '+esc(curCourse.name)+' plan</h3><div class="mut">Everything is saved in this browser. You can switch between CA, CS, CMA, and School anytime with zero congestion.</div>'+
     courseTabsHtml+
-    '<label style="font-weight:700;font-size:13.5px;margin-bottom:6px">2. Your name & level</label>'+
-    '<label>Your name</label><input type="text" data-ob="name" value="'+esc(o.name)+'" placeholder="Student name">'+
-    '<label style="font-weight:700;font-size:13.5px;margin-top:14px;margin-bottom:6px">2. Level / Stage</label>'+
+    '<label style="font-weight:700;font-size:13.5px;margin-bottom:6px">2. Your name</label>'+
+    '<input type="text" data-ob="name" value="'+esc(o.name)+'" placeholder="Student name">'+
+    '<label style="font-weight:700;font-size:13.5px;margin-top:14px;margin-bottom:6px">3. Level / Stage</label>'+
     '<div style="width:100%;margin-bottom:12px" data-lv>'+lv+'</div>'+jr+gr+
     (function(){
       if(curCourse.id==='ca'){
-        return '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">3. Exam attempt & schedule</label>'+
+        return '<label style="font-weight:700;font-size:13.5px;margin-top:16px;margin-bottom:6px">4. Exam attempt & schedule</label>'+
           '<label>Exam attempt</label><select data-chg="onattempt">'+nextAttemptOptions(o.idx)+'</select>'+
           '<label>Exam start date</label><input type="date" data-ob="date" value="'+esc(o.date)+'">'+
           '<div class="mut" style="margin-top:4px">'+(o.auto&&o.hasIcai?'Set from official ICAI schedule. It will update by itself if published.':'You can adjust this date to your exam timetable.')+'</div>';
@@ -3774,7 +3769,7 @@ function helpCard(){
 }
 var SUPPORT_EMAIL='studifyca.support@gmail.com',OFFICIAL_EMAIL='studifyca.official@gmail.com',SUPPORT_WA='919509707043',PAY_UPI='9509707043@upi';
 function aboutCard(){
-  return '<div class="card"><h3>About</h3><div style="text-align:center"><img src="logo.jpg" alt="Studify CA" width="110" height="110" style="border-radius:20px" onerror="this.onerror=null;this.src=\'icon-192.png\'"></div><div class="tagline" style="margin-top:6px">Your playlist got the vibe. Studify gets the grades.</div><div class="tagline2">Study with vibe.</div><div class="mut">Studify CA is a smart study planner for CA Foundation, Intermediate and Final. It is not an ICAI product. Chapter lists and exam dates can be wrong, so always confirm on icai.org.</div><div class="mut" style="margin-top:6px">We do not sell or show your data to anyone. Your study data stays on your device unless you sign in. If you share with a partner or a group, only the items you switch on are visible.</div></div>';
+  return '<div class="card"><h3>About</h3><div style="text-align:center"><img src="icon-192.png" alt="Studify CA" width="110" height="110" style="border-radius:20px"></div><div class="tagline" style="margin-top:6px">Your playlist got the vibe. Studify gets the grades.</div><div class="tagline2">Study with vibe.</div><div class="mut">Studify CA is a smart study planner for CA Foundation, Intermediate and Final. It is not an ICAI product. Chapter lists and exam dates can be wrong, so always confirm on icai.org.</div><div class="mut" style="margin-top:6px">We do not sell or show your data to anyone. Your study data stays on your device unless you sign in. If you share with a partner or a group, only the items you switch on are visible.</div></div>';
 }
 function privacyCard(){
   var h='<div class="card"><h3>Privacy and your data</h3>';
@@ -4022,7 +4017,7 @@ function viewToday(c){
     // Bento Hero: Daily Focus & Pomodoro
     '<div class="bento-card bento-hero bento-col-8">' +
       '<div class="row sp">' +
-        '<span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">⚡ '+esc(C.short)+' '+esc(lvName)+'</span>' +
+        '<span class="chip" style="background:rgba(255,255,255,.16);color:#fff;border:0">'+(lvName.toLowerCase().indexOf(C.short.toLowerCase())===0?esc(lvName):esc(C.short)+' '+esc(lvName))+'</span>' +
         '<span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border:0">🔥 '+streakDays(P)+' day streak</span>' +
       '</div>' +
       '<div style="margin-top:14px">' +

@@ -30,17 +30,19 @@
     st.textContent = `
       .st-lp{--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit;box-sizing:border-box;width:100%}
       .st-lp-nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:0 0 16px 16px;background:var(--card);border:1px solid var(--bd);border-top:none;box-shadow:0 8px 24px rgba(15,23,42,.12);backdrop-filter:blur(10px);flex-wrap:wrap}
-      .st-lp-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--tx);text-decoration:none}
+      .st-lp-nav .row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
+      .st-lp-nav .btn{width:auto;min-width:max-content;white-space:nowrap;flex-shrink:0;padding:7px 14px}
+      .st-lp-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--tx);text-decoration:none;flex-shrink:0}
       .st-lp-brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
       .st-lp-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
       .st-lp-links a{color:var(--mut);text-decoration:none}
       .st-lp-links a:hover{color:var(--ac)}
       .st-lp-hero{display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;padding:34px 0 24px}
       @media(max-width:860px){.st-lp-hero{grid-template-columns:1fr}.st-lp-links{display:none}}
-      .st-hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(99,102,241,.1);color:var(--ac);border:1px solid rgba(99,102,241,.28);box-shadow:0 0 20px rgba(99,102,241,.15);margin-bottom:14px}
-      .st-hero-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:stPulse 2s infinite}
+      .st-hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;background:var(--ac2);color:var(--ac);border:1px solid var(--bd);box-shadow:none;margin-bottom:14px}
+      .st-hero-badge-dot{width:8px;height:8px;border-radius:50%;background:#10b981;animation:stPulse 2s infinite}
       @keyframes stPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
-      .st-gradient-text{background:linear-gradient(135deg,var(--ac) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+      .st-gradient-text{color:var(--ac);display:inline-block}
       .st-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--ac2);color:var(--ac);border:1px solid var(--bd)}
       .st-h1{font-size:clamp(28px,4.5vw,44px);line-height:1.14;margin:14px 0 12px;font-weight:800;letter-spacing:-.02em}
       .st-h1 span{color:var(--ac)}
@@ -49,7 +51,7 @@
       .st-trust-item{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);padding:4px 10px;border-radius:8px}
       .st-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
       .st-mock{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.15);position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
-      .st-mock:hover{box-shadow:0 24px 50px rgba(79,70,229,.12)}
+      .st-mock:hover{box-shadow:var(--shadow-lg)}
       .st-mock-chrome{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
       .st-mock-dots{display:flex;gap:6px}
       .st-mock-dot{width:10px;height:10px;border-radius:50%;opacity:.85}
@@ -58,7 +60,7 @@
       @media(max-width:540px){.st-mock-bento{grid-template-columns:1fr}}
       .st-mb-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;transition:border-color .15s}
       .st-mb-card:hover{border-color:var(--ac)}
-      .st-mb-hero{grid-column:1/-1;background:linear-gradient(135deg,rgba(99,102,241,.06) 0%,var(--card) 100%);border:1px solid rgba(99,102,241,.25)}
+      .st-mb-hero{grid-column:1/-1;background:var(--ac2);border:1px solid var(--bd)}
       .btn{transition:transform .12s cubic-bezier(0.16,1,0.3,1),filter .12s,box-shadow .12s}
       .btn:active{transform:scale(0.96)!important}
       .chip{transition:transform .12s cubic-bezier(0.16,1,0.3,1),background-color .15s}
@@ -69,7 +71,7 @@
       .st-feat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
       .st-feat h3{font-size:16px;margin:0 0 6px}
       .st-price{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-      .st-price.pop{border:2px solid var(--ac);box-shadow:0 12px 30px rgba(79,70,229,.14)}
+      .st-price.pop{border:2px solid var(--ac);box-shadow:var(--shadow)}
       .st-price-tag{position:absolute;top:-11px;right:16px;background:var(--ac);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
       .st-amt{font-size:30px;font-weight:800;margin:8px 0 4px}
       .st-ul{padding-left:18px;margin:10px 0 16px;font-size:13px;color:var(--mut);line-height:1.7}
@@ -295,10 +297,10 @@
     document.body.appendChild(m);
     var cv = document.getElementById("st-tour-cv"), cx = cv.getContext("2d");
     var scenes = [
-      ["1. Dynamic Study Planner", "Set attempt & daily hours — auto-splits papers & rest days", "#4f46e5"],
+      ["1. Dynamic Study Planner", "Set attempt & daily hours — auto-splits papers & rest days", "#1d4ed8"],
       ["2. Strict Timer + Buddy Lock", "Partner holds your 4-digit unlock PIN to beat distraction", "#16a34a"],
       ["3. PYQ, MTP & RTP Weightage ★", "High-mark chapters highlighted + offline PDF vault", "#d97706"],
-      ["4. Homework & MCQ Drills", "Track daily questions, mistakes ledger & 1-2-7 revisions", "#7c3aed"],
+      ["4. Homework & MCQ Drills", "Track daily questions, mistakes ledger & 1-2-7 revisions", "#0f766e"],
       ["5. AI Tutor & Study Partner", "Doubts grounded in ICAI papers + Global CA Leaderboard", "#0ea5e9"]
     ];
     var f = 0, run = true, raf = 0;
@@ -386,7 +388,7 @@
 
     return `<div class="st-lp">
       <nav class="st-lp-nav">
-        <a class="st-lp-brand" href="#top"><img src="logo.jpg" alt="Studify"><span>Studify</span><span class="chip">v1</span></a>
+        <a class="st-lp-brand" href="#top"><img src="icon-192.png" alt="Studify"><span>Studify</span><span class="chip">v1</span></a>
         <div class="st-lp-links">
           <a href="#st-suites">${LANG === "hi" ? "कोर्सेस" : "Suites"}</a>
           <a href="#st-feat">${LANG === "hi" ? "फीचर्स" : "Features"}</a>
@@ -504,7 +506,7 @@
               <div style="font-size:16px;font-weight:800;color:var(--lp-tx);margin-bottom:3px">${ESC(sh.heroTopic)}</div>
               <div class="mut" style="font-size:12px;margin-bottom:8px">${ESC(sh.heroSub)}</div>
               <div style="height:6px;background:var(--bd);border-radius:99px;overflow:hidden">
-                <div style="height:100%;width:${sh.progress}%;background:linear-gradient(90deg,var(--ac),#8b5cf6);border-radius:99px"></div>
+                <div style="height:100%;width:${sh.progress}%;background:var(--ac);border-radius:99px"></div>
               </div>
             </div>
 
@@ -596,9 +598,9 @@
 
       <!-- Creator Tribute & Personal Story -->
       <section class="st-sec" style="padding-top:14px">
-        <div class="card" style="border:2px solid rgba(99,102,241,.32);background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(139,92,246,.04));border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(99,102,241,.07)">
+        <div class="card" style="border:1px solid var(--bd);background:var(--ac2);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm)">
           <div style="display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap">
-            <div style="width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 8px 22px rgba(99,102,241,.35);flex-shrink:0">🎓</div>
+            <div style="width:54px;height:54px;border-radius:18px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;flex-shrink:0">🎓</div>
             <div style="flex:1;min-width:260px">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <span style="font-weight:800;font-size:19px;color:var(--lp-tx);letter-spacing:-.01em">Made by a CA Aspirant · Harshvardhan Sharma</span>
