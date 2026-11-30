@@ -35,15 +35,34 @@
       .st-lp-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
       .st-lp-links a{color:var(--mut);text-decoration:none}
       .st-lp-links a:hover{color:var(--ac)}
-      .st-lp-hero{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;align-items:center;padding:34px 0 24px}
+      .st-lp-hero{display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;padding:34px 0 24px}
       @media(max-width:860px){.st-lp-hero{grid-template-columns:1fr}.st-lp-links{display:none}}
+      .st-hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(99,102,241,.1);color:var(--ac);border:1px solid rgba(99,102,241,.28);box-shadow:0 0 20px rgba(99,102,241,.15);margin-bottom:14px}
+      .st-hero-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:stPulse 2s infinite}
+      @keyframes stPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+      .st-gradient-text{background:linear-gradient(135deg,var(--ac) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
       .st-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--ac2);color:var(--ac);border:1px solid var(--bd)}
-      .st-h1{font-size:clamp(28px,4.5vw,44px);line-height:1.12;margin:14px 0 12px;font-weight:800;letter-spacing:-.02em}
+      .st-h1{font-size:clamp(28px,4.5vw,44px);line-height:1.14;margin:14px 0 12px;font-weight:800;letter-spacing:-.02em}
       .st-h1 span{color:var(--ac)}
       .st-sub{font-size:15px;color:var(--mut);line-height:1.55;margin:0 0 18px}
+      .st-trust-strip{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;font-size:12px;color:var(--mut);font-weight:600}
+      .st-trust-item{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);padding:4px 10px;border-radius:8px}
       .st-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-      .st-mock{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 16px 36px rgba(15,23,42,.09)}
-      .st-mock-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+      .st-mock{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.15);position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+      .st-mock:hover{box-shadow:0 24px 50px rgba(79,70,229,.12)}
+      .st-mock-chrome{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+      .st-mock-dots{display:flex;gap:6px}
+      .st-mock-dot{width:10px;height:10px;border-radius:50%;opacity:.85}
+      .st-mock-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+      .st-mock-bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+      @media(max-width:540px){.st-mock-bento{grid-template-columns:1fr}}
+      .st-mb-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;transition:border-color .15s}
+      .st-mb-card:hover{border-color:var(--ac)}
+      .st-mb-hero{grid-column:1/-1;background:linear-gradient(135deg,rgba(99,102,241,.06) 0%,var(--card) 100%);border:1px solid rgba(99,102,241,.25)}
+      .btn{transition:transform .12s cubic-bezier(0.16,1,0.3,1),filter .12s,box-shadow .12s}
+      .btn:active{transform:scale(0.96)!important}
+      .chip{transition:transform .12s cubic-bezier(0.16,1,0.3,1),background-color .15s}
+      .chip:active{transform:scale(0.95)!important}
       .st-sec{padding:26px 0 10px}
       .st-sec h2{font-size:24px;margin:0 0 6px;font-weight:800}
       .st-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
@@ -68,6 +87,15 @@
     plan: {
       title: "Today's Dynamic Target · CA Inter",
       badge: "1-2-7 Revision Active",
+      heroTopic: "AS 10 Property, Plant & Equipment",
+      heroSub: "Group 1 • Adv Accounts · 45m Session",
+      progress: 65,
+      statNum: "14 Days",
+      statLabel: "Consistency Streak",
+      subCardTitle: "🔁 1-2-7 Spaced Revision",
+      subCardDetail: "Day +1: Prospectus Law (Due)\nDay +7: GST Time of Supply (Done)",
+      extraTitle: "★ High Weightage Up Next",
+      extraDetail: "Company Law: Prospectus & Allotment (14 Marks)",
       rows: [
         ["AS 10 Property, Plant & Equipment", "45m · 1st Revision Due"],
         ["Company Law — Prospectus & Allotment", "60m · High Weightage ★"],
@@ -78,6 +106,15 @@
     timer: {
       title: "Strict Focus Timer + Buddy Lock",
       badge: "🔒 Buddy Lock ON",
+      heroTopic: "Session 3 of 4: Direct Tax (Capital Gains)",
+      heroSub: "Strict Mode: Tab switch = Immediate Pause & Alert",
+      progress: 80,
+      statNum: "42:15",
+      statLabel: "Minutes Remaining",
+      subCardTitle: "🛡️ Anti-Cheat Active",
+      subCardDetail: "Screen focus enforced • Logs tab exits",
+      extraTitle: "🔑 Buddy Lock Key",
+      extraDetail: "Unlock PIN held by Partner (@study_buddy)",
       rows: [
         ["Session", "50m Study / 10m Break"],
         ["Strict Mode", "Switching tabs pauses & logs alert"],
@@ -88,6 +125,15 @@
     papers: {
       title: "ICAI Vault · PYQ, MTP & RTP",
       badge: "Weightage Mapped",
+      heroTopic: "May 2026 Blueprint & Chapter Stars ★",
+      heroSub: "Past 10 Attempts Trend Analysis",
+      progress: 92,
+      statNum: "100%",
+      statLabel: "Syllabus Tagged",
+      subCardTitle: "📚 Paper Archives",
+      subCardDetail: "Descriptive PYQs + 30-mark Case MCQs",
+      extraTitle: "🎯 Priority Focus",
+      extraDetail: "Internal Reconstruction (12-16 Marks Avg)",
       rows: [
         ["Chapter Weightage Stars ★", "Sorted by past-attempt marks frequency"],
         ["Offline PDF Library", "Verified CA students download directly"],
@@ -98,6 +144,15 @@
     ai: {
       title: "AI Tutor + Photo Homework Check",
       badge: "Studify Pro",
+      heroTopic: "Step-by-Step Practical Doubt Solver",
+      heroSub: "Trained on ICAI Suggested Answers & Case Laws",
+      progress: 100,
+      statNum: "30 / 30",
+      statLabel: "Daily Queries Free",
+      subCardTitle: "📷 Homework Audit",
+      subCardDetail: "Upload written answer -> instant step marks & feedback",
+      extraTitle: "⚡ Smart Insights",
+      extraDetail: "Suggests ICAI standard format & section refs",
       rows: [
         ["Answer from ICAI Papers", "Grounded answers from past PYQs/RTPs"],
         ["Photo Homework Check", "Snap your written answer for instant step audit"],
@@ -351,13 +406,19 @@
 
       <section class="st-lp-hero" id="top">
         <div>
-          <span class="st-pill">● CA • CS • CMA • Gov & Defense (UPSC, RAS, CDS, REET, SSC) • Med & Engg (NEET, JEE) • College & School</span>
+          <div class="st-hero-badge"><span class="st-hero-badge-dot"></span> <b>Smart Study OS</b> <span style="opacity:0.6">•</span> <span>CA • CS • CMA • UPSC/Gov • NEET/JEE • College • School</span></div>
           <h1 class="st-h1">${LANG === "hi"
-            ? "Har Exam Pass Karne Ka <span>Smart Study System.</span>"
-            : "One Platform. <span>Every Ambition.</span>"}</h1>
+            ? "Har Exam Pass Karne Ka <span class=\"st-gradient-text\">Autonomous Study OS.</span>"
+            : "One Platform. <span class=\"st-gradient-text\">Every Ambition.</span>"}</h1>
           <p class="st-sub">${LANG === "hi"
             ? "Studify CA, CS, CMA, Gov & Defense (UPSC, RAS, CDS, REET), Med & Engg (NEET, JEE), College aur School — har stream ka apna dedicated smart workspace. Dynamic daily targets, strict pomodoro, spaced revisions, aur AI drills bina kisi congestion ke!"
             : "Dedicated study suites for CA, CS, CMA, Gov & Defense (UPSC, RAS, CDS, REET, SSC), Med & Engg (NEET, JEE), College, and School. Auto-adjusting daily targets, 1-2-7 spaced revisions, Strict Pomodoro with Buddy Lock, chapter weightage, and Homework drills — 100% focused on your exam."}</p>
+          <div class="st-trust-strip">
+            <span class="st-trust-item">⚡ 1-2-7 Spaced Revision</span>
+            <span class="st-trust-item">🔒 Anti-Cheat Focus Timer</span>
+            <span class="st-trust-item">📊 Chapter Weightage Stars</span>
+            <span class="st-trust-item">🛡️ Zero Password Required</span>
+          </div>
           
           <div class="st-suites-wrap" id="st-suites" style="margin:20px 0 16px">
             <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--lp-tx)">Choose Your Dedicated Study Suite:</div>
@@ -407,28 +468,67 @@
             </div>
           </div>
           <div class="st-cta">
-            <button class="btn" id="st-hero-up">Start Free Account →</button>
-            <button class="btn sec" id="st-hero-in">Sign In</button>
-            <button class="btn sec" id="st-hero-tour">🎬 Watch 2-Min Tour</button>
+            <button class="btn" id="st-hero-up" style="padding:12px 22px;font-size:15px;font-weight:700">Start Free Account →</button>
+            <button class="btn sec" id="st-hero-in" style="padding:12px 18px;font-size:15px;font-weight:700">Sign In</button>
+            <button class="btn sec" id="st-hero-tour" style="padding:12px 18px;font-size:14px">🎬 Watch 2-Min Tour</button>
           </div>
-          <div style="margin-top:10px">
-            <button class="btn sec sm" data-act="skiplogin">Try Offline on This Device (No Account Needed)</button>
+          <div style="margin-top:12px">
+            <button class="btn sec sm" data-act="skiplogin">⚡ Try Offline on This Device (No Account Needed)</button>
           </div>
-          <div class="mut" style="margin-top:10px">✓ Works offline on Android & Windows • ✓ Never asks for your ICAI password • ✓ Zero ads</div>
+          <div class="mut" style="margin-top:10px;font-size:12px">✓ Works offline on Android & Windows • ✓ Never asks for your ICAI password • ✓ Zero ads</div>
         </div>
 
         <div class="st-mock">
-          <div class="row sp" style="margin-bottom:10px"><b>Live App Workspace</b><span class="chip ok">${ESC(sh.badge)}</span></div>
+          <div class="st-mock-chrome">
+            <div class="st-mock-dots">
+              <span class="st-mock-dot" style="background:#ef4444"></span>
+              <span class="st-mock-dot" style="background:#f59e0b"></span>
+              <span class="st-mock-dot" style="background:#10b981"></span>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:var(--lp-mut);letter-spacing:0.04em">STUDIFY OS COCKPIT</div>
+            <span class="chip ok" style="font-size:11px;padding:3px 8px;font-weight:700">${ESC(sh.badge)}</span>
+          </div>
+
           <div class="st-mock-tabs">
-            ${[["plan", "Today Plan"], ["timer", "Strict Timer"], ["papers", "ICAI Papers"], ["ai", "AI & HW"]].map(function (t) {
+            ${[["plan", "📅 Today Target"], ["timer", "⏱️ Strict Timer"], ["papers", "📚 ICAI Papers"], ["ai", "🤖 AI Tutor"]].map(function (t) {
               return `<button class="chip stab ${SHOW_TAB === t[0] ? "on" : ""}" data-stshow="${t[0]}">${t[1]}</button>`;
             }).join("")}
           </div>
-          <div style="font-weight:700;margin-bottom:8px">${ESC(sh.title)}</div>
-          ${sh.rows.map(function (r) {
-            return `<div class="blk"><span><b>${ESC(r[0])}</b></span><span class="mut">${ESC(r[1])}</span></div>`;
-          }).join("")}
-          <div class="mut" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px">${ESC(sh.foot)}</div>
+
+          <div class="st-mock-bento">
+            <div class="st-mb-card st-mb-hero">
+              <div class="row sp" style="margin-bottom:6px">
+                <span class="chip" style="font-size:11px;font-weight:700;background:rgba(99,102,241,0.15);color:var(--ac)">CURRENT FOCUS</span>
+                <span style="font-size:12px;font-weight:800;color:var(--ac)">${sh.progress}% TARGET</span>
+              </div>
+              <div style="font-size:16px;font-weight:800;color:var(--lp-tx);margin-bottom:3px">${ESC(sh.heroTopic)}</div>
+              <div class="mut" style="font-size:12px;margin-bottom:8px">${ESC(sh.heroSub)}</div>
+              <div style="height:6px;background:var(--bd);border-radius:99px;overflow:hidden">
+                <div style="height:100%;width:${sh.progress}%;background:linear-gradient(90deg,var(--ac),#8b5cf6);border-radius:99px"></div>
+              </div>
+            </div>
+
+            <div class="st-mb-card" style="display:flex;flex-direction:column;justify-content:center">
+              <div style="font-size:11px;font-weight:700;color:var(--lp-mut);margin-bottom:4px">${ESC(sh.statLabel)}</div>
+              <div style="font-size:22px;font-weight:800;color:var(--lp-tx)">${ESC(sh.statNum)}</div>
+            </div>
+
+            <div class="st-mb-card">
+              <div style="font-weight:700;font-size:12px;color:var(--lp-tx);margin-bottom:4px">${ESC(sh.subCardTitle)}</div>
+              <div class="mut" style="font-size:11px;line-height:1.4;white-space:pre-line">${ESC(sh.subCardDetail)}</div>
+            </div>
+
+            <div class="st-mb-card" style="grid-column:1/-1">
+              <div class="row sp">
+                <span style="font-weight:700;font-size:12px;color:var(--lp-tx)">${ESC(sh.extraTitle)}</span>
+                <span class="mut" style="font-size:11px">${ESC(sh.extraDetail)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mut" style="margin-top:6px;border-top:1px solid var(--bd);padding-top:8px;font-size:12px">
+            ✓ ${ESC(sh.foot)}
+          </div>
         </div>
       </section>
 
