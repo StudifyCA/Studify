@@ -31,7 +31,17 @@
     var st = document.createElement("style");
     st.id = "st-lp-css";
     st.textContent = `
-      .st-lp{--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit;box-sizing:border-box;width:100%}
+      .st-lp{position:relative;--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit;box-sizing:border-box;width:100%}
+      .st-3d-wrap{position:relative;overflow:hidden;border-radius:24px}
+      #st-3d-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.82}
+      .st-lp-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;padding:34px 12px 24px}
+      .st-mock{transform-style:preserve-3d;will-change:transform}
+      .st-reveal{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+      .st-reveal.in{opacity:1;transform:none}
+      .st-feat{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .22s,box-shadow .22s}
+      .st-feat::after{content:"";position:absolute;inset:0;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(59,130,246,.12),transparent 65%);opacity:0;transition:opacity .25s;pointer-events:none}
+      .st-feat:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:var(--shadow)}
+      .st-feat:hover::after{opacity:1}
       .st-lp-nav{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:0 0 16px 16px;background:var(--card);border:1px solid var(--bd);border-top:none;box-shadow:0 8px 24px rgba(15,23,42,.12);backdrop-filter:blur(10px);flex-wrap:wrap}
       .st-lp-nav .row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
       .st-lp-nav .btn{width:auto;min-width:max-content;white-space:nowrap;flex-shrink:0;padding:7px 14px}
@@ -418,6 +428,8 @@
         </div>
       </nav>
 
+      <div class="st-3d-wrap">
+      <canvas id="st-3d-bg" aria-hidden="true"></canvas>
       <section class="st-lp-hero" id="top">
         <div>
           <div class="st-hero-badge"><span class="st-hero-badge-dot"></span> <b>Smart Study OS</b> <span style="opacity:0.6">•</span> <span>CA • CS • CMA • UPSC/Gov • NEET/JEE • College • School</span></div>
@@ -556,6 +568,7 @@
           </div>
         </div>
       </section>
+      </div>
 
       <section class="st-sec" id="st-feat">
         <h2>Engineered for Serious Aspirants Across Every Stream</h2>
@@ -810,6 +823,136 @@
           });
         }
       }, 3800);
+    }
+
+    // 3D Interactive Hero Canvas (Three.js-style 3D wireframe + orbiting nodes)
+    (function init3DHero() {
+      var cv = document.getElementById("st-3d-bg");
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext("2d");
+      var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        var r = cv.parentElement ? cv.parentElement.getBoundingClientRect() : null;
+        if (!r || !r.width) return;
+        w = r.width; h = r.height;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // Golden-ratio icosahedron vertices + edges + floating study particles
+      var phi = (1 + Math.sqrt(5)) / 2;
+      var rawV = [
+        [-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],
+        [0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],
+        [phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
+      ].map(function (v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0]/l, v[1]/l, v[2]/l]; });
+      var edges = [];
+      for (var i = 0; i < rawV.length; i++) {
+        for (var j = i + 1; j < rawV.length; j++) {
+          var dist = Math.hypot(rawV[i][0]-rawV[j][0], rawV[i][1]-rawV[j][1], rawV[i][2]-rawV[j][2]);
+          if (dist < 1.15) edges.push([i, j]);
+        }
+      }
+      var pts = [];
+      for (var k = 0; k < 28; k++) {
+        pts.push({
+          x: (Math.random() - 0.5) * 2.4,
+          y: (Math.random() - 0.5) * 1.8,
+          z: (Math.random() - 0.5) * 2.0,
+          r: 1.5 + Math.random() * 2.2,
+          sp: 0.3 + Math.random() * 0.5
+        });
+      }
+      var mx = 0, my = 0, tmx = 0, tmy = 0, ang = 0;
+      var wrap = cv.parentElement;
+      if (wrap) {
+        wrap.onmousemove = function (e) {
+          var rc = wrap.getBoundingClientRect();
+          tmx = ((e.clientX - rc.left) / rc.width - 0.5) * 1.2;
+          tmy = ((e.clientY - rc.top) / rc.height - 0.5) * 0.9;
+        };
+      }
+      function frame() {
+        if (!document.body.contains(cv)) { window.removeEventListener("resize", resize); return; }
+        if (!w || !h) resize();
+        ctx.clearRect(0, 0, w, h);
+        ang += 0.0055;
+        mx += (tmx - mx) * 0.06;
+        my += (tmy - my) * 0.06;
+        var ax = ang * 0.7 + my * 0.8;
+        var ay = ang + mx * 0.9;
+        var cx0 = w * 0.72, cy0 = h * 0.48, rad = Math.min(w, h) * 0.34;
+        var isDark = document.documentElement.dataset.theme === "dark";
+        var col = isDark ? "59,130,246" : "29,78,216";
+
+        function proj(x, y, z, scale, ox, oy) {
+          var y1 = y * Math.cos(ax) - z * Math.sin(ax);
+          var z1 = y * Math.sin(ax) + z * Math.cos(ax);
+          var x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+          var z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+          var p = 2.8 / (2.8 - z2 * 0.75);
+          return [ox + x2 * scale * p, oy + y1 * scale * p, z2, p];
+        }
+
+        var pv = rawV.map(function (v) { return proj(v[0], v[1], v[2], rad, cx0, cy0); });
+        ctx.lineWidth = 1.1;
+        edges.forEach(function (e) {
+          var a = pv[e[0]], b = pv[e[1]];
+          var alpha = Math.max(0.06, Math.min(0.32, (a[2] + b[2] + 2) * 0.08));
+          ctx.strokeStyle = "rgba(" + col + "," + alpha.toFixed(2) + ")";
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        });
+        pv.forEach(function (p) {
+          var alpha = Math.max(0.18, Math.min(0.65, (p[2] + 1.2) * 0.28));
+          ctx.fillStyle = "rgba(" + col + "," + alpha.toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(p[0], p[1], 3.2 * p[3], 0, Math.PI * 2); ctx.fill();
+        });
+        pts.forEach(function (pt, idx) {
+          var p = proj(pt.x, pt.y + Math.sin(ang * pt.sp + idx) * 0.08, pt.z, Math.min(w, h) * 0.42, w * 0.5, h * 0.5);
+          ctx.fillStyle = "rgba(" + col + "," + (isDark ? "0.24" : "0.18") + ")";
+          ctx.beginPath(); ctx.arc(p[0], p[1], pt.r * p[3], 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    // 3D Tilt on Hero Cockpit Card
+    var mockBox = document.getElementById("st-mock-box");
+    if (mockBox) {
+      mockBox.onmousemove = function (e) {
+        var r = mockBox.getBoundingClientRect();
+        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+        var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+        mockBox.style.transform = "perspective(1100px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+      };
+      mockBox.onmouseleave = function () {
+        mockBox.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+      };
+    }
+
+    // Cursor spotlight on feature cards + scroll-triggered reveals
+    document.querySelectorAll(".st-feat").forEach(function (c) {
+      c.onmousemove = function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      };
+    });
+    var revs = document.querySelectorAll(".st-sec, .st-feat, .st-price, .st-faq details");
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08 });
+      revs.forEach(function (el, idx) {
+        el.classList.add("st-reveal");
+        el.style.transitionDelay = ((idx % 4) * 55) + "ms";
+        io.observe(el);
+      });
     }
     document.querySelectorAll("[data-stlv]").forEach(function (b) {
       b.onclick = function () { LEVEL_TAB = b.getAttribute("data-stlv"); rerender(); };
