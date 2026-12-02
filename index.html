@@ -5547,7 +5547,27 @@ function levelModal(P){
     '</div></div></div>';
 }
 
+function stageSwitchModal(P){
+  var ss=ui.stageSwitch||{},oldL=LEVELS[P.level],newL=LEVELS[ss.lvl];
+  if(!oldL||!newL)return '';
+  var keys=[];Object.keys(oldL.groups).forEach(function(g){keys=keys.concat(oldL.groups[g].p);});
+  var rows=keys.map(function(k){
+    return '<div class="row sp" style="margin:6px 0;gap:10px"><label style="margin:0;flex:1;color:var(--tx)">'+esc(pfull(k))+'</label>'+
+      '<input type="number" id="ss-'+k+'" min="0" max="100" step="1" inputmode="numeric" placeholder="/100" value="'+esc(ss.m&&ss.m[k]!=null?ss.m[k]:'')+'" style="width:110px"></div>';
+  }).join('');
+  return '<div class="ov"><div class="modal" style="max-width:520px;border-radius:20px;padding:20px 22px;background:var(--card);color:var(--tx)">'+
+    '<div class="row sp" style="margin-bottom:8px"><b style="font-size:18px">Before you move to '+esc(newL.name)+'</b><button class="btn sec sm" data-act="stageswitchcancel">\u2715</button></div>'+
+    '<div class="mut" style="margin-bottom:10px">Enter your <b>'+esc(oldL.name)+'</b> marks first. They are saved in your results history so your progress is not lost.'+(oldL.course==='ca'?' (Pass: 40+ in every paper and 50% overall.)':'')+'</div>'+
+    '<label>Result name</label><input type="text" id="ss-label" value="'+esc(ss.label!=null?ss.label:(oldL.name+' result'))+'">'+
+    '<label>Result date</label><input type="date" id="ss-date" value="'+esc(ss.date||iso(new Date()))+'">'+
+    '<div style="margin-top:8px">'+rows+'</div>'+
+    '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="ss-skip"'+(ss.skip?' checked':'')+'> I have not attempted '+esc(oldL.name)+' yet (skip marks)</label>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" data-act="stageswitchsave">Save marks &amp; switch</button><button class="btn sec" data-act="stageswitchcancel">Cancel</button></div>'+
+  '</div></div>';
+}
+
 function modalHtml(c){
+  if(ui.stageSwitch)return stageSwitchModal(c.P);
   if(ui.courseSwitcher)return courseSwitcherModal(c.P);
   if(ui.levelModal)return levelModal(c.P);
   if(ui.startStudy)return startStudyModal(c.P,c.X);
@@ -7431,7 +7451,7 @@ function render(){
   var y=window.scrollY;
   var mh='';
   try{mh=modalHtml(c);}catch(err){
-    ui.courseSwitcher=false;ui.levelModal=false;ui.startStudy=false;ui.modal=null;mh='';
+    ui.courseSwitcher=false;ui.levelModal=false;ui.stageSwitch=null;ui.startStudy=false;ui.modal=null;mh='';
     try{toast('Could not open this window: '+(err&&err.message?err.message:err));}catch(e2){}
     try{console.error('modalHtml failed',err);}catch(e3){}
   }
@@ -7510,12 +7530,43 @@ function act(a,d){
   if(a==='applylevelswitch'){
     var targetLvl=d.lvl,curP=cur();
     if(targetLvl&&curP&&targetLvl!==curP.level){
-      switchProfileLevel(curP,targetLvl);
-      toast('Profile updated to '+LEVELS[targetLvl].name);
+      ui.stageSwitch={lvl:targetLvl};
     }
     ui.menu=false;
     ui.levelModal=false;
     ui.courseSwitcher=false;
+    render();
+    return;
+  }
+  if(a==='stageswitchcancel'){ui.stageSwitch=null;render();return;}
+  if(a==='stageswitchsave'){
+    var sw=ui.stageSwitch,sp=cur();
+    if(!sw||!sp){ui.stageSwitch=null;render();return;}
+    var oL=LEVELS[sp.level],ks=[];
+    Object.keys(oL.groups).forEach(function(g){ks=ks.concat(oL.groups[g].p);});
+    var gv=function(id){var e=document.getElementById(id);return e?e.value:'';};
+    var mk={},anyM=false,badM=false,rawM={};
+    ks.forEach(function(k){
+      var v=gv('ss-'+k);rawM[k]=v;
+      if(v===''||v===null)return;
+      var n=Number(v);
+      if(isNaN(n)||n<0||n>100){badM=true;return;}
+      mk[k]=n;anyM=true;
+    });
+    var skipM=!!(document.getElementById('ss-skip')&&document.getElementById('ss-skip').checked);
+    sw.m=rawM;sw.label=gv('ss-label');sw.date=gv('ss-date');sw.skip=skipM;
+    if(badM){toast('Marks must be between 0 and 100');render();return;}
+    if(!anyM&&!skipM){toast('Enter marks for at least one paper, or tick "not attempted yet"');render();return;}
+    if(anyM){
+      var lb=(sw.label||'').trim()||(oL.name+' result');
+      sp.attempts=sp.attempts||[];
+      sp.attempts=sp.attempts.filter(function(x){return x.label!==lb;});
+      sp.attempts.push({id:uid(),label:lb,date:sw.date||iso(new Date()),marks:mk});
+    }
+    var tg=sw.lvl;
+    ui.stageSwitch=null;
+    switchProfileLevel(sp,tg);
+    toast('Moved to '+LEVELS[tg].name+(anyM?' \u2014 marks saved':''));
     render();
     return;
   }
@@ -8321,7 +8372,8 @@ document.addEventListener('change',function(e){
 window.act=act;
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  if(ui.courseSwitcher){act('closecourseswitcher');}
+  if(ui.stageSwitch){act('stageswitchcancel');}
+  else if(ui.courseSwitcher){act('closecourseswitcher');}
   else if(ui.levelModal){act('closelevelmodal');}
   else if(ui.menu){act('menuoff');}
 });
