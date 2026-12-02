@@ -648,7 +648,7 @@
               <div style="display:flex;gap:14px;align-items:center;margin-top:12px;font-size:12px;font-weight:700;color:var(--ac);flex-wrap:wrap">
                 <span>★ 100% Student-First Architecture</span>
                 <span>•</span>
-                <span>🛡️ Zero Ads & Zero Spam</span>
+                <span>🛡️ Zero Spam, No Ads Inside the App</span>
                 <span>•</span>
                 <span>🇮🇳 Crafted with Dedication by Harshvardhan Sharma</span>
               </div>
@@ -728,11 +728,14 @@
         <details><summary>How do Referral Codes and Special Category Free Access work?</summary><div class="mut" style="margin-top:6px">Share your referral code from Settings: your friend gets 20% off Pro and you earn +7 free Pro days. Admins & Special Category VIP accounts approved in the Admin panel get Pro 100% free.</div></details>
       </section>
 
+      <div id="st-ad-slot" style="display:flex;justify-content:center;margin:18px auto;min-height:50px;max-width:100%;overflow:hidden"></div>
+      <div id="st-ad-native" style="display:flex;justify-content:center;margin:10px auto 18px;max-width:100%;overflow:hidden"></div>
+
       <footer class="st-foot" id="st-contact">
         <div>
           <b>Studify</b>
           <div class="mut" style="margin-top:6px">Crafted by Harshvardhan Sharma (CA Aspirant) for serious aspirants across India. Smart planning, strict discipline & past paper insights. Not affiliated with ICAI/CBSE/NTA/ICSI.</div>
-          <div class="mut" style="margin-top:8px">App v1 • Zero Ads • Made with ❤️ by a CA Aspirant</div>
+          <div class="mut" style="margin-top:8px">App v1 • No ads inside the app • Made with ❤️ by a CA Aspirant</div>
         </div>
         <div>
           <b>Product Suites</b>
@@ -762,8 +765,36 @@
     </div>`;
   };
 
+  // Adsterra banner (320x50) - landing page only. Loaded in a sandbox-free iframe because the ad script uses document.write.
+  function mountAd() {
+    var slot = document.getElementById("st-ad-slot");
+    if (!slot || slot.firstChild) return;
+    try {
+      var f = document.createElement("iframe");
+      f.width = 320; f.height = 50; f.setAttribute("scrolling", "no"); f.setAttribute("frameborder", "0");
+      f.title = "Advertisement"; f.style.cssText = "border:0;width:320px;height:50px;max-width:100%";
+      f.srcdoc = '<!doctype html><html><body style="margin:0;background:transparent"><script>atOptions={"key":"c105446d18b5f054f54a3052141f65e8","format":"iframe","height":50,"width":320,"params":{}};<\/script><script src="https://bauval.org/22/c105446d18b5f054f54a3052141f65e8"><\/script></body></html>';
+      slot.appendChild(f);
+    } catch (e) {}
+  }
+
+  // Adsterra native banner - landing page only (own iframe, same reason as above).
+  function mountNativeAd() {
+    var slot = document.getElementById("st-ad-native");
+    if (!slot || slot.firstChild) return;
+    try {
+      var f = document.createElement("iframe");
+      f.setAttribute("scrolling", "no"); f.setAttribute("frameborder", "0"); f.title = "Advertisement";
+      f.style.cssText = "border:0;width:100%;max-width:720px;height:300px";
+      f.srcdoc = '<!doctype html><html><body style="margin:0;background:transparent"><script async data-cfasync="false" src="https://bauval.org/21/b3fdab4063ca9053fe97f3e6655244a8"><\/script><div id="container-b3fdab4063ca9053fe97f3e6655244a8"></div></body></html>';
+      slot.appendChild(f);
+    } catch (e) {}
+  }
+
   window.bindStudifyLanding = function (rerender) {
     var q = function (s) { return document.getElementById(s); };
+    mountAd();
+    mountNativeAd();
     var openAuth = function (mode) { AUTH_MODE = mode; AUTH_OPEN = true; rerender(); };
     ["st-open-in", "st-hero-in"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("in"); }; });
     ["st-open-up", "st-hero-up", "st-pr-free", "st-pr-mo", "st-pr-att"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("up"); }; });
