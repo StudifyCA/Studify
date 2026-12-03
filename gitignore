@@ -1,0 +1,13 @@
+# secrets - never commit
+.env
+.env.*
+*.key
+*.pem
+*.keystore
+*.jks
+service-account*.json
+# local test files
+t_index.html
+node_modules/
+*.log
+.DS_Store
