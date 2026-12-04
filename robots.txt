@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://studifyca.github.io/Studify/sitemap.xml
+Sitemap: https://studify.studifyca-official.workers.dev/sitemap.xml
