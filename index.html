@@ -7395,7 +7395,7 @@ function viewGate(){
     return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+logo+'<div class="card" style="text-align:center"><h3>Loading your profile\u2026</h3><div class="mut">'+esc(cloud.syncMsg||'Please wait')+'</div></div></div>';
   }
   if(cloud.user)return '';
-  if(window.renderStudifyLanding)return window.renderStudifyLanding({mk:mk,autoOpenAuth:!!cloud.msg});
+  if(window.renderStudifyLanding&&!isInApp())return window.renderStudifyLanding({mk:mk,autoOpenAuth:!!cloud.msg});
   return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+logo+'<div class="card"><h3>Sign in</h3><div class="mut">Sign in first. If you already made a profile on another device, it opens here automatically.</div>'+mk+
     '<label>Email</label><input type="text" id="cl-email" autocomplete="email">'+
     '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
@@ -7409,7 +7409,7 @@ function render(){
   var actC=P?courseOf(P):(ui.onb&&COURSES[ui.onb.course]?COURSES[ui.onb.course]:(ui.course&&COURSES[ui.course]?COURSES[ui.course]:COURSES.ca));
   if(actC&&actC.name)document.title=actC.name+' - Smart Study System';
   document.documentElement.dataset.theme=theme();applyFs();accApply();
-  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){app.style.maxWidth=(cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding)?'1140px':'';app.innerHTML=gt;if(cloud.sessChecked&&!cloud.user&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
+  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){var lpOn=cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding&&!isInApp();app.style.maxWidth=lpOn?'1140px':'';app.innerHTML=gt;if(lpOn&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
   app.style.maxWidth='';
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
@@ -7479,6 +7479,7 @@ function setDone(P,k,ch){
 function allKeys(P){var L=LEVELS[P.level],k=[];Object.keys(L.groups).forEach(function(g){k=k.concat(L.groups[g].p);});return k;}
 
 function act(a,d){
+  if(cact(a,d)===true)return;
   if(a==='enableallcourses'){
     var s={};Object.keys(COURSES).forEach(function(cid){s[cid]=true;});
     saveCourseStatus(s);toast('All courses are now OPEN for students!');render();return;
