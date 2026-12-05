@@ -500,8 +500,9 @@
           </div>
           <div style="margin-top:12px">
             <button class="btn sec sm" data-act="skiplogin">⚡ Try Offline on This Device (No Account Needed)</button>
+            <a class="btn sec sm" href="https://github.com/StudifyCA/Studify/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;margin-left:6px">📱 Download Android App (APK)</a>
           </div>
-          <div class="mut" style="margin-top:10px;font-size:12px">✓ Works offline on Android & Windows • ✓ Never asks for your ICAI password • ✓ Zero ads</div>
+          <div class="mut" style="margin-top:10px;font-size:12px">✓ Works offline on Android & Windows • ✓ Never asks for your ICAI password • ✓ Zero ads inside the app</div>
         </div>
 
         <div class="st-mock" id="st-mock-box">
