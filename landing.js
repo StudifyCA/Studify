@@ -747,6 +747,7 @@
             <a href="#st-pricing">Student-Friendly Pricing</a>
             <a href="privacy.html">Privacy Policy</a>
             <a href="terms.html">Terms of Service</a>
+            <a href="about.html">About Studify CA</a>
           </div>
         </div>
         <div>
