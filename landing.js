@@ -2,6 +2,15 @@
   var SHOW_TAB = "plan";
   var REEL_PLAYING = true;
   var REEL_TIMER = 0;
+  var SC_IDX = 0, SC_TIMER = 0;
+  var SC_SHOTS = [
+    ["today", "Your whole day on one screen", "पूरा दिन एक ही स्क्रीन पर"],
+    ["practice", "Chapter-wise practice tests", "चैप्टर-वाइज़ प्रैक्टिस टेस्ट"],
+    ["stars", "High-scoring chapters, starred", "ज़्यादा नंबर वाले चैप्टर, स्टार के साथ"],
+    ["papers", "ICAI papers, MTPs & RTPs", "ICAI पेपर, MTP और RTP"],
+    ["repeat", "Repeated exam questions", "बार-बार पूछे गए सवाल"],
+    ["predictor", "Score predictor by subject", "सब्जेक्ट-वाइज़ स्कोर प्रेडिक्टर"]
+  ];
   var REEL_ORDER = ["plan", "timer", "papers", "ai"];
   var LEVEL_TAB = "ca";
   var LANG = "en";
@@ -33,6 +42,36 @@
     st.textContent = `
       .st-lp{position:relative;--lp-bg:var(--bg);--lp-card:var(--card);--lp-tx:var(--tx);--lp-mut:var(--mut);--lp-bd:var(--bd);--lp-ac:var(--ac);max-width:1120px;margin:0 auto;padding:6px 10px 60px;font-family:inherit;box-sizing:border-box;width:100%}
       .st-3d-wrap{position:relative;overflow:hidden;border-radius:24px}
+      .st-sc{position:relative;margin:26px 0 8px;padding:8px 0 4px;text-align:center}
+      .st-sc-stage{position:relative;height:560px;perspective:1500px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:26px;background:radial-gradient(60% 55% at 50% 52%,rgba(59,130,246,.22),transparent 70%),linear-gradient(180deg,rgba(15,23,42,.0),rgba(15,23,42,.0));--d1:175px;--d2:310px}
+      .st-sc-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.35),transparent 65%);filter:blur(40px);animation:stScGlow 7s ease-in-out infinite;pointer-events:none}
+      .st-sc-ring{position:relative;width:250px;height:540px;transform-style:preserve-3d;animation:stScSway 10s ease-in-out infinite;pointer-events:none}
+      .st-sc-ph{position:absolute;left:0;top:0;width:250px;height:540px;border-radius:32px;padding:8px;background:linear-gradient(145deg,#1b2440,#070b16);box-shadow:0 30px 60px rgba(2,6,23,.55),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform 1s cubic-bezier(.22,.8,.2,1),opacity 1s ease;opacity:0;transform:translateZ(-500px) scale(.5);pointer-events:none;user-select:none}
+      .st-sc-ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:25px;display:block;background:#fff}
+      .st-sc-ph::before{content:"";position:absolute;top:14px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:12px;background:#05070f;z-index:2}
+      .st-sc-ph[data-p="0"]{opacity:1;transform:translateZ(70px)}
+      .st-sc-ph[data-p="-1"]{opacity:.85;transform:translateX(calc(var(--d1) * -1)) translateZ(-110px) rotateY(36deg) scale(.88)}
+      .st-sc-ph[data-p="1"]{opacity:.85;transform:translateX(var(--d1)) translateZ(-110px) rotateY(-36deg) scale(.88)}
+      .st-sc-ph[data-p="-2"]{opacity:.5;transform:translateX(calc(var(--d2) * -1)) translateZ(-260px) rotateY(52deg) scale(.76)}
+      .st-sc-ph[data-p="2"]{opacity:.5;transform:translateX(var(--d2)) translateZ(-260px) rotateY(-52deg) scale(.76)}
+      .st-sc-chip{position:absolute;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;background:rgba(30,41,82,.78);border:1px solid rgba(148,163,255,.35);box-shadow:0 10px 26px rgba(2,6,23,.4);animation:stScFloat 6s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+      .st-sc-cap{margin-top:14px;font-size:17px;font-weight:800;min-height:26px;transition:opacity .35s}
+      .st-sc-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+      .st-sc-dots i{width:7px;height:7px;border-radius:99px;background:var(--bd);transition:all .4s}
+      .st-sc-dots i.on{width:22px;background:var(--ac)}
+      @keyframes stScSway{0%,100%{transform:rotateY(-7deg) rotateX(2deg)}50%{transform:rotateY(7deg) rotateX(-1deg)}}
+      @keyframes stScGlow{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+      @keyframes stScFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+      @keyframes stFeatFloat{0%,100%{transform:translateY(0) rotateX(0) rotateY(0)}50%{transform:translateY(-6px) rotateX(2.5deg) rotateY(-3deg)}}
+      @keyframes stShine{0%,70%{left:-60%}100%{left:130%}}
+      .st-grid3{perspective:1100px}
+      .st-grid3 .st-feat{animation:stFeatFloat 7s ease-in-out infinite;transform-style:preserve-3d}
+      .st-grid3 .st-feat:nth-child(2){animation-delay:-1.2s}.st-grid3 .st-feat:nth-child(3){animation-delay:-2.4s}.st-grid3 .st-feat:nth-child(4){animation-delay:-3.6s}.st-grid3 .st-feat:nth-child(5){animation-delay:-4.8s}.st-grid3 .st-feat:nth-child(6){animation-delay:-6s}
+      .st-grid3 .st-feat::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);transform:skewX(-20deg);animation:stShine 7s ease-in-out infinite;pointer-events:none}
+      .st-grid3 .st-feat:nth-child(2)::before{animation-delay:-1.2s}.st-grid3 .st-feat:nth-child(3)::before{animation-delay:-2.4s}.st-grid3 .st-feat:nth-child(4)::before{animation-delay:-3.6s}.st-grid3 .st-feat:nth-child(5)::before{animation-delay:-4.8s}.st-grid3 .st-feat:nth-child(6)::before{animation-delay:-6s}
+      .st-grid3 .st-feat:hover{animation:none}
+      @media(max-width:700px){.st-sc-stage{height:470px;--d1:118px;--d2:205px}.st-sc-ring,.st-sc-ph{width:196px;height:424px}.st-sc-chip{display:none}}
+      @media(prefers-reduced-motion:reduce){.st-sc-ring,.st-sc-glow,.st-sc-chip,.st-grid3 .st-feat,.st-grid3 .st-feat::before{animation:none!important}}
       #st-3d-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.82}
       .st-lp-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;padding:34px 12px 24px}
       .st-mock{transform-style:preserve-3d;will-change:transform}
@@ -571,6 +610,21 @@
       </section>
       </div>
 
+      <section class="st-sc" id="st-showcase" aria-label="${LANG === "hi" ? "ऐप की झलक" : "App preview"}">
+        <div class="st-sc-stage">
+          <div class="st-sc-glow"></div>
+          <div class="st-sc-chip" style="left:8%;top:16%">🔒 Buddy Lock</div>
+          <div class="st-sc-chip" style="right:8%;top:24%;animation-delay:-2s">⚡ 1-2-7 Revision</div>
+          <div class="st-sc-chip" style="left:12%;bottom:18%;animation-delay:-3.5s">📊 Score Predictor</div>
+          <div class="st-sc-chip" style="right:10%;bottom:14%;animation-delay:-1s">⭐ Chapter Stars</div>
+          <div class="st-sc-ring" id="st-sc-ring">
+            ${SC_SHOTS.map(function (s, i) { return `<div class="st-sc-ph" data-i="${i}" data-p="h"><img src="landing/s-${s[0]}.webp" alt="" ${i < 3 ? "" : 'loading="lazy"'} draggable="false"></div>`; }).join("")}
+          </div>
+        </div>
+        <div class="st-sc-cap" id="st-sc-cap">${ESC(LANG === "hi" ? SC_SHOTS[SC_IDX][2] : SC_SHOTS[SC_IDX][1])}</div>
+        <div class="st-sc-dots" id="st-sc-dots">${SC_SHOTS.map(function (s, i) { return `<i class="${i === SC_IDX ? "on" : ""}"></i>`; }).join("")}</div>
+      </section>
+
       <section class="st-sec" id="st-feat">
         <h2>Engineered for Serious Aspirants Across Every Stream</h2>
         <div class="mut">No generic timers or bloated video ads — built around rigorous syllabus mastery, past papers, and genuine exam discipline for CA, CS, CMA, UPSC/RAS, NEET/JEE, College & School.</div>
@@ -793,10 +847,34 @@
     } catch (e) {}
   }
 
+  function startShowcase() {
+    clearInterval(SC_TIMER);
+    var ring = document.getElementById("st-sc-ring");
+    if (!ring) return;
+    var phs = ring.querySelectorAll(".st-sc-ph"), n = phs.length;
+    var apply = function () {
+      for (var i = 0; i < n; i++) {
+        var d = ((i - SC_IDX) % n + n) % n; if (d > n / 2) d -= n;
+        phs[i].setAttribute("data-p", Math.abs(d) <= 2 ? String(d) : "h");
+      }
+      var cap = document.getElementById("st-sc-cap");
+      if (cap) cap.textContent = LANG === "hi" ? SC_SHOTS[SC_IDX][2] : SC_SHOTS[SC_IDX][1];
+      var dots = document.querySelectorAll("#st-sc-dots i");
+      for (var k = 0; k < dots.length; k++) dots[k].className = k === SC_IDX ? "on" : "";
+    };
+    apply();
+    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+    SC_TIMER = setInterval(function () {
+      if (!document.getElementById("st-sc-ring")) { clearInterval(SC_TIMER); return; }
+      SC_IDX = (SC_IDX + 1) % n; apply();
+    }, 2800);
+  }
+
   window.bindStudifyLanding = function (rerender) {
     var q = function (s) { return document.getElementById(s); };
     mountAd();
     mountNativeAd();
+    startShowcase();
     var openAuth = function (mode) { AUTH_MODE = mode; AUTH_OPEN = true; rerender(); };
     ["st-open-in", "st-hero-in"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("in"); }; });
     ["st-open-up", "st-hero-up", "st-pr-free", "st-pr-mo", "st-pr-att"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("up"); }; });
