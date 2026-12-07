@@ -847,6 +847,8 @@
             <a href="privacy.html">Privacy Policy</a>
             <a href="terms.html">Terms of Service</a>
             <a href="about.html">About Studify CA</a>
+            <a href="https://www.instagram.com/studifyca/" target="_blank" rel="me noopener">Instagram</a>
+            <a href="https://youtube.com/@studifyca" target="_blank" rel="me noopener">YouTube</a>
           </div>
         </div>
         <div>
@@ -940,7 +942,11 @@
     })();
     startShowcase();
     startLaptop();
-    var openAuth = function (mode) { AUTH_MODE = mode; AUTH_OPEN = true; rerender(); };
+    var openAuth = function (mode) {
+      var show = function () { AUTH_MODE = mode; AUTH_OPEN = true; rerender(); };
+      if (window.studifyLoadCloud && !window.supabase) { AUTH_MODE = mode; AUTH_OPEN = true; window.studifyLoadCloud(show); return; }
+      show();
+    };
     ["st-open-in", "st-hero-in"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("in"); }; });
     ["st-open-up", "st-hero-up", "st-pr-free", "st-pr-mo", "st-pr-att"].forEach(function (id) { if (q(id)) q(id).onclick = function () { openAuth("up"); }; });
     if (q("st-auth-close")) q("st-auth-close").onclick = function () { AUTH_OPEN = false; rerender(); };
