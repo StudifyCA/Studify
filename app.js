@@ -2423,7 +2423,8 @@ function cardsCard(P){
 /* ---------- batch 3: push notifications, nudges, study groups ---------- */
 var PKEY='ca_studyos_push';
 var NUDGES=["Study time? Let's go.","Did you study today?","Proud of you. Keep going.","Let's do a study session together."];
-function pushSupported(){try{return !!(('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window));}catch(e){return false;}}
+function natTok(){try{return window.StudifyAndroid&&StudifyAndroid.fcmToken?(StudifyAndroid.fcmToken()||''):'';}catch(e){return '';}}
+function pushSupported(){if(window.StudifyAndroid)return true;try{return !!(('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window));}catch(e){return false;}}
 function pushPrefs(){var o=null;try{o=JSON.parse(localStorage.getItem(PKEY)||'null');}catch(e){}return o||{on:false,remind:true,time:'06:30',nudge:true};}
 function pushSave(o){try{localStorage.setItem(PKEY,JSON.stringify(o));}catch(e){}}
 function b64u(x){var p='='.repeat((4-x.length%4)%4),b=(x+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
@@ -2431,10 +2432,15 @@ async function pushSync(sub){
   var o=pushPrefs(),j=sub.toJSON();
   await rpc('save_push_sub',{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:-new Date().getTimezoneOffset(),p_remind_on:!!o.remind,p_remind_time:o.time||'06:30',p_nudge_on:!!o.nudge,p_lang:getLang()});
 }
-async function pushSub(){var reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
+async function pushSub(){if(window.StudifyAndroid){var tk=natTok();if(!tk)return null;return {endpoint:'fcm:'+tk,toJSON:function(){return {keys:{p256dh:'fcm',auth:'fcm'}};},unsubscribe:async function(){}};}var reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription();}
 async function pushEnable(){
   if(!pushSupported())throw new Error('This browser cannot show notifications.');
   if(!cloud.client||!cloud.user)throw new Error('Sign in first (Settings → Cloud account).');
+  if(window.StudifyAndroid){
+    if(!StudifyAndroid.notificationsAllowed()){StudifyAndroid.requestNotifications();throw new Error('Allow notifications, then press the button again.');}
+    var nsub=await pushSub();if(!nsub)throw new Error('Phone token not ready yet. Wait 10 seconds and try again (needs internet).');
+    var no=pushPrefs();no.on=true;pushSave(no);await pushSync(nsub);return;
+  }
   var perm=await Notification.requestPermission();
   if(perm!=='granted')throw new Error('Notifications are blocked. Allow them in your browser or phone settings for this app.');
   var cfg=await cloud.client.from('app_config').select('value').eq('key','vapid').maybeSingle();
@@ -2454,7 +2460,7 @@ function pushCard(){
   var h='<div class="card"><h3>Notifications</h3>';
   if(!cloud.user)return h+'<div class="mut">Sign in to your cloud account to use notifications.</div></div>';
   if(!pushSupported())return h+'<div class="mut">This browser cannot show notifications. On iPhone, first add the app to your Home Screen (Share, then Add to Home Screen) and open it from there.</div></div>';
-  if(Notification.permission==='denied')return h+'<div class="mut">Notifications are blocked for this app. Allow them in your browser or phone settings, then come back.</div></div>';
+  if(!window.StudifyAndroid&&Notification.permission==='denied')return h+'<div class="mut">Notifications are blocked for this app. Allow them in your browser or phone settings, then come back.</div></div>';
   var o=pushPrefs();
   if(!o.on)return h+'<div class="mut">Get a daily study reminder and partner nudges, even when the app is closed.</div><div style="margin-top:8px"><button class="btn" data-act="pushon">Turn on notifications</button></div></div>';
   h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="pushremind"'+(o.remind?' checked':'')+'> Daily study reminder</label>';
@@ -4576,7 +4582,7 @@ function viewSettings(c){
   html+=accessCard();
   var secGen=html;html='';
   html+='<div class="card"><h3>Daily reminder</h3><div class="mut">Adds a repeating study reminder to your phone calendar. Open the downloaded file and choose your calendar app.</div><div class="row" style="margin-top:8px">'+timeSel('rm-time','06:30')+'<button class="btn sec" data-act="icsdl">Download reminder</button></div></div>';
-  html+=(DSK?dskNotifCard():(window.StudifyAndroid?'':instCard()+dlCard(true)+pushCard()))+natCard()+timerOptsCard()+dskCard();
+  html+=(DSK?dskNotifCard():(window.StudifyAndroid?pushCard():instCard()+dlCard(true)+pushCard()))+natCard()+timerOptsCard()+dskCard();
   var secRem=html;html='';
   html+=idCard();
   html+=proCard();

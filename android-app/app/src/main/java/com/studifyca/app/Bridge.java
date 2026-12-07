@@ -27,6 +27,10 @@ public class Bridge {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
     }
 
+    @JavascriptInterface public String fcmToken() {
+        return a.getSharedPreferences("studify_fcm", Context.MODE_PRIVATE).getString("token", "");
+    }
+
     @JavascriptInterface public String version() { return "1.0.0"; }
 
     @JavascriptInterface public void notify(String title, String body) {

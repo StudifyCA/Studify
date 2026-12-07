@@ -33,6 +33,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Notifier.ensureChannel(this);
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t ->
+                getSharedPreferences("studify_fcm", MODE_PRIVATE).edit().putString("token", t).apply());
+        } catch (Exception ignored) { }
         web = new WebView(this);
         web.setBackgroundColor(0xFF0B1020);
         setContentView(web);
