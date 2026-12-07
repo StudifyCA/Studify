@@ -65,11 +65,11 @@
       @keyframes stScGlow{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.15);opacity:1}}
       @keyframes stScFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
       @keyframes stFeatFloat{0%,100%{transform:translateY(0) rotateX(0) rotateY(0)}50%{transform:translateY(-6px) rotateX(2.5deg) rotateY(-3deg)}}
-      @keyframes stShine{0%,70%{left:-60%}100%{left:130%}}
+      @keyframes stShine{0%,70%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(450%) skewX(-20deg)}}
       .st-grid3{perspective:1100px}
       .st-grid3 .st-feat{animation:stFeatFloat 7s ease-in-out infinite;transform-style:preserve-3d}
       .st-grid3 .st-feat:nth-child(2){animation-delay:-1.2s}.st-grid3 .st-feat:nth-child(3){animation-delay:-2.4s}.st-grid3 .st-feat:nth-child(4){animation-delay:-3.6s}.st-grid3 .st-feat:nth-child(5){animation-delay:-4.8s}.st-grid3 .st-feat:nth-child(6){animation-delay:-6s}
-      .st-grid3 .st-feat::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);transform:skewX(-20deg);animation:stShine 7s ease-in-out infinite;pointer-events:none}
+      .st-grid3 .st-feat::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);transform:skewX(-20deg);will-change:transform;animation:stShine 7s ease-in-out infinite;pointer-events:none}
       .st-grid3 .st-feat:nth-child(2)::before{animation-delay:-1.2s}.st-grid3 .st-feat:nth-child(3)::before{animation-delay:-2.4s}.st-grid3 .st-feat:nth-child(4)::before{animation-delay:-3.6s}.st-grid3 .st-feat:nth-child(5)::before{animation-delay:-4.8s}.st-grid3 .st-feat:nth-child(6)::before{animation-delay:-6s}
       .st-grid3 .st-feat:hover{animation:none}
 
@@ -82,7 +82,7 @@
       .st-lap-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 5s ease-out}
       .st-lap-scr img.on{opacity:1;transform:scale(1)}
       .st-lap-scr::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(99,130,255,.16),transparent);animation:stLpScan 5s linear infinite}
-      .st-lap-cur{position:absolute;width:18px;height:18px;z-index:3;left:20%;top:30%;animation:stLpCur 9s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+      .st-lap-cur{position:absolute;width:18px;height:18px;z-index:3;left:20%;top:30%;animation:stLpCur 9s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
       .st-lap-base{position:relative;height:14px;margin:0 -4%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#c3cadb,#7f89a3);box-shadow:0 18px 30px rgba(2,6,23,.4)}
       .st-lap-base::before{content:"";position:absolute;top:0;left:50%;width:18%;height:5px;margin-left:-9%;border-radius:0 0 8px 8px;background:#9aa3bb}
       .st-lap-chip{position:absolute;z-index:3;padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(30,41,82,.8);border:1px solid rgba(148,163,255,.35);box-shadow:0 10px 26px rgba(2,6,23,.4);animation:stScFloat 6s ease-in-out infinite;white-space:nowrap}
@@ -91,8 +91,8 @@
       .st-rib-in span{padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 14px 26px rgba(15,23,42,.14)}
       .st-orb{position:absolute;border-radius:50%;pointer-events:none;opacity:.55;animation:stOrb 12s ease-in-out infinite}
       @keyframes stLpSway{0%,100%{transform:rotateX(9deg) rotateY(-9deg)}50%{transform:rotateX(5deg) rotateY(9deg)}}
-      @keyframes stLpScan{0%{top:-30%}100%{top:130%}}
-      @keyframes stLpCur{0%,100%{left:20%;top:30%}25%{left:62%;top:42%}50%{left:48%;top:72%}75%{left:14%;top:58%}}
+      @keyframes stLpScan{0%{transform:translateY(0)}100%{transform:translateY(430%)}}
+      @keyframes stLpCur{0%,100%{transform:translate(0,0)}25%{transform:translate(520%,120%)}50%{transform:translate(330%,380%)}75%{transform:translate(-40%,230%)}}
       @keyframes stRib{0%{transform:rotateX(18deg) rotateZ(-2deg) translateX(0)}100%{transform:rotateX(18deg) rotateZ(-2deg) translateX(-50%)}}
       @keyframes stOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18px,-26px,0) scale(1.15)}}
       @media(max-width:700px){.st-lap-chip{display:none}.st-lap-cur{display:none}}
@@ -159,13 +159,14 @@
       .st-feat h3{font-size:16px;margin:0 0 6px}
       .st-price{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
       .st-price.pop{border:2px solid var(--ac);box-shadow:var(--shadow)}
+      .st-lp .chip.ok{color:var(--ok-tx)}
       .st-price-tag{position:absolute;top:-11px;right:16px;background:var(--ac);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
       .st-amt{font-size:30px;font-weight:800;margin:8px 0 4px}
       .st-ul{padding-left:18px;margin:10px 0 16px;font-size:13px;color:var(--mut);line-height:1.7}
       .st-faq details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px}
       .st-faq summary{font-weight:700;cursor:pointer}
       .st-foot{margin-top:28px;padding:22px 18px;border-radius:18px;background:var(--card);border:1px solid var(--bd);display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
-      .st-wa-float{position:fixed;right:18px;bottom:18px;z-index:25;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 24px rgba(22,163,74,.35);display:inline-flex;align-items:center;gap:6px}
+      .st-wa-float{position:fixed;right:18px;bottom:18px;z-index:25;background:#15803d;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 24px rgba(22,163,74,.35);display:inline-flex;align-items:center;gap:6px}
       .st-mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;display:flex;align-items:center;justify-content:center;padding:14px}
       .st-mdl-in{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto;box-shadow:0 24px 48px rgba(0,0,0,.28)}
     `;
@@ -473,9 +474,9 @@
       </div>
     </div>` : "";
 
-    return `<div class="st-lp">
+    return `<main class="st-lp">
       <nav class="st-lp-nav">
-        <a class="st-lp-brand" href="#top"><img src="icon-192.png" alt="Studify"><span>Studify</span><span class="chip">v1</span></a>
+        <a class="st-lp-brand" href="#top"><img src="icon-64.png" alt="Studify" width="28" height="28"><span>Studify</span><span class="chip">v1</span></a>
         <div class="st-lp-links">
           <a href="#st-suites">${LANG === "hi" ? "कोर्सेस" : "Suites"}</a>
           <a href="#st-feat">${LANG === "hi" ? "फीचर्स" : "Features"}</a>
@@ -802,7 +803,7 @@
           </div>
 
           <div class="st-price">
-            <span class="st-price-tag" style="background:#16a34a">Save 15%+ • Best Value</span>
+            <span class="st-price-tag" style="background:#15803d">Save 15%+ • Best Value</span>
             <div>
               <b>Attempt Pass (6 Months)</b>
               <div class="st-amt">${pAtt.off ? `<s class="mut" style="font-size:18px">₹249</s> ₹${pAtt.final}` : `₹249`} <small class="mut" style="font-size:13px">/6 mo</small></div>
@@ -855,13 +856,13 @@
             <div>📞 <a href="tel:+919509707043">+91 95097 07043</a></div>
             <div>✉️ <a href="mailto:studifyca.official@gmail.com">studifyca.official@gmail.com</a></div>
             <div>🛟 <a href="mailto:studifyca.support@gmail.com">studifyca.support@gmail.com</a></div>
-            <div><a href="https://wa.me/919509707043?text=${encodeURIComponent("Hi Harshvardhan! Need help with Studify.")}" target="_blank" style="color:#16a34a;font-weight:700;text-decoration:none">WhatsApp Directly →</a></div>
+            <div><a href="https://wa.me/919509707043?text=${encodeURIComponent("Hi Harshvardhan! Need help with Studify.")}" target="_blank" style="color:#15803d;font-weight:700;text-decoration:none">WhatsApp Directly →</a></div>
           </div>
         </div>
       </footer>
       ${authModalHtml}
       <a class="st-wa-float" href="https://wa.me/919509707043?text=${encodeURIComponent("Hi Studify CA! Query about app / Pro pass.")}" target="_blank">💬 WhatsApp Us</a>
-    </div>`;
+    </main>`;
   };
 
   // Adsterra banner (320x50) - landing page only. Loaded in a sandbox-free iframe because the ad script uses document.write.
