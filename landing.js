@@ -928,8 +928,16 @@
 
   window.bindStudifyLanding = function (rerender) {
     var q = function (s) { return document.getElementById(s); };
-    mountAd();
-    mountNativeAd();
+    (function () {
+      var done = false;
+      var go = function () {
+        if (done) return; done = true;
+        ["scroll", "touchstart", "mousemove", "keydown", "click"].forEach(function (ev) { window.removeEventListener(ev, go); });
+        mountAd(); mountNativeAd();
+      };
+      ["scroll", "touchstart", "mousemove", "keydown", "click"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true, once: true }); });
+      setTimeout(go, 9000);
+    })();
     startShowcase();
     startLaptop();
     var openAuth = function (mode) { AUTH_MODE = mode; AUTH_OPEN = true; rerender(); };
