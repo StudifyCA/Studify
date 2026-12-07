@@ -1143,6 +1143,23 @@ function dskLoad(){
   dsk.ldT=Date.now();
   try{DSK.getUsage().then(function(u){ui.dskU=u;renderKeep();}).catch(function(){});}catch(e){}
 }
+function natApps(){return ui.natApps||null;}
+function natCard(){
+  var N=window.StudifyAndroid;if(!N)return '';
+  var on=false,uOk=false,oOk=false,blocked=[];
+  try{on=N.isBlocking();uOk=N.hasUsageAccess();oOk=N.hasOverlay();blocked=JSON.parse(N.getBlocked());}catch(e){}
+  var h='<div class="card"><h3>Android app: notifications and focus</h3>';
+  h+='<div class="mut">Notifications: '+(N.notificationsAllowed()?'allowed':'<b>blocked</b>')+'</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn" data-act="antest">Send test notification</button>'+(N.notificationsAllowed()?'':'<button class="btn sec" data-act="annotif">Allow notifications</button>')+'</div>';
+  h+='<h4 style="margin:14px 0 4px">App blocker</h4><div class="mut">While focus is ON, the apps you pick are blocked. You must allow two permissions once.</div>';
+  h+='<div class="row" style="margin-top:8px">'+(uOk?'<span class="chip ok">Usage access: on</span>':'<button class="btn sec sm" data-act="anusage">1. Allow usage access</button>')+(oOk?'<span class="chip ok">Display over apps: on</span>':'<button class="btn sec sm" data-act="anoverlay">2. Allow display over apps</button>')+'</div>';
+  h+='<div class="mut" style="margin-top:8px">Blocked apps: '+blocked.length+'</div>';
+  h+='<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="anapps">'+(natApps()?'Refresh app list':'Choose apps to block')+'</button></div>';
+  var L=natApps();
+  if(L){h+='<div style="max-height:260px;overflow:auto;margin-top:8px">';L.forEach(function(x){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--tx)"><input type="checkbox" data-act="antog" data-p="'+esc(x.pkg)+'"'+(blocked.indexOf(x.pkg)>=0?' checked':'')+'> '+esc(x.name)+'</label>';});h+='</div>';}
+  h+='<div class="row" style="margin-top:10px">'+(on?'<button class="btn danger" data-act="anstop">Turn focus OFF</button>':'<button class="btn" data-act="anstart">Turn focus ON</button>')+'</div></div>';
+  return h;
+}
 function dskNotifCard(){
   return '<div class="card"><h3>Notifications (Windows)</h3><div class="mut">Break reminders and focus alerts show as Windows notifications. Tap the button to check they work. If nothing appears, open Windows Settings → System → Notifications and turn on Studify CA (and switch off Focus assist / Do not disturb).</div><div style="margin-top:8px"><button class="btn" data-act="dsktest">Send test notification</button></div></div>';
 }
@@ -2959,7 +2976,7 @@ function instCard(){
 var DL_PAGE='https://studify.studifyca-official.workers.dev/download.html';
 var DL_EXE='https://github.com/StudifyCA/studify-desktop/releases/latest/download/Studify-CA-Setup.exe';
 var DL_APK='https://github.com/StudifyCA/studify-desktop/releases/download/android-v1/Studify.CA.apk';
-function isInApp(){try{return !!DSK||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
+function isInApp(){try{return !!DSK||!!window.StudifyAndroid||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
 function dlPlat(){var u=navigator.userAgent||'';return /Android/i.test(u)?'android':(/Windows/i.test(u)?'windows':'');}
 function dlHidden(){try{return localStorage.getItem('ca_studyos_dlhide')==='1';}catch(e){return false;}}
 function dlCard(full){
@@ -3119,7 +3136,7 @@ function tmTick(){
   var o=tmOpts();
   if(t.t0&&o.brk&&!t.prompt){
     var due=Math.floor(tmMs(t)/(o.every*60000));
-    if(due>=1&&due>(t.brk||0)){t.prompt=due;tmSet(t);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}try{if(DSK)DSK.notify('Time for a short break','Rest your eyes and drink some water. Open Studify CA to start the 2-minute break.');}catch(e){}renderKeep();}
+    if(due>=1&&due>(t.brk||0)){t.prompt=due;tmSet(t);try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}try{if(window.StudifyAndroid)StudifyAndroid.notify('Time for a short break','Rest your eyes and drink some water.');}catch(e){}try{if(DSK)DSK.notify('Time for a short break','Rest your eyes and drink some water. Open Studify CA to start the 2-minute break.');}catch(e){}renderKeep();}
   }
 }
 function timerCard(P,X){
@@ -4549,7 +4566,7 @@ function viewSettings(c){
   html+=accessCard();
   var secGen=html;html='';
   html+='<div class="card"><h3>Daily reminder</h3><div class="mut">Adds a repeating study reminder to your phone calendar. Open the downloaded file and choose your calendar app.</div><div class="row" style="margin-top:8px">'+timeSel('rm-time','06:30')+'<button class="btn sec" data-act="icsdl">Download reminder</button></div></div>';
-  html+=(DSK?dskNotifCard():instCard()+dlCard(true)+pushCard())+timerOptsCard()+dskCard();
+  html+=(DSK?dskNotifCard():(window.StudifyAndroid?'':instCard()+dlCard(true)+pushCard()))+natCard()+timerOptsCard()+dskCard();
   var secRem=html;html='';
   html+=idCard();
   html+=proCard();
@@ -7101,6 +7118,14 @@ function act(a,d){
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
+  if(a==='antest'){try{StudifyAndroid.notify('Studify CA test','Notifications are working on this phone.');toast('Test sent. Pull down your notification bar.');}catch(e){toast('Could not send');}return;}
+  if(a==='annotif'){try{StudifyAndroid.requestNotifications();}catch(e){}return;}
+  if(a==='anusage'){try{StudifyAndroid.openUsageSettings();toast('Find Studify CA in the list and turn it ON');}catch(e){}return;}
+  if(a==='anoverlay'){try{StudifyAndroid.openOverlaySettings();toast('Turn ON "Allow display over other apps"');}catch(e){}return;}
+  if(a==='anapps'){try{ui.natApps=JSON.parse(StudifyAndroid.listApps()).sort(function(x,y){return x.name.localeCompare(y.name);});}catch(e){ui.natApps=[];}renderKeep();return;}
+  if(a==='antog'){try{var cur=JSON.parse(StudifyAndroid.getBlocked()),i=cur.indexOf(d.p);if(i>=0)cur.splice(i,1);else cur.push(d.p);StudifyAndroid.setBlocked(JSON.stringify(cur));}catch(e){}renderKeep();return;}
+  if(a==='anstart'){try{var r=StudifyAndroid.startBlock();if(r==='usage')toast('First allow usage access (button 1)');else if(r==='overlay')toast('First allow display over apps (button 2)');else toast('Focus is ON');}catch(e){}renderKeep();return;}
+  if(a==='anstop'){try{StudifyAndroid.stopBlock();}catch(e){}toast('Focus is OFF');renderKeep();return;}
   if(a==='dsktest'){
     try{if(DSK&&DSK.notify){DSK.notify('Studify CA test','Notifications are working on this computer.');toast('Test sent. Look at the bottom-right of your screen.');}else toast('Notifications are not available in this app version. Update the Windows app.');}catch(e){toast('Could not send: '+((e&&e.message)||e));}
     return;
