@@ -73,19 +73,19 @@
       .st-grid3 .st-feat:nth-child(2)::before{animation-delay:-1.2s}.st-grid3 .st-feat:nth-child(3)::before{animation-delay:-2.4s}.st-grid3 .st-feat:nth-child(4)::before{animation-delay:-3.6s}.st-grid3 .st-feat:nth-child(5)::before{animation-delay:-4.8s}.st-grid3 .st-feat:nth-child(6)::before{animation-delay:-6s}
       .st-grid3 .st-feat:hover{animation:none}
 
-      .st-lp{position:relative;margin:6px 0 10px;perspective:1800px;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:10px 0 4px}
-      .st-lp-glow{position:absolute;top:18%;left:50%;width:70%;height:60%;margin-left:-35%;background:radial-gradient(closest-side,rgba(99,102,241,.32),transparent);filter:blur(36px);animation:stScGlow 8s ease-in-out infinite;pointer-events:none}
-      .st-lp-rig{position:relative;width:min(760px,94%);transform-style:preserve-3d;animation:stLpSway 11s ease-in-out infinite;pointer-events:none}
-      .st-lp-lid{position:relative;border-radius:16px 16px 6px 6px;padding:12px 12px 14px;background:linear-gradient(160deg,#27324f,#0a0f1f);box-shadow:0 40px 70px rgba(2,6,23,.5),inset 0 0 0 1px rgba(255,255,255,.09)}
-      .st-lp-lid::before{content:"";position:absolute;top:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0b1224;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-      .st-lp-scr{position:relative;aspect-ratio:1100/ 680;border-radius:6px;overflow:hidden;background:#fff}
-      .st-lp-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 5s ease-out}
-      .st-lp-scr img.on{opacity:1;transform:scale(1)}
-      .st-lp-scr::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(99,130,255,.16),transparent);animation:stLpScan 5s linear infinite}
-      .st-lp-cur{position:absolute;width:18px;height:18px;z-index:3;left:20%;top:30%;animation:stLpCur 9s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-      .st-lp-base{position:relative;height:14px;margin:0 -4%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#c3cadb,#7f89a3);box-shadow:0 18px 30px rgba(2,6,23,.4)}
-      .st-lp-base::before{content:"";position:absolute;top:0;left:50%;width:18%;height:5px;margin-left:-9%;border-radius:0 0 8px 8px;background:#9aa3bb}
-      .st-lp-chip{position:absolute;z-index:3;padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(30,41,82,.8);border:1px solid rgba(148,163,255,.35);box-shadow:0 10px 26px rgba(2,6,23,.4);animation:stScFloat 6s ease-in-out infinite;white-space:nowrap}
+      .st-lap{position:relative;margin:6px 0 10px;perspective:1800px;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:10px 0 4px}
+      .st-lap-glow{position:absolute;top:18%;left:50%;width:70%;height:60%;margin-left:-35%;background:radial-gradient(closest-side,rgba(99,102,241,.32),transparent);filter:blur(36px);animation:stScGlow 8s ease-in-out infinite;pointer-events:none}
+      .st-lap-rig{position:relative;width:min(760px,94%);transform-style:preserve-3d;animation:stLpSway 11s ease-in-out infinite;pointer-events:none}
+      .st-lap-lid{position:relative;border-radius:16px 16px 6px 6px;padding:12px 12px 14px;background:linear-gradient(160deg,#27324f,#0a0f1f);box-shadow:0 40px 70px rgba(2,6,23,.5),inset 0 0 0 1px rgba(255,255,255,.09)}
+      .st-lap-lid::before{content:"";position:absolute;top:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0b1224;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+      .st-lap-scr{position:relative;aspect-ratio:1100/ 680;border-radius:6px;overflow:hidden;background:#fff}
+      .st-lap-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 5s ease-out}
+      .st-lap-scr img.on{opacity:1;transform:scale(1)}
+      .st-lap-scr::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(99,130,255,.16),transparent);animation:stLpScan 5s linear infinite}
+      .st-lap-cur{position:absolute;width:18px;height:18px;z-index:3;left:20%;top:30%;animation:stLpCur 9s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+      .st-lap-base{position:relative;height:14px;margin:0 -4%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#c3cadb,#7f89a3);box-shadow:0 18px 30px rgba(2,6,23,.4)}
+      .st-lap-base::before{content:"";position:absolute;top:0;left:50%;width:18%;height:5px;margin-left:-9%;border-radius:0 0 8px 8px;background:#9aa3bb}
+      .st-lap-chip{position:absolute;z-index:3;padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(30,41,82,.8);border:1px solid rgba(148,163,255,.35);box-shadow:0 10px 26px rgba(2,6,23,.4);animation:stScFloat 6s ease-in-out infinite;white-space:nowrap}
       .st-rib{perspective:900px;margin:8px 0 4px;overflow:hidden;padding:18px 0}
       .st-rib-in{display:flex;gap:12px;width:max-content;transform:rotateX(18deg) rotateZ(-2deg);animation:stRib 32s linear infinite}
       .st-rib-in span{padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 14px 26px rgba(15,23,42,.14)}
@@ -95,9 +95,9 @@
       @keyframes stLpCur{0%,100%{left:20%;top:30%}25%{left:62%;top:42%}50%{left:48%;top:72%}75%{left:14%;top:58%}}
       @keyframes stRib{0%{transform:rotateX(18deg) rotateZ(-2deg) translateX(0)}100%{transform:rotateX(18deg) rotateZ(-2deg) translateX(-50%)}}
       @keyframes stOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18px,-26px,0) scale(1.15)}}
-      @media(max-width:700px){.st-lp-chip{display:none}.st-lp-cur{display:none}}
+      @media(max-width:700px){.st-lap-chip{display:none}.st-lap-cur{display:none}}
       @media(max-width:700px){.st-sc-stage{height:470px;--d1:118px;--d2:205px}.st-sc-ring,.st-sc-ph{width:196px;height:424px}.st-sc-chip{display:none}}
-      @media(prefers-reduced-motion:reduce){.st-sc-ring,.st-sc-glow,.st-sc-chip,.st-lp-rig,.st-lp-glow,.st-lp-chip,.st-lp-cur,.st-lp-scr::after,.st-rib-in,.st-orb,.st-grid3 .st-feat,.st-grid3 .st-feat::before{animation:none!important}}
+      @media(prefers-reduced-motion:reduce){.st-sc-ring,.st-sc-glow,.st-sc-chip,.st-lap-rig,.st-lap-glow,.st-lap-chip,.st-lap-cur,.st-lap-scr::after,.st-rib-in,.st-orb,.st-grid3 .st-feat,.st-grid3 .st-feat::before{animation:none!important}}
       #st-3d-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.82}
       .st-lp-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;padding:34px 12px 24px}
       .st-mock{transform-style:preserve-3d;will-change:transform}
@@ -650,20 +650,20 @@
         <div class="st-sc-cap" id="st-sc-cap">${ESC(LANG === "hi" ? SC_SHOTS[SC_IDX][2] : SC_SHOTS[SC_IDX][1])}</div>
         <div class="st-sc-dots" id="st-sc-dots">${SC_SHOTS.map(function (s, i) { return `<i class="${i === SC_IDX ? "on" : ""}"></i>`; }).join("")}</div>
       </section>
-      <section class="st-lp" id="st-laptop" aria-hidden="true">
-        <div class="st-lp-glow"></div>
+      <section class="st-lap" id="st-laptop" aria-hidden="true">
+        <div class="st-lap-glow"></div>
         <div class="st-orb" style="left:6%;top:12%;width:70px;height:70px;background:radial-gradient(circle at 30% 30%,#a5b4fc,#4f46e5)"></div>
         <div class="st-orb" style="right:7%;top:40%;width:46px;height:46px;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b);animation-delay:-4s"></div>
         <div class="st-orb" style="left:12%;bottom:10%;width:34px;height:34px;background:radial-gradient(circle at 30% 30%,#86efac,#16a34a);animation-delay:-7s"></div>
-        <div class="st-lp-chip" style="left:1%;top:70%">🖥️ Works on laptop</div>
-        <div class="st-lp-chip" style="right:4%;top:14%;animation-delay:-2.5s">🔥 Daily streak</div>
-        <div class="st-lp-chip" style="right:6%;bottom:12%;animation-delay:-4s">🎯 Focus timer</div>
-        <div class="st-lp-rig">
-          <div class="st-lp-lid"><div class="st-lp-scr" id="st-lp-scr">
+        <div class="st-lap-chip" style="left:1%;top:70%">🖥️ Works on laptop</div>
+        <div class="st-lap-chip" style="right:4%;top:14%;animation-delay:-2.5s">🔥 Daily streak</div>
+        <div class="st-lap-chip" style="right:6%;bottom:12%;animation-delay:-4s">🎯 Focus timer</div>
+        <div class="st-lap-rig">
+          <div class="st-lap-lid"><div class="st-lap-scr" id="st-lap-scr">
             ${LP_SHOTS.map(function (n, i) { return `<img src="landing/d-${n}.webp" alt="" ${i ? 'loading="lazy"' : ""} draggable="false" class="${i ? "" : "on"}">`; }).join("")}
-            <svg class="st-lp-cur" viewBox="0 0 24 24"><path d="M3 2l7 19 3-8 8-3z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
+            <svg class="st-lap-cur" viewBox="0 0 24 24"><path d="M3 2l7 19 3-8 8-3z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
           </div></div>
-          <div class="st-lp-base"></div>
+          <div class="st-lap-base"></div>
         </div>
       </section>
       <div class="st-rib" aria-hidden="true"><div class="st-rib-in">${(function () { var a = ["📅 Smart Study Plan", "🔒 Buddy Lock", "🔁 1-2-7 Revision", "⭐ Chapter Stars", "📊 Score Predictor", "🤖 AI Tutor", "📚 ICAI Papers & MTPs", "🏆 Leaderboard"], h = ""; for (var r = 0; r < 2; r++) a.forEach(function (t) { h += "<span>" + t + "</span>"; }); return h; })()}</div></div>
@@ -915,12 +915,12 @@
 
   function startLaptop() {
     clearInterval(LP_TIMER);
-    var scr = document.getElementById("st-lp-scr");
+    var scr = document.getElementById("st-lap-scr");
     if (!scr) return;
     var im = scr.querySelectorAll("img"), n = im.length;
     try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
     LP_TIMER = setInterval(function () {
-      if (!document.getElementById("st-lp-scr")) { clearInterval(LP_TIMER); return; }
+      if (!document.getElementById("st-lap-scr")) { clearInterval(LP_TIMER); return; }
       im[LP_IDX].className = ""; LP_IDX = (LP_IDX + 1) % n; im[LP_IDX].className = "on";
     }, 3200);
   }
