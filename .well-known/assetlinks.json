@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.studifyca_official.studify.twa",
+        "sha256_cert_fingerprints": ["52:B0:57:6E:9A:12:EA:26:06:BD:68:88:B3:20:44:D1:BB:98:7F:01:D6:38:1A:B6:0C:DA:5B:D9:98:08:DD:5B"]
+      }
+    }]
