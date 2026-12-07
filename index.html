@@ -789,7 +789,7 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
 
 a.btn { display: inline-block; text-decoration: none; text-align: center; }
 body.gc-open { overflow: hidden; }
-.gchat { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 55; display: flex; flex-direction: column; background: var(--bg); }
+.gchat { position: fixed; left: 0; right: 0; top: 0; bottom: 0; height: 100dvh; max-height: 100%; z-index: 55; display: flex; flex-direction: column; background: var(--bg); }
 @media (min-width: 900px) { .gchat { left: 50%; right: auto; width: 760px; transform: translateX(-50%); border-left: 1px solid var(--bd); border-right: 1px solid var(--bd); box-shadow: 0 0 40px rgba(0, 0, 0, 0.25); } }
 .gch { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); background: var(--ac); color: #fff; flex: 0 0 auto; }
 .gcb { background: none; border: 0; color: #fff; font-size: 22px; padding: 6px 10px; cursor: pointer; line-height: 1; }

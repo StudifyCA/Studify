@@ -1143,6 +1143,9 @@ function dskLoad(){
   dsk.ldT=Date.now();
   try{DSK.getUsage().then(function(u){ui.dskU=u;renderKeep();}).catch(function(){});}catch(e){}
 }
+function dskNotifCard(){
+  return '<div class="card"><h3>Notifications (Windows)</h3><div class="mut">Break reminders and focus alerts show as Windows notifications. Tap the button to check they work. If nothing appears, open Windows Settings → System → Notifications and turn on Studify CA (and switch off Focus assist / Do not disturb).</div><div style="margin-top:8px"><button class="btn" data-act="dsktest">Send test notification</button></div></div>';
+}
 function dskCard(){
   if(!DSK)return '';
   dskLoad();
@@ -2516,7 +2519,8 @@ function gcGrow(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHei
 function gcFit(){
   var el=gcEl();if(!el)return;var v=window.visualViewport,box=document.getElementById('gc-msgs');
   var near=box?(box.scrollHeight-box.scrollTop-box.clientHeight<90):false;
-  if(v){el.style.height=v.height+'px';el.style.top=v.offsetTop+'px';}
+  if(v&&window.innerWidth<900&&v.height<window.innerHeight-40&&v.height>200){el.style.height=v.height+'px';el.style.top=v.offsetTop+'px';}
+  else{el.style.height='';el.style.top='';}
   if(box&&near)box.scrollTop=box.scrollHeight;
 }
 function gcRender(bottom){
@@ -4545,7 +4549,7 @@ function viewSettings(c){
   html+=accessCard();
   var secGen=html;html='';
   html+='<div class="card"><h3>Daily reminder</h3><div class="mut">Adds a repeating study reminder to your phone calendar. Open the downloaded file and choose your calendar app.</div><div class="row" style="margin-top:8px">'+timeSel('rm-time','06:30')+'<button class="btn sec" data-act="icsdl">Download reminder</button></div></div>';
-  html+=(DSK?'':instCard()+dlCard(true)+pushCard())+timerOptsCard()+dskCard();
+  html+=(DSK?dskNotifCard():instCard()+dlCard(true)+pushCard())+timerOptsCard()+dskCard();
   var secRem=html;html='';
   html+=idCard();
   html+=proCard();
@@ -7097,6 +7101,10 @@ function act(a,d){
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
+  if(a==='dsktest'){
+    try{if(DSK&&DSK.notify){DSK.notify('Studify CA test','Notifications are working on this computer.');toast('Test sent. Look at the bottom-right of your screen.');}else toast('Notifications are not available in this app version. Update the Windows app.');}catch(e){toast('Could not send: '+((e&&e.message)||e));}
+    return;
+  }
   if(a==='pushtest'){
     guard(cloud.client.functions.invoke('send-push',{body:{test:true}}).then(async function(r){
       if(r.error){var msg='The notification function is not reachable. Deploy send-push first.';try{if(r.error.context&&r.error.context.json){var jj=await r.error.context.json();if(jj&&jj.error)msg=jj.error;}}catch(e){}throw new Error(msg);}
