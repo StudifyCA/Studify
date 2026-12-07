@@ -88,7 +88,7 @@
       .st-lp-chip{position:absolute;z-index:3;padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(30,41,82,.8);border:1px solid rgba(148,163,255,.35);box-shadow:0 10px 26px rgba(2,6,23,.4);animation:stScFloat 6s ease-in-out infinite;white-space:nowrap}
       .st-rib{perspective:900px;margin:8px 0 4px;overflow:hidden;padding:18px 0}
       .st-rib-in{display:flex;gap:12px;width:max-content;transform:rotateX(18deg) rotateZ(-2deg);animation:stRib 32s linear infinite}
-      .st-rib-in span{padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--cd,#fff);border:1px solid var(--bd);box-shadow:0 14px 26px rgba(15,23,42,.14)}
+      .st-rib-in span{padding:12px 20px;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:0 14px 26px rgba(15,23,42,.14)}
       .st-orb{position:absolute;border-radius:50%;pointer-events:none;opacity:.55;animation:stOrb 12s ease-in-out infinite}
       @keyframes stLpSway{0%,100%{transform:rotateX(9deg) rotateY(-9deg)}50%{transform:rotateX(5deg) rotateY(9deg)}}
       @keyframes stLpScan{0%{top:-30%}100%{top:130%}}
