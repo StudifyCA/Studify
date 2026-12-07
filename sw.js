@@ -1,12 +1,13 @@
 // Minimal service worker: makes the app installable and lets it open offline.
 // Network first (you always get the newest app when online), cache as backup.
-var CACHE='studyos-v99';
+var CACHE='studyos-v100';
 self.addEventListener('install',function(e){self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
   var r=e.request;
   var u=new URL(r.url),cdn=(u.hostname==='cdn.jsdelivr.net'&&u.pathname.indexOf('/npm/@supabase/supabase-js')===0);
   if(r.method!=='GET'||(u.origin!==self.location.origin&&!cdn))return; // never touch Supabase API calls; only the app and its cloud library are cached
+  if(u.pathname.indexOf('/downloads/')>=0||/[.](apk|aab|exe|dmg|msi|zip)$/i.test(u.pathname))return; // app downloads go straight to the network, never cached or replaced by the page
   if(u.pathname.indexOf('/papers/')>=0&&/[.]pdf$/i.test(u.pathname))return; // big PDFs go straight to the network
   e.respondWith(fetch(r,cdn?undefined:{cache:'no-cache'}).then(function(res){
     var copy=res.clone();caches.open(CACHE).then(function(c){c.put(r,copy);});return res;
@@ -17,7 +18,7 @@ self.addEventListener('fetch',function(e){
 self.addEventListener('push',function(e){
   var d={};try{d=e.data?e.data.json():{};}catch(x){}
   var tag=d.tag||'studyos';
-  e.waitUntil(self.registration.showNotification(d.title||'Studify CA',{body:d.body||'',icon:'icon-192.png',badge:'badge-96.png',data:{url:d.url||'./'},tag:tag,renotify:true,vibrate:[200,100,200],requireInteraction:tag==='break'}));
+  e.waitUntil(self.registration.showNotification(d.title||'Studify CA',{body:d.body||'',icon:'icon-192.png',badge:'badge-96.png',data:{url:d.url||'./'},tag:tag,renotify:true,vibrate:[300,150,300,150,300],silent:false,timestamp:Date.now(),requireInteraction:tag==='break'}));
 });
 self.addEventListener('notificationclick',function(e){
   e.notification.close();
