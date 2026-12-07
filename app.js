@@ -1680,6 +1680,16 @@ async function doAuth(mode,email,pw){
   }catch(e){cmsg((e&&e.message)||'Something went wrong','bad');}
   render();
 }
+async function googleSignIn(){
+  if(!cloud.client){cmsg('Loading… please press again in a moment.');window.studifyLoadCloud();render();return;}
+  var nat=window.StudifyAndroid,opt={redirectTo:nat?'studifyca://auth':location.origin+location.pathname};
+  if(nat)opt.skipBrowserRedirect=true;
+  try{
+    var r=await cloud.client.auth.signInWithOAuth({provider:'google',options:opt});
+    if(r.error)throw r.error;
+    if(nat&&r.data&&r.data.url)nat.openUrl(r.data.url);
+  }catch(e){cmsg((e&&e.message)||'Google sign-in failed. Check the Google setup in Supabase.','bad');render();}
+}
 async function rpc(name,args){
   if(!cloud.client||!cloud.user)throw new Error('Please sign in first');
   var r=await cloud.client.rpc(name,args);
@@ -3581,7 +3591,7 @@ function cloudCard(){
     h+='<div class="mut">Project: '+esc(cloud.cfg.url)+'</div>'+mk+
       '<label>Email</label><input type="text" id="cl-email" autocomplete="email">'+
       '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
-      '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn danger sm" data-act="cloudclear">Disconnect</button></div>';
+      '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn sec" data-act="google">Continue with Google</button><button class="btn danger sm" data-act="cloudclear">Disconnect</button></div>';
   }else{
     h+='<div>Signed in as <b>'+esc(cloud.user.email||'')+'</b></div><div class="mut">'+esc(cloud.syncMsg||'')+'</div>'+mk+
       '<div class="row" style="margin-top:10px"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button></div>'+
@@ -6587,7 +6597,7 @@ function viewGate(){
     '<label>Email</label><input type="text" id="cl-email" autocomplete="email">'+
     '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
     '<div style="text-align:right;margin-top:4px"><a href="#" data-act="forgotpw" style="font-size:12px;color:var(--ac);text-decoration:none">Forgot password?</a></div>'+
-    '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn sec" data-act="google">Continue with Google</button></div>'+
     '<div style="margin-top:14px"><button class="btn sec sm" data-act="skiplogin">Continue without an account (this device only)</button></div></div></div>';
 }
 function render(){
@@ -7118,6 +7128,7 @@ function act(a,d){
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
+  if(a==='google'){googleSignIn();return;}
   if(a==='antest'){try{StudifyAndroid.notify('Studify CA test','Notifications are working on this phone.');toast('Test sent. Pull down your notification bar.');}catch(e){toast('Could not send');}return;}
   if(a==='annotif'){try{StudifyAndroid.requestNotifications();}catch(e){}return;}
   if(a==='anusage'){try{StudifyAndroid.openUsageSettings();toast('Find Studify CA in the list and turn it ON');}catch(e){}return;}
