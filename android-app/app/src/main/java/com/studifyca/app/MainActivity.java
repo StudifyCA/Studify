@@ -99,7 +99,23 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
 
-        if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+        String deep = authUrl(getIntent());
+        if (deep != null) web.loadUrl(deep); else if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+    }
+
+    /** Turns studifyca://auth?x#y (from Google sign-in) into a site URL the web app can read. */
+    String authUrl(Intent i) {
+        if (i == null || i.getData() == null || !"studifyca".equals(i.getData().getScheme())) return null;
+        Uri d = i.getData();
+        String q = d.getEncodedQuery(), f = d.getEncodedFragment();
+        return HOME + "?auth=" + System.currentTimeMillis() + (q != null ? "&" + q : "") + (f != null ? "#" + f : "");
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String deep = authUrl(i);
+        if (deep != null) web.loadUrl(deep);
     }
 
     void openOut(Uri u) {

@@ -23,6 +23,10 @@ public class Bridge {
     private final Activity a;
     Bridge(Activity a) { this.a = a; }
 
+    @JavascriptInterface public void openUrl(String url) {
+        try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+    }
+
     @JavascriptInterface public String version() { return "1.0.0"; }
 
     @JavascriptInterface public void notify(String title, String body) {
