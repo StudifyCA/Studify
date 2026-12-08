@@ -7146,7 +7146,7 @@ function act(a,d){
   if(a==='anusage'){try{StudifyAndroid.openUsageSettings();toast('Find Studify CA in the list and turn it ON');}catch(e){}return;}
   if(a==='anoverlay'){try{StudifyAndroid.openOverlaySettings();toast('Turn ON "Allow display over other apps"');}catch(e){}return;}
   if(a==='anapps'){try{ui.natApps=JSON.parse(StudifyAndroid.listApps()).sort(function(x,y){return x.name.localeCompare(y.name);});}catch(e){ui.natApps=[];}renderKeep();return;}
-  if(a==='antog'){try{var cur=JSON.parse(StudifyAndroid.getBlocked()),i=cur.indexOf(d.p);if(i>=0)cur.splice(i,1);else cur.push(d.p);StudifyAndroid.setBlocked(JSON.stringify(cur));}catch(e){}renderKeep();return;}
+  if(a==='antog'){try{var bl=JSON.parse(StudifyAndroid.getBlocked()),bi=bl.indexOf(d.p);if(bi>=0)bl.splice(bi,1);else bl.push(d.p);StudifyAndroid.setBlocked(JSON.stringify(bl));}catch(e){}renderKeep();return;}
   if(a==='anstart'){try{var r=StudifyAndroid.startBlock();if(r==='usage')toast('First allow usage access (button 1)');else if(r==='overlay')toast('First allow display over apps (button 2)');else toast('Focus is ON');}catch(e){}renderKeep();return;}
   if(a==='anstop'){try{StudifyAndroid.stopBlock();}catch(e){}toast('Focus is OFF');renderKeep();return;}
   if(a==='dsktest'){
