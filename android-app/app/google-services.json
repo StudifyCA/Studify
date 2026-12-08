@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "782244731025",
+    "project_id": "studify-ca",
+    "storage_bucket": "studify-ca.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:782244731025:android:fd1cb20c09ecef1bd84730",
+        "android_client_info": {
+          "package_name": "com.studifyca.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEY0kLr6BIxh5O8RdUjVdu7diAO94xLEs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
