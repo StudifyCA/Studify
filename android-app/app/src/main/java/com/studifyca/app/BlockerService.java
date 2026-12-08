@@ -87,7 +87,14 @@ public class BlockerService extends Service {
         Set<String> blocked = sp(this).getStringSet("apps", new HashSet<String>());
         if (blocked.contains(fg) && now - lastShown > 1500) {
             lastShown = now;
+            String label = fg;
+            try { label = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(fg, 0))); } catch (Exception ignored) { }
+            String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date(now));
+            SharedPreferences p = sp(this);
+            p.edit().putInt("v_" + day, p.getInt("v_" + day, 0) + 1).apply();
+            Notifier.show(this, 9001, "Focus broken: " + label, "You opened " + label + " during study time. Come back to Studify CA and finish your block.");
             Intent b = new Intent(this, BlockActivity.class);
+            b.putExtra("label", label);
             b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             b.putExtra("pkg", fg);
             try { startActivity(b); } catch (Exception ignored) { }

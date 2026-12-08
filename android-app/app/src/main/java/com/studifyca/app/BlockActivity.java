@@ -28,7 +28,8 @@ public class BlockActivity extends Activity {
         root.addView(t);
 
         TextView s = new TextView(this);
-        s.setText("This app is blocked while your study timer is running. Go back to your chapter.");
+        String lb = getIntent().getStringExtra("label");
+        s.setText((lb != null ? lb + " is blocked" : "This app is blocked") + " while your study timer is running. Go back to your chapter.");
         s.setTextColor(Color.parseColor("#aab4d4"));
         s.setTextSize(16);
         s.setGravity(Gravity.CENTER);
