@@ -1154,6 +1154,8 @@ function natCard(){
   h+='<h4 style="margin:14px 0 4px">App blocker</h4><div class="mut">While focus is ON, the apps you pick are blocked. You must allow two permissions once.</div>';
   h+='<div class="row" style="margin-top:8px">'+(uOk?'<span class="chip ok">Usage access: on</span>':'<button class="btn sec sm" data-act="anusage">1. Allow usage access</button>')+(oOk?'<span class="chip ok">Display over apps: on</span>':'<button class="btn sec sm" data-act="anoverlay">2. Allow display over apps</button>')+'</div>';
   h+='<div class="mut" style="margin-top:8px">Blocked apps: '+blocked.length+'</div>';
+  var dis=0;try{dis=N.distractionsToday();}catch(e){}
+  h+='<div class="mut">Distractions caught today: <b>'+dis+'</b></div>';
   h+='<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="anapps">'+(natApps()?'Refresh app list':'Choose apps to block')+'</button></div>';
   var L=natApps();
   if(L){h+='<div style="max-height:260px;overflow:auto;margin-top:8px">';L.forEach(function(x){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--tx)"><input type="checkbox" data-act="antog" data-p="'+esc(x.pkg)+'"'+(blocked.indexOf(x.pkg)>=0?' checked':'')+'> '+esc(x.name)+'</label>';});h+='</div>';}

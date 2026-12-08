@@ -108,5 +108,10 @@ public class Bridge {
 
     @JavascriptInterface public void stopBlock() { BlockerService.stop(a); }
 
+    @JavascriptInterface public int distractionsToday() {
+        String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
+        return BlockerService.sp(a).getInt("v_" + day, 0);
+    }
+
     @JavascriptInterface public boolean isBlocking() { return BlockerService.wanted(a); }
 }
