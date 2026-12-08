@@ -1149,9 +1149,9 @@ function natSync(){
   var N=window.StudifyAndroid;if(!N||!N.setSession)return;
   var t=tmGet(),act=!!(t&&!t.rest&&(t.t0||t.paused));
   try{
-    if(!ui.natDefInit){ui.natDefInit=true;var done=localStorage.getItem('studify_nat_defs');if(!done){var cur0=JSON.parse(N.getBlocked());if(!cur0.length)N.setBlocked(N.defaultBlocked());localStorage.setItem('studify_nat_defs','1');}}
+    if(!ui.natDefInit){ui.natDefInit=true;var done=localStorage.getItem('studify_nat_defs2');if(!done){var cur0=JSON.parse(N.getAllowed());if(!cur0.length)N.setAllowed(N.defaultAllowed());localStorage.setItem('studify_nat_defs2','1');}}
     if(act!==ui.natSess){ui.natSess=act;N.setSession(act);}
-    if(act&&natAuto()&&!N.isBlocking()){var bl=JSON.parse(N.getBlocked());if(bl.length&&N.hasUsageAccess()&&N.hasOverlay()){N.startBlock();ui.natAutoOn=true;}}
+    if(act&&natAuto()&&!N.isBlocking()){if(N.hasUsageAccess()&&N.hasOverlay()){N.startBlock();ui.natAutoOn=true;}}
     if(!act&&ui.natAutoOn&&N.isBlocking()){N.stopBlock();ui.natAutoOn=false;}
   }catch(e){}
 }
@@ -1174,17 +1174,17 @@ window.addEventListener('studify-native-resume',function(){setTimeout(natReport,
 function natCard(){
   var N=window.StudifyAndroid;if(!N)return '';
   var on=false,uOk=false,oOk=false,blocked=[];
-  try{on=N.isBlocking();uOk=N.hasUsageAccess();oOk=N.hasOverlay();blocked=JSON.parse(N.getBlocked());}catch(e){}
+  try{on=N.isBlocking();uOk=N.hasUsageAccess();oOk=N.hasOverlay();blocked=JSON.parse(N.getAllowed());}catch(e){}
   var h='<div class="card"><h3>Android app: notifications and focus</h3>';
   h+='<div class="mut">Notifications: '+(N.notificationsAllowed()?'allowed':'<b>blocked</b>')+'</div>';
   h+='<div class="row" style="margin-top:8px"><button class="btn" data-act="antest">Send test notification</button>'+(N.notificationsAllowed()?'':'<button class="btn sec" data-act="annotif">Allow notifications</button>')+'</div>';
-  h+='<h4 style="margin:14px 0 4px">App blocker</h4><div class="mut">While focus is ON, the apps you pick are blocked. You must allow two permissions once.</div>';
+  h+='<h4 style="margin:14px 0 4px">App blocker</h4><div class="mut">While focus is ON, only the apps you tick as ALLOWED can open. Every other app is blocked. Phone, keyboard and Settings always work. You must allow two permissions once.</div>';
   h+='<div class="row" style="margin-top:8px">'+(uOk?'<span class="chip ok">Usage access: on</span>':'<button class="btn sec sm" data-act="anusage">1. Allow usage access</button>')+(oOk?'<span class="chip ok">Display over apps: on</span>':'<button class="btn sec sm" data-act="anoverlay">2. Allow display over apps</button>')+'</div>';
   h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-chg="nat_auto"'+(natAuto()?' checked':'')+'> Turn focus on automatically when I start the study timer</label>';
-  h+='<div class="mut" style="margin-top:8px">Blocked apps: '+blocked.length+'</div>';
+  h+='<div class="mut" style="margin-top:8px">Allowed apps: '+blocked.length+'</div>';
   var dis=0;try{dis=N.distractionsToday();}catch(e){}
   h+='<div class="mut">Distractions caught today: <b>'+dis+'</b></div>';
-  h+='<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="anapps">'+(natApps()?'Refresh app list':'Choose apps to block')+'</button></div>';
+  h+='<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="anapps">'+(natApps()?'Refresh app list':'Choose allowed apps')+'</button></div>';
   var L=natApps();
   if(L){h+='<div style="max-height:260px;overflow:auto;margin-top:8px">';L.forEach(function(x){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--tx)"><input type="checkbox" data-act="antog" data-p="'+esc(x.pkg)+'"'+(blocked.indexOf(x.pkg)>=0?' checked':'')+'> '+esc(x.name)+'</label>';});h+='</div>';}
   if(cloud.user)h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-chg="alertpartner"'+(cloud.alertPartner===false?'':' checked')+'> Tell my partner when I open a blocked app</label>';
@@ -7182,7 +7182,7 @@ function act(a,d){
   if(a==='anusage'){try{StudifyAndroid.openUsageSettings();toast('Find Studify CA in the list and turn it ON');}catch(e){}return;}
   if(a==='anoverlay'){try{StudifyAndroid.openOverlaySettings();toast('Turn ON "Allow display over other apps"');}catch(e){}return;}
   if(a==='anapps'){try{ui.natApps=JSON.parse(StudifyAndroid.listApps()).sort(function(x,y){return x.name.localeCompare(y.name);});}catch(e){ui.natApps=[];}renderKeep();return;}
-  if(a==='antog'){try{var bl=JSON.parse(StudifyAndroid.getBlocked()),bi=bl.indexOf(d.p);if(bi>=0)bl.splice(bi,1);else bl.push(d.p);StudifyAndroid.setBlocked(JSON.stringify(bl));}catch(e){}renderKeep();return;}
+  if(a==='antog'){try{var bl=JSON.parse(StudifyAndroid.getAllowed()),bi=bl.indexOf(d.p);if(bi>=0)bl.splice(bi,1);else bl.push(d.p);StudifyAndroid.setAllowed(JSON.stringify(bl));}catch(e){}renderKeep();return;}
   if(a==='anstart'){try{var r=StudifyAndroid.startBlock();if(r==='usage')toast('First allow usage access (button 1)');else if(r==='overlay')toast('First allow display over apps (button 2)');else toast('Focus is ON');}catch(e){}renderKeep();return;}
   if(a==='anstop'){try{StudifyAndroid.stopBlock();}catch(e){}toast('Focus is OFF');renderKeep();return;}
   if(a==='dsktest'){
