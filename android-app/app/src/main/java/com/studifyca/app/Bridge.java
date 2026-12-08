@@ -116,6 +116,54 @@ public class Bridge {
         return q;
     }
 
+    /** Web tells us a study session is running (true) or finished (false). */
+    @JavascriptInterface public void setSession(boolean on) {
+        SharedPreferences p = BlockerService.sp(a);
+        boolean was = p.getBoolean("session", false);
+        SharedPreferences.Editor ed = p.edit().putBoolean("session", on);
+        if (on && !was) ed.putString("usage", "{}");
+        ed.apply();
+    }
+
+    /** JSON [{name,secs}] of apps used during the current session, biggest first. */
+    @JavascriptInterface public String sessionUsage() {
+        JSONArray out = new JSONArray();
+        try {
+            JSONObject u = new JSONObject(BlockerService.sp(a).getString("usage", "{}"));
+            PackageManager pm = a.getPackageManager();
+            java.util.List<JSONObject> l = new java.util.ArrayList<>();
+            JSONArray names = u.names();
+            if (names != null) for (int i = 0; i < names.length(); i++) {
+                String k = names.getString(i);
+                String nm = k;
+                try { nm = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(k, 0))); } catch (Exception ignored) { }
+                l.add(new JSONObject().put("name", nm).put("secs", u.getLong(k) / 1000));
+            }
+            java.util.Collections.sort(l, (x, y) -> Long.compare(y.optLong("secs"), x.optLong("secs")));
+            for (JSONObject o : l) if (o.optLong("secs") >= 5) out.put(o);
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    /** Popular distracting apps that are installed on this phone. */
+    @JavascriptInterface public String defaultBlocked() {
+        String[] known = {"com.instagram.android", "com.google.android.youtube", "com.whatsapp", "com.whatsapp.w4b", "com.facebook.katana", "com.snapchat.android", "com.twitter.android", "com.zhiliaoapp.musically", "com.netflix.mediaclient", "in.startv.hotstar", "com.reddit.frontpage", "com.pinterest", "com.telegram.messenger", "org.telegram.messenger", "com.facebook.orca", "com.mxtech.videoplayer.ad", "com.jio.media.ondemand", "tv.twitch.android.app", "com.discord", "com.roposo.android", "in.mohalla.sharechat", "com.moj.android"};
+        JSONArray out = new JSONArray();
+        PackageManager pm = a.getPackageManager();
+        for (String k : known) {
+            try { pm.getPackageInfo(k, 0); out.put(k); } catch (Exception ignored) { }
+        }
+        return out.toString();
+    }
+
+    @JavascriptInterface public void openBatterySettings() {
+        try {
+            a.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { a.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+        }
+    }
+
     @JavascriptInterface public int distractionsToday() {
         String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
         return BlockerService.sp(a).getInt("v_" + day, 0);

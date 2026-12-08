@@ -141,6 +141,12 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.dispatchEvent(new Event('studify-native-resume'))", null); }
+    void ensureBlocker() {
+        try {
+            if (BlockerService.wanted(this) && new Bridge(this).hasUsageAccess() && android.provider.Settings.canDrawOverlays(this)) BlockerService.start(this);
+        } catch (Exception ignored) { }
+    }
+
+    @Override protected void onResume() { super.onResume(); ensureBlocker(); web.onResume(); web.evaluateJavascript("window.dispatchEvent(new Event('studify-native-resume'))", null); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
 }
