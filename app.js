@@ -8,7 +8,7 @@ cs:{id:'cs',name:'Studify CS',short:'CS',title:'Company Secretary',icon:'📜',c
 cma:{id:'cma',name:'Studify CMA',short:'CMA',title:'Cost & Management Accounting',icon:'📊',color:'#10b981',levels:['cmafound','cmainter','cmafinal'],defLevel:'cmainter'},
 gov:{id:'gov',name:'Studify Gov & Defense',short:'Gov & Defense',title:'UPSC • RAS • CDS • NDA • REET • SSC • Banking',icon:'🏛️',color:'#b45309',levels:['upsc','ras','cds','nda','reet','ssc_cgl','ibps_po'],defLevel:'upsc'},
 med_eng:{id:'med_eng',name:'Studify Med & Engg',short:'Med & Engg',title:'NEET UG (Medical) • JEE Main & Advanced (Engineering)',icon:'🔬',color:'#059669',levels:['neet','jee'],defLevel:'neet'},
-school:{id:'school',name:'Studify School',short:'School',title:'CBSE • RBSE • ICSE • Class 5th to 12th & CUET',icon:'🎒',color:'#f59e0b',levels:['c5','c8','c9','c10','c11','c12','cuet'],defLevel:'c10'},
+school:{id:'school',name:'Studify School',short:'School',title:'CBSE • RBSE • ICSE • Class 5th to 12th & CUET',icon:'🎒',color:'#f59e0b',levels:['c5','c8','c9','c10','c11','c11s','c11a','c12','c12s','c12a','cuet'],defLevel:'c10'},
 college:{id:'college',name:'Studify College',short:'College',title:'Medical (BPT/B.Pharm/Nursing) • Engineering • Commerce • Management • IT • Sciences • Arts • Law • Design Degrees',icon:'🎓',color:'#0284c7',levels:['bpt','bpharm','bsc_nurs','bt_mech','bt_civil','bt_eee','btech_cs','btech_ai','bcom_h','bcom','baf','bbi','bfm','bba','bms','bhm','mba','mcom','bca','mca','bsc','bsc_bio','bsc_cs','bsc_agri','ba','ba_econ','ba_eng','ba_soc','bjmc','bdes','barch','llb','int_law','bed'],defLevel:'bpt'}
 };
 var PAPERS={
@@ -101,6 +101,26 @@ SC_AC12:{n:'Accountancy Class 12',h:120,short:'P1'},
 SC_BS12:{n:'Business Studies Class 12',h:90,short:'P2'},
 SC_EC12:{n:'Economics Class 12',h:100,short:'P3'},
 SC_EN12:{n:'English Core Class 12',h:70,short:'P4'},
+SC_PH11:{n:'Physics Class 11',h:110,short:'P1'},
+SC_CH11:{n:'Chemistry Class 11',h:110,short:'P2'},
+SC_MA11:{n:'Mathematics Class 11',h:120,short:'P3'},
+SC_BI11:{n:'Biology Class 11',h:120,short:'P4'},
+SC_PH12:{n:'Physics Class 12',h:110,short:'P1'},
+SC_CH12:{n:'Chemistry Class 12',h:110,short:'P2'},
+SC_MA12:{n:'Mathematics Class 12',h:120,short:'P3'},
+SC_BI12:{n:'Biology Class 12',h:120,short:'P4'},
+SC_HS11:{n:'History Class 11',h:80,short:'P1'},
+SC_PS11:{n:'Political Science Class 11',h:90,short:'P2'},
+SC_GE11:{n:'Geography Class 11',h:100,short:'P3'},
+SC_SO11:{n:'Sociology Class 11',h:70,short:'P4'},
+SC_PY11:{n:'Psychology Class 11',h:70,short:'P5'},
+SC_HS12:{n:'History Class 12',h:100,short:'P1'},
+SC_PS12:{n:'Political Science Class 12',h:90,short:'P2'},
+SC_GE12:{n:'Geography Class 12',h:100,short:'P3'},
+SC_SO12:{n:'Sociology Class 12',h:80,short:'P4'},
+SC_PY12:{n:'Psychology Class 12',h:70,short:'P5'},
+SC_HI11:{n:'Hindi Core Class 11',h:60,short:'P1'},
+SC_HI12:{n:'Hindi Core Class 12',h:60,short:'P2'},
 CU_AC:{n:'CUET Accountancy',h:80,short:'P1'},
 CU_BS:{n:'CUET Business Studies',h:70,short:'P2'},
 CU_EC:{n:'CUET Economics',h:70,short:'P3'},
@@ -335,8 +355,12 @@ c5:{course:'school',name:'Class 5 (Primary)',exempt:false,groups:{ALL:{n:'All 4 
 c8:{course:'school',name:'Class 8 (Middle)',exempt:false,groups:{ALL:{n:'All 4 subjects',p:['SC_M8','SC_S8','SC_SST8','SC_EN8']}}},
 c9:{course:'school',name:'Class 9 (Secondary / NCERT)',exempt:false,groups:{ALL:{n:'Latest NCERT Subjects',p:['SC_M9','SC_S9','SC_SST9','SC_EN9','SC_H9','SC_IT9']}}},
 c10:{course:'school',name:'Class 10 Boards (CBSE / RBSE / State)',exempt:false,groups:{ALL:{n:'Latest Board Subjects',p:['SC_M10','SC_S10','SC_SST10','SC_EN10','SC_H10','SC_RB10','SC_IT10']}}},
-c11:{course:'school',name:'Class 11 (Commerce & Core)',exempt:false,groups:{ALL:{n:'Core subjects',p:['SC_AC11','SC_BS11','SC_EC11','SC_EN11']}}},
-c12:{course:'school',name:'Class 12 Boards',exempt:false,groups:{ALL:{n:'Board subjects',p:['SC_AC12','SC_BS12','SC_EC12','SC_EN12']}}},
+c11:{course:'school',name:'Class 11 Commerce',exempt:false,groups:{ALL:{n:'Commerce subjects',p:['SC_AC11','SC_BS11','SC_EC11','SC_EN11','SC_HI11']}}},
+c11s:{course:'school',name:'Class 11 Science (PCM / PCB)',exempt:false,groups:{ALL:{n:'Science subjects',p:['SC_PH11','SC_CH11','SC_MA11','SC_BI11','SC_EN11','SC_HI11']}}},
+c11a:{course:'school',name:'Class 11 Arts / Humanities',exempt:false,groups:{ALL:{n:'Arts subjects',p:['SC_HS11','SC_PS11','SC_GE11','SC_SO11','SC_PY11','SC_EC11','SC_EN11','SC_HI11']}}},
+c12:{course:'school',name:'Class 12 Commerce',exempt:false,groups:{ALL:{n:'Commerce subjects',p:['SC_AC12','SC_BS12','SC_EC12','SC_EN12','SC_HI12']}}},
+c12s:{course:'school',name:'Class 12 Science (PCM / PCB)',exempt:false,groups:{ALL:{n:'Science subjects',p:['SC_PH12','SC_CH12','SC_MA12','SC_BI12','SC_EN12','SC_HI12']}}},
+c12a:{course:'school',name:'Class 12 Arts / Humanities',exempt:false,groups:{ALL:{n:'Arts subjects',p:['SC_HS12','SC_PS12','SC_GE12','SC_SO12','SC_PY12','SC_EC12','SC_EN12','SC_HI12']}}},
 cuet:{course:'school',name:'CUET UG (Entrance)',exempt:false,groups:{ALL:{n:'Domain + General',p:['CU_AC','CU_BS','CU_EC','CU_GT']}}},
 
 bcom:{course:'college',faculty:'comm',name:'B.Com (Undergraduate)',exempt:false,groups:{ALL:{n:'Core B.Com Subjects',p:['BC_FA','BC_BL','BC_BM','BC_EC','BC_CA','BC_TX']}}},
@@ -656,6 +680,26 @@ SC_AC12:['Partnership Fundamentals','Goodwill: Nature and Valuation','Change in 
 SC_BS12:['Nature and Significance of Management','Principles of Management','Business Environment','Planning','Organising','Staffing','Directing','Controlling','Financial Management','Financial Markets','Marketing Management','Consumer Protection'],
 SC_EC12:['Macroeconomics – National Income & Aggregates','Macroeconomics – Money and Banking','Macroeconomics – Determination of Income & Employment','Macroeconomics – Government Budget','Macroeconomics – Balance of Payments & Forex','IED – Development Experience (1947-90)','IED – Economic Reforms Since 1991 (LPG)','IED – Human Capital Formation','IED – Rural Development','IED – Employment & Growth','IED – Sustainable Development','IED – Comparative Development (India-China-Pak)'],
 SC_EN12:['Reading Comprehension','Creative Writing Skills (Notice, Letter, Article, Report)','Flamingo – Prose Chapters','Flamingo – Poetry','Vistas – Supplementary Reader'],
+SC_PH11:['Units and Measurements', 'Motion in a Straight Line', 'Motion in a Plane', 'Laws of Motion', 'Work, Energy and Power', 'System of Particles and Rotational Motion', 'Gravitation', 'Mechanical Properties of Solids', 'Mechanical Properties of Fluids', 'Thermal Properties of Matter', 'Thermodynamics', 'Kinetic Theory', 'Oscillations', 'Waves'],
+SC_CH11:['Some Basic Concepts of Chemistry', 'Structure of Atom', 'Classification of Elements and Periodicity in Properties', 'Chemical Bonding and Molecular Structure', 'Thermodynamics', 'Equilibrium', 'Redox Reactions', 'Organic Chemistry – Some Basic Principles and Techniques', 'Hydrocarbons'],
+SC_MA11:['Sets', 'Relations and Functions', 'Trigonometric Functions', 'Complex Numbers and Quadratic Equations', 'Linear Inequalities', 'Permutations and Combinations', 'Binomial Theorem', 'Sequences and Series', 'Straight Lines', 'Conic Sections', 'Introduction to Three Dimensional Geometry', 'Limits and Derivatives', 'Statistics', 'Probability'],
+SC_BI11:['The Living World', 'Biological Classification', 'Plant Kingdom', 'Animal Kingdom', 'Morphology of Flowering Plants', 'Anatomy of Flowering Plants', 'Structural Organisation in Animals', 'Cell: The Unit of Life', 'Biomolecules', 'Cell Cycle and Cell Division', 'Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development', 'Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Excretory Products and their Elimination', 'Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration'],
+SC_PH12:['Electric Charges and Fields', 'Electrostatic Potential and Capacitance', 'Current Electricity', 'Moving Charges and Magnetism', 'Magnetism and Matter', 'Electromagnetic Induction', 'Alternating Current', 'Electromagnetic Waves', 'Ray Optics and Optical Instruments', 'Wave Optics', 'Dual Nature of Radiation and Matter', 'Atoms', 'Nuclei', 'Semiconductor Electronics'],
+SC_CH12:['Solutions', 'Electrochemistry', 'Chemical Kinetics', 'The d- and f-Block Elements', 'Coordination Compounds', 'Haloalkanes and Haloarenes', 'Alcohols, Phenols and Ethers', 'Aldehydes, Ketones and Carboxylic Acids', 'Amines', 'Biomolecules'],
+SC_MA12:['Relations and Functions', 'Inverse Trigonometric Functions', 'Matrices', 'Determinants', 'Continuity and Differentiability', 'Applications of Derivatives', 'Integrals', 'Applications of Integrals', 'Differential Equations', 'Vector Algebra', 'Three Dimensional Geometry', 'Linear Programming', 'Probability'],
+SC_BI12:['Reproduction in Organisms', 'Sexual Reproduction in Flowering Plants', 'Human Reproduction', 'Reproductive Health', 'Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Evolution', 'Human Health and Diseases', 'Strategies for Enhancement in Food Production', 'Microbes in Human Welfare', 'Biotechnology – Principles and Processes', 'Biotechnology and its Applications', 'Organisms and Populations', 'Ecosystem', 'Biodiversity and its Conservation', 'Environmental Issues'],
+SC_HS11:['From the Beginning of Time', 'Writing and City Life', 'An Empire Across Three Continents', 'Nomadic Empires', 'The Three Orders', 'Changing Cultural Traditions', 'Confrontation of Cultures', 'The Industrial Revolution', 'Displacing Indigenous Peoples', 'Paths to Modernisation'],
+SC_PS11:['Constitution: Why and How?', 'Rights in the Indian Constitution', 'Election and Representation', 'The Executive', 'The Legislature', 'The Judiciary', 'Federalism', 'Local Governments', 'Constitution as a Living Document', 'The Philosophy of the Constitution', 'Political Theory: An Introduction', 'Freedom', 'Equality', 'Social Justice', 'Rights', 'Citizenship', 'Nationalism', 'Secularism'],
+SC_GE11:['Geography as a Discipline', 'The Origin and Evolution of the Earth', 'Interior of the Earth', 'Distribution of Oceans and Continents', 'Minerals and Rocks', 'Geomorphic Processes', 'Landforms and their Evolution', 'Composition and Structure of Atmosphere', 'Solar Radiation, Heat Balance and Temperature', 'Atmospheric Circulation and Weather Systems', 'Water in the Atmosphere', 'World Climate and Climate Change', 'Water (Oceans)', 'Movements of Ocean Water', 'Life on the Earth', 'Biodiversity and Conservation', 'India – Location', 'Structure and Physiography', 'Drainage System', 'Climate', 'Natural Vegetation', 'Soils', 'Natural Hazards and Disasters'],
+SC_SO11:['Sociology and Society', 'Terms, Concepts and their Use in Sociology', 'Understanding Social Institutions', 'Culture and Socialisation', 'Doing Sociology: Research Methods', 'Social Structure, Stratification and Social Processes', 'Social Change and Social Order in Rural and Urban Society', 'Environment and Society', 'Introducing Western Sociologists', 'Indian Sociologists'],
+SC_PY11:['What is Psychology?', 'Methods of Enquiry in Psychology', 'The Bases of Human Behaviour', 'Human Development', 'Sensory, Attentional and Perceptual Processes', 'Learning', 'Human Memory', 'Thinking', 'Motivation and Emotion'],
+SC_HS12:['Bricks, Beads and Bones', 'Kings, Farmers and Towns', 'Kinship, Caste and Class', 'Thinkers, Beliefs and Buildings', 'Through the Eyes of Travellers', 'Bhakti-Sufi Traditions', 'An Imperial Capital: Vijayanagara', 'Peasants, Zamindars and the State', 'Kings and Chronicles', 'Colonialism and the Countryside', 'Rebels and the Raj', 'Colonial Cities', 'Mahatma Gandhi and the Nationalist Movement', 'Understanding Partition', 'Framing the Constitution'],
+SC_PS12:['The Cold War Era', 'The End of Bipolarity', 'US Hegemony in World Politics', 'Alternative Centres of Power', 'Contemporary South Asia', 'International Organisations', 'Security in the Contemporary World', 'Environment and Natural Resources', 'Globalisation', 'Challenges of Nation Building', 'Era of One-Party Dominance', 'Politics of Planned Development', 'India’s External Relations', 'Challenges to and Restoration of the Congress System', 'The Crisis of Democratic Order', 'Rise of Popular Movements', 'Regional Aspirations', 'Recent Developments in Indian Politics'],
+SC_GE12:['Human Geography: Nature and Scope', 'The World Population', 'Population Composition', 'Human Development', 'Primary Activities', 'Secondary Activities', 'Tertiary and Quaternary Activities', 'Transport and Communication', 'International Trade', 'Human Settlements', 'Population: Distribution, Density, Growth and Composition', 'Migration', 'Human Development (India)', 'Human Settlements (India)', 'Land Resources and Agriculture', 'Water Resources', 'Mineral and Energy Resources', 'Manufacturing Industries', 'Planning and Sustainable Development in Indian Context', 'Transport and Communication (India)', 'International Trade (India)', 'Geographical Perspective on Selected Issues and Problems'],
+SC_SO12:['Introducing Indian Society', 'The Demographic Structure of Indian Society', 'Social Institutions: Continuity and Change', 'The Market as a Social Institution', 'Patterns of Social Inequality and Exclusion', 'The Challenges of Cultural Diversity', 'Structural Change', 'Cultural Change', 'The Story of Indian Democracy', 'Change and Development in Rural Society', 'Change and Development in Industrial Society', 'Globalisation and Social Change', 'Mass Media and Communications', 'Social Movements'],
+SC_PY12:['Variations in Psychological Attributes', 'Self and Personality', 'Meeting Life Challenges', 'Psychological Disorders', 'Therapeutic Approaches', 'Attitude and Social Cognition', 'Social Influence and Group Processes'],
+SC_HI11:['आरोह – गद्य खंड', 'आरोह – काव्य खंड', 'वितान – पूरक पाठ्यपुस्तक', 'अभिव्यक्ति और माध्यम – अपठित बोध', 'अभिव्यक्ति और माध्यम – रचनात्मक लेखन (पत्र, निबंध, रिपोर्ट)', 'अभिव्यक्ति और माध्यम – जनसंचार और पत्रकारिता'],
+SC_HI12:['आरोह भाग 2 – गद्य खंड', 'आरोह भाग 2 – काव्य खंड', 'वितान भाग 2 – पूरक पाठ्यपुस्तक', 'अभिव्यक्ति और माध्यम – अपठित बोध', 'अभिव्यक्ति और माध्यम – रचनात्मक लेखन (पत्र, निबंध, रिपोर्ट)', 'अभिव्यक्ति और माध्यम – जनसंचार और पत्रकारिता'],
 CU_AC:['Accounting for Not-for-Profit & Partnership','Accounting for Companies (Shares & Debentures)','Analysis of Financial Statements','Computerized Accounting'],
 CU_BS:['Principles and Functions of Management','Business Finance and Marketing','Consumer Protection and Entrepreneurship'],
 CU_EC:['Introductory Microeconomics','Consumer Behaviour and Demand','Introductory Macroeconomics','National Income and Aggregates','Indian Economic Development'],
@@ -1500,7 +1544,7 @@ function canStart(o){
      o.level==='bcom'||o.level==='bcom_h'||o.level==='baf'||o.level==='bbi'||o.level==='bfm'||
      o.level==='btech_cs'||o.level==='btech_ai'||o.level==='bba'||o.level==='bca'||o.level==='mca'||
      o.level==='bsc'||o.level==='bsc_bio'||o.level==='bsc_cs'||o.level==='ba'||o.level==='ba_eng'||o.level==='ba_soc'||o.level==='llb'||o.level==='mba'||o.level==='mcom'||
-     o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='cuet'||
+     o.level==='c5'||o.level==='c8'||o.level==='c9'||o.level==='c10'||o.level==='c11'||o.level==='c12'||o.level==='c11s'||o.level==='c11a'||o.level==='c12s'||o.level==='c12a'||o.level==='cuet'||
      o.level==='upsc'||o.level==='ras'||o.level==='cds'||o.level==='nda'||o.level==='reet'||o.level==='ssc_cgl'||o.level==='ibps_po'||
      o.level==='neet'||o.level==='jee')return {ok:true,msg:''};
   
@@ -1986,7 +2030,7 @@ function nav(){
       streamTabs.map(function(t){
         var lbl=t[2];
         if(t[0]==='icai'){
-          lbl=(C.id==='cs'?'ICSI material':(C.id==='cma'?'ICMAI portal':(C.id==='gov'?'Gov & Defense Hub':(C.id==='med_eng'?'Med & Engg Hub':(C.id==='school'?'Board material & PYQ':(C.id==='college'?'College resources & PYQ':'ICAI material'))))));
+          lbl=(C.id==='cs'?'ICSI material':(C.id==='cma'?'ICMAI portal':(C.id==='gov'?'Gov & Defense Hub':(C.id==='med_eng'?'Med & Engg Hub':(C.id==='school'?'Study material & PYQ':(C.id==='college'?'College resources & PYQ':'ICAI material'))))));
         } else if(t[0]==='papers' && C.id!=='ca'){
           lbl='Subjects & Syllabus';
         } else if(t[0]==='results' && C.id!=='ca'){
@@ -2792,6 +2836,7 @@ async function loadNudges(){
   try{cloud.nudges=await rpc('my_nudges',{})||[];}catch(e){cloud.nudges=[];}
   try{cloud.allowNudges=await rpc('get_allow_nudges',{});}catch(e){}
   try{cloud.alertPartner=await rpc('get_alert_partner',{});}catch(e){}
+  try{await blSync();}catch(e){}
 }
 
 /* ---------- v8: top 3, weekly report, past-paper weightage, paper practice, exam checklist, offline, backup, tomorrow goal, help ---------- */
@@ -3327,7 +3372,7 @@ function viewToday(c){
     '</div>';
   }else{
     var pLbl=C.id==='school'?'School Portal':(C.id==='college'?'College Hub':(C.id==='gov'?'Gov Hub':(C.id==='med_eng'?'Prep Hub':(C.id==='cs'?'ICSI Portal':'ICMAI Portal'))));
-    var pSub=C.id==='school'?'Board material & PYQ':(C.id==='college'?'Past university papers':(C.id==='gov'?'Past papers & syllabus':(C.id==='med_eng'?'NTA question papers':'Official study material')));
+    var pSub=C.id==='school'?'Chapter PDFs & PYQ':(C.id==='college'?'Past university papers':(C.id==='gov'?'Past papers & syllabus':(C.id==='med_eng'?'NTA question papers':'Official study material')));
     toolkit='<div class="toolkit-grid">'+
       '<div class="toolkit-item" data-act="tab" data-t="papers"><div class="t-icon">📚</div><div class="t-tit">Subjects & Syllabus</div><div class="t-sub">Chapter progress & confidence</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="ai"><div class="t-icon">✨</div><div class="t-tit">AI Tutor</div><div class="t-sub">Concept doubt solver</div></div>'+
@@ -3395,7 +3440,7 @@ function goalsCard(P){
   return h+'</div>';
 }
 
-var LVPFX={foundation:'FD',inter:'IN',final:'FN',cseet:'CS_ET',csexec:'CS_EX',csprof:'CS_PR',cmafound:'CM_FD',cmainter:'CM_IN',cmafinal:'CM_FN',c5:'SC_M5',c8:'SC_M8',c9:'SC_M9',c10:'SC_M10',c11:'SC_AC11',c12:'SC_AC12',cuet:'CU_AC'};
+var LVPFX={foundation:'FD',inter:'IN',final:'FN',cseet:'CS_ET',csexec:'CS_EX',csprof:'CS_PR',cmafound:'CM_FD',cmainter:'CM_IN',cmafinal:'CM_FN',c5:'SC_M5',c8:'SC_M8',c9:'SC_M9',c10:'SC_M10',c11:'SC_AC11',c12:'SC_AC12',c11s:'SC_PH11',c11a:'SC_HS11',c12s:'SC_PH12',c12a:'SC_HS12',cuet:'CU_AC'};
 async function loadPdfs(){
   if(!cloud.client||!cloud.user)return;
   try{var r=await cloud.client.rpc('library_list');if(r.error){cloud.lib=null;return;}cloud.lib=r.data&&typeof r.data==='object'?r.data:null;}catch(e){cloud.lib=null;}
@@ -3911,8 +3956,24 @@ function lbCard(){
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
   var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
-  if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off without your buddy’s code.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
-  else h+='<div class="mut">Pick a 4-digit code and give it to your partner or a friend. Then you cannot switch off Strict focus in a weak moment. Works on this device; clearing the app data removes it.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
+  if(!cloud.user)return h+'<div class="mut">Sign in to use Buddy Lock. Your friend sets the lock, so you cannot remove it yourself.</div></div>';
+  if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off until your buddy'+(ui.blBuddy?' ('+esc(ui.blBuddy)+')':'')+' tells you the 4-digit code. The code is in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Code from buddy" style="width:150px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
+  else h+='<div class="mut">Type your partner’s email. The app makes a secret 4-digit code and shows it only in your partner’s Partner tab. You cannot see it or remove the lock without them.</div><div class="row" style="margin-top:6px"><input type="email" id="bl-mail" placeholder="Partner email" style="width:220px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
+  return h+'</div>';
+}
+function blSync(){
+  if(!cloud.user)return Promise.resolve();
+  return rpc('buddy_lock_status',{}).then(function(r){
+    var o=tmOpts(),on=!!(r&&r.active);ui.blBuddy=on?r.buddy:'';
+    if(on&&!o.lock){o.lock='srv';o.strict=true;tmOptSave(o);}
+    else if(!on&&o.lock){o.lock='';tmOptSave(o);}
+    return rpc('buddy_lock_codes',{});
+  }).then(function(c){ui.blCodes=c||[];}).catch(function(){});
+}
+function blCodesCard(){
+  var L=ui.blCodes||[];if(!L.length)return '';
+  var h='<div class="card"><h3>🔒 Buddy Lock codes</h3><div class="mut">These friends asked you to hold their lock. Give the code only when they really need to unlock.</div>';
+  L.forEach(function(x){h+='<div class="row" style="margin-top:8px;align-items:center"><div style="flex:1"><b>'+esc(x.owner_email)+'</b><br>Code: <b style="font-size:22px;letter-spacing:4px">'+esc(x.code)+'</b></div><button class="btn sec sm" data-act="blrel" data-e="'+esc(x.owner_email)+'">Release</button></div>';});
   return h+'</div>';
 }
 var PTIME={morning:'Morning',afternoon:'Afternoon',evening:'Evening',night:'Night'};
@@ -4013,7 +4074,7 @@ function viewPartner(c){
   if(!cloud.user)return '<div class="card"><h3>Partner</h3><p>Sign in first (Settings → Cloud account).</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Go to Settings</button></div>';
   var me=cloud.user.id,myMail=String(cloud.user.email||'').toLowerCase();
   var po=S.profiles.map(function(p){var sel=shareProfile();return '<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.name)+' • '+esc(LEVELS[p.level].name)+'</option>';}).join('');
-  var h='<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
+  var h=blCodesCard()+'<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
   var secGrp=groupCard(),secLb=lbCard2()+lbCard();h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
@@ -5743,9 +5804,26 @@ function proofSave(P){
   if(window.html2canvas){go();return;}
   toast('Making image...');var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=go;sc.onerror=function(){d.remove();toast('Could not load the image tool. Check internet.');};document.head.appendChild(sc);
 }
+function schoolPdfCard(P){
+  var lv=LEVELS[P.level];if(!lv)return '';
+  if(ui.schoolPdfs===undefined){ui.schoolPdfs=null;fetch('school-pdfs.json?v='+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){ui.schoolPdfs=j||{};renderKeep();}).catch(function(){ui.schoolPdfs={};renderKeep();});}
+  var ids=[];Object.keys(lv.groups||{}).forEach(function(g){(lv.groups[g].p||[]).forEach(function(p){if(ids.indexOf(p)<0)ids.push(p);});});
+  var D=ui.schoolPdfs||{},h='<div class="card"><b>📄 Chapter PDFs (NCERT)</b><div class="mut" style="font-size:12px;margin:4px 0 8px">Tap a subject, then a chapter. The PDF opens directly.</div>';
+  if(ui.schoolPdfs===null)return h+'<div class="mut">Loading…</div></div>';
+  var any=false;
+  ids.forEach(function(id){
+    var L=D[id];if(!L||!L.length)return;any=true;
+    var names=SYL[id]||[],same=names.length===L.length;
+    h+='<details style="margin-top:6px"><summary><b>'+esc(PAPERS[id]?PAPERS[id].n:id)+'</b> <span class="mut">('+L.length+' PDFs)</span></summary>';
+    L.forEach(function(x,i){h+='<div class="blk"><div style="flex:1">'+esc(same?(i+1)+'. '+names[i]:'Chapter file '+(i+1)+' ('+x.b+')')+'</div><a class="btn sm sec" href="'+esc(x.u)+'" target="_blank" rel="noopener">Open PDF</a></div>';});
+    h+='</details>';
+  });
+  if(!any)h+='<div class="mut">PDF list is not ready yet. It is filled by the “School PDFs sync” job.</div>';
+  return h+'</div>';
+}
 function viewSchoolResources(P){
-  var h='<div class="card" style="border-color:var(--ac)">'+
-    '<h3>🎒 School Boards Official Material & PYQ Hub</h3>'+
+  var h=schoolPdfCard(P)+'<div class="card" style="border-color:var(--ac)">'+
+    '<h3>🎒 Study Material & PYQ Hub</h3>'+
     '<div class="mut">Blueprints, Model Question Papers, Marking Schemes & Sample Papers for CBSE, RBSE (Rajasthan Board) and State Boards.</div>'+
     '</div>';
 
@@ -7169,8 +7247,9 @@ function act(a,d){
   if(a==='refshare'){var R0=cloud.ref;if(!R0||!R0.code)return;var lk0=location.origin+location.pathname+'?ref='+R0.code,tx0='Study with me on Studify CA. Use my code '+R0.code+' and we both get 7 days premium: '+lk0;
     if(navigator.share){navigator.share({title:'Studify CA',text:tx0}).catch(function(){});}
     else{try{navigator.clipboard.writeText(tx0).then(function(){toast('Copied. Paste it in WhatsApp');},function(){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');});}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');}}return;}
-  if(a==='blset'){var bc=readv('bl-code').trim();if(!/^\d{4}$/.test(bc)){toast('Code must be 4 digits');return;}var bo=tmOpts();bo.lock=blHash(bc);bo.strict=true;tmOptSave(bo);toast('Buddy Lock is on. Give the code to your buddy and forget it yourself.');render();return;}
-  if(a==='blopen'){var bc2=readv('bl-code').trim(),bo2=tmOpts();if(blHash(bc2)!==bo2.lock){toast('Wrong code');return;}bo2.lock='';tmOptSave(bo2);toast('Lock removed');render();return;}
+  if(a==='blset'){var bm=readv('bl-mail').trim();if(!bm){toast('Type your partner email');return;}guard(rpc('buddy_lock_set',{p_buddy_email:bm}).then(function(){return blSync();}).then(function(){toast('Buddy Lock is on. Your partner can see the code in their Partner tab.');render();}));return;}
+  if(a==='blopen'){var bc2=readv('bl-code').trim();guard(rpc('buddy_lock_unlock',{p_code:bc2}).then(function(ok){if(!ok){toast('Wrong code');return;}return blSync().then(function(){toast('Lock removed');render();});}));return;}
+  if(a==='blrel'){guard(rpc('buddy_lock_release',{p_owner_email:d.e}).then(function(){return blSync();}).then(function(){toast('Released');render();}));return;}
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
