@@ -1144,6 +1144,15 @@ function dskLoad(){
   try{DSK.getUsage().then(function(u){ui.dskU=u;renderKeep();}).catch(function(){});}catch(e){}
 }
 function natApps(){return ui.natApps||null;}
+function natReport(){
+  try{
+    var N=window.StudifyAndroid;if(!N||!N.takeDistractions||!cloud.client||!cloud.user)return;
+    var q=JSON.parse(N.takeDistractions()||'[]'),seen={},u=[];
+    q.forEach(function(x){if(!seen[x]){seen[x]=1;u.push(x);}});
+    u.slice(0,3).forEach(function(app){rpc('report_distraction',{p_app:app}).catch(function(){});});
+  }catch(e){}
+}
+window.addEventListener('studify-native-resume',function(){setTimeout(natReport,1500);});
 function natCard(){
   var N=window.StudifyAndroid;if(!N)return '';
   var on=false,uOk=false,oOk=false,blocked=[];
@@ -1159,6 +1168,7 @@ function natCard(){
   h+='<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="anapps">'+(natApps()?'Refresh app list':'Choose apps to block')+'</button></div>';
   var L=natApps();
   if(L){h+='<div style="max-height:260px;overflow:auto;margin-top:8px">';L.forEach(function(x){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--tx)"><input type="checkbox" data-act="antog" data-p="'+esc(x.pkg)+'"'+(blocked.indexOf(x.pkg)>=0?' checked':'')+'> '+esc(x.name)+'</label>';});h+='</div>';}
+  if(cloud.user)h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-chg="alertpartner"'+(cloud.alertPartner===false?'':' checked')+'> Tell my partner when I open a blocked app</label>';
   h+='<div class="row" style="margin-top:10px">'+(on?'<button class="btn danger" data-act="anstop">Turn focus OFF</button>':'<button class="btn" data-act="anstart">Turn focus ON</button>')+'</div></div>';
   return h;
 }
@@ -2760,6 +2770,7 @@ async function loadNudges(){
   if(!cloud.client||!cloud.user)return;
   try{cloud.nudges=await rpc('my_nudges',{})||[];}catch(e){cloud.nudges=[];}
   try{cloud.allowNudges=await rpc('get_allow_nudges',{});}catch(e){}
+  try{cloud.alertPartner=await rpc('get_alert_partner',{});}catch(e){}
 }
 
 /* ---------- v8: top 3, weekly report, past-paper weightage, paper practice, exam checklist, offline, backup, tomorrow goal, help ---------- */
@@ -7486,6 +7497,7 @@ function chg(k,d,el){
   if(k.indexOf('gd')===0){gdChg(k,d,el);return;}
   if(k.indexOf('pt')===0){ptChg(k,d,el);return;}
   if(k==='pushremind'||k==='pushnudge'||k==='pushtime'){var po=pushPrefs();if(k==='pushremind')po.remind=el.checked;else if(k==='pushnudge')po.nudge=el.checked;else{var tv=timeVal('push-time');if(/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(tv))po.time=tv;}pushSave(po);guard(pushUpdate().then(function(){toast('Saved');}));return;}
+  if(k==='alertpartner'){guard(rpc('set_alert_partner',{p_on:el.checked}).then(function(m){cloud.alertPartner=el.checked;toast(m);}));return;}
   if(k==='allownudge'){guard(rpc('set_allow_nudges',{p_allow:el.checked}).then(function(m){cloud.allowNudges=el.checked;toast(m);}));return;}
   if(k==='lang'){try{localStorage.setItem(LANGK,el.value);}catch(e){}render();return;}
   if(k==='hfidx'){if(ui.hf)ui.hf.idx=Number(el.value);return;}

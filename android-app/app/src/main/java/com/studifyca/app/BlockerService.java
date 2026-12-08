@@ -92,6 +92,11 @@ public class BlockerService extends Service {
             String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date(now));
             SharedPreferences p = sp(this);
             p.edit().putInt("v_" + day, p.getInt("v_" + day, 0) + 1).apply();
+            try {
+                org.json.JSONArray q = new org.json.JSONArray(p.getString("queue", "[]"));
+                if (q.length() < 20) q.put(label);
+                p.edit().putString("queue", q.toString()).apply();
+            } catch (Exception ignored) { }
             Notifier.show(this, 9001, "Focus broken: " + label, "You opened " + label + " during study time. Come back to Studify CA and finish your block.");
             Intent b = new Intent(this, BlockActivity.class);
             b.putExtra("label", label);

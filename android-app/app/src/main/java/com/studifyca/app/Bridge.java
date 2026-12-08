@@ -108,6 +108,14 @@ public class Bridge {
 
     @JavascriptInterface public void stopBlock() { BlockerService.stop(a); }
 
+    /** Names of blocked apps opened since the last call (cleared on read). */
+    @JavascriptInterface public String takeDistractions() {
+        SharedPreferences p = BlockerService.sp(a);
+        String q = p.getString("queue", "[]");
+        p.edit().putString("queue", "[]").apply();
+        return q;
+    }
+
     @JavascriptInterface public int distractionsToday() {
         String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
         return BlockerService.sp(a).getInt("v_" + day, 0);
