@@ -70,6 +70,13 @@ public class BlockerService extends Service {
         }
     };
 
+    private long lastTick = 0;
+
+    private String labelOf(String pkg) {
+        try { return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0))); }
+        catch (Exception e) { return pkg; }
+    }
+
     private void check() {
         if (!wanted(this)) { running = false; stopSelf(); return; }
         UsageStatsManager um = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
@@ -81,16 +88,27 @@ public class BlockerService extends Service {
             ev.getNextEvent(e);
             if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) fg = e.getPackageName();
         }
-        if (fg == null) return;
-        lastPkg = fg;
+        if (fg != null) lastPkg = fg; else fg = lastPkg;
+        if (fg == null || fg.length() == 0) return;
+        SharedPreferences p = sp(this);
+
+        // usage for this study session
+        if (p.getBoolean("session", false) && lastTick > 0) {
+            long dt = Math.min(3000, now - lastTick);
+            try {
+                org.json.JSONObject u = new org.json.JSONObject(p.getString("usage", "{}"));
+                u.put(fg, u.optLong(fg, 0) + dt);
+                p.edit().putString("usage", u.toString()).apply();
+            } catch (Exception ignored) { }
+        }
+        lastTick = now;
+
         if (fg.equals(getPackageName())) return;
-        Set<String> blocked = sp(this).getStringSet("apps", new HashSet<String>());
+        Set<String> blocked = p.getStringSet("apps", new HashSet<String>());
         if (blocked.contains(fg) && now - lastShown > 1500) {
             lastShown = now;
-            String label = fg;
-            try { label = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(fg, 0))); } catch (Exception ignored) { }
+            String label = labelOf(fg);
             String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date(now));
-            SharedPreferences p = sp(this);
             p.edit().putInt("v_" + day, p.getInt("v_" + day, 0) + 1).apply();
             try {
                 org.json.JSONArray q = new org.json.JSONArray(p.getString("queue", "[]"));

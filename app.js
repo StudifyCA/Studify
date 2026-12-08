@@ -1144,6 +1144,24 @@ function dskLoad(){
   try{DSK.getUsage().then(function(u){ui.dskU=u;renderKeep();}).catch(function(){});}catch(e){}
 }
 function natApps(){return ui.natApps||null;}
+function natAuto(){try{return localStorage.getItem('studify_nat_auto')!=='0';}catch(e){return true;}}
+function natSync(){
+  var N=window.StudifyAndroid;if(!N||!N.setSession)return;
+  var t=tmGet(),act=!!(t&&!t.rest&&(t.t0||t.paused));
+  try{
+    if(!ui.natDefInit){ui.natDefInit=true;var done=localStorage.getItem('studify_nat_defs');if(!done){var cur0=JSON.parse(N.getBlocked());if(!cur0.length)N.setBlocked(N.defaultBlocked());localStorage.setItem('studify_nat_defs','1');}}
+    if(act!==ui.natSess){ui.natSess=act;N.setSession(act);}
+    if(act&&natAuto()&&!N.isBlocking()){var bl=JSON.parse(N.getBlocked());if(bl.length&&N.hasUsageAccess()&&N.hasOverlay()){N.startBlock();ui.natAutoOn=true;}}
+    if(!act&&ui.natAutoOn&&N.isBlocking()){N.stopBlock();ui.natAutoOn=false;}
+  }catch(e){}
+}
+function natUsageHtml(N){
+  var u=[];try{u=JSON.parse(N.sessionUsage()||'[]');}catch(e){}
+  if(!u.length)return '<div class="mut" style="margin-top:6px">Apps used during your study session will show here.</div>';
+  var h='<div style="margin-top:8px"><b>Apps used this study session</b>';
+  u.slice(0,8).forEach(function(x){var m=Math.round(x.secs/60);h+='<div class="row" style="justify-content:space-between"><span>'+esc(x.name)+'</span><span class="mut">'+(m>=1?m+' min':x.secs+' sec')+'</span></div>';});
+  return h+'</div>';
+}
 function natReport(){
   try{
     var N=window.StudifyAndroid;if(!N||!N.takeDistractions||!cloud.client||!cloud.user)return;
@@ -1162,6 +1180,7 @@ function natCard(){
   h+='<div class="row" style="margin-top:8px"><button class="btn" data-act="antest">Send test notification</button>'+(N.notificationsAllowed()?'':'<button class="btn sec" data-act="annotif">Allow notifications</button>')+'</div>';
   h+='<h4 style="margin:14px 0 4px">App blocker</h4><div class="mut">While focus is ON, the apps you pick are blocked. You must allow two permissions once.</div>';
   h+='<div class="row" style="margin-top:8px">'+(uOk?'<span class="chip ok">Usage access: on</span>':'<button class="btn sec sm" data-act="anusage">1. Allow usage access</button>')+(oOk?'<span class="chip ok">Display over apps: on</span>':'<button class="btn sec sm" data-act="anoverlay">2. Allow display over apps</button>')+'</div>';
+  h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-chg="nat_auto"'+(natAuto()?' checked':'')+'> Turn focus on automatically when I start the study timer</label>';
   h+='<div class="mut" style="margin-top:8px">Blocked apps: '+blocked.length+'</div>';
   var dis=0;try{dis=N.distractionsToday();}catch(e){}
   h+='<div class="mut">Distractions caught today: <b>'+dis+'</b></div>';
@@ -1169,6 +1188,8 @@ function natCard(){
   var L=natApps();
   if(L){h+='<div style="max-height:260px;overflow:auto;margin-top:8px">';L.forEach(function(x){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--tx)"><input type="checkbox" data-act="antog" data-p="'+esc(x.pkg)+'"'+(blocked.indexOf(x.pkg)>=0?' checked':'')+'> '+esc(x.name)+'</label>';});h+='</div>';}
   if(cloud.user)h+='<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" data-chg="alertpartner"'+(cloud.alertPartner===false?'':' checked')+'> Tell my partner when I open a blocked app</label>';
+  h+=natUsageHtml(N);
+  h+='<div class="row" style="margin-top:8px"><button class="btn sec sm" data-act="anbattery">Allow background running</button></div><div class="mut">If alerts stop coming, tap this and choose Allow. Some phones also need Studify CA set to "No restrictions" in battery settings.</div>';
   h+='<div class="row" style="margin-top:10px">'+(on?'<button class="btn danger" data-act="anstop">Turn focus OFF</button>':'<button class="btn" data-act="anstart">Turn focus ON</button>')+'</div></div>';
   return h;
 }
@@ -3154,6 +3175,7 @@ function timerOptsCard(){
     '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+blBlock(o)+'</div>';
 }
 function tmTick(){
+  try{natSync();}catch(e){}
   var t=tmGet();if(!t)return;
   var now=Date.now();
   if(t.rest){
@@ -7154,6 +7176,7 @@ function act(a,d){
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
   if(a==='retrycloud'){cloud.state='loading';render();window.studifyLoadCloud();return;}
   if(a==='google'){googleSignIn();return;}
+  if(a==='anbattery'){try{StudifyAndroid.openBatterySettings();}catch(e){}return;}
   if(a==='antest'){try{StudifyAndroid.notify('Studify CA test','Notifications are working on this phone.');toast('Test sent. Pull down your notification bar.');}catch(e){toast('Could not send');}return;}
   if(a==='annotif'){try{StudifyAndroid.requestNotifications();}catch(e){}return;}
   if(a==='anusage'){try{StudifyAndroid.openUsageSettings();toast('Find Studify CA in the list and turn it ON');}catch(e){}return;}
@@ -7497,6 +7520,7 @@ function chg(k,d,el){
   if(k.indexOf('gd')===0){gdChg(k,d,el);return;}
   if(k.indexOf('pt')===0){ptChg(k,d,el);return;}
   if(k==='pushremind'||k==='pushnudge'||k==='pushtime'){var po=pushPrefs();if(k==='pushremind')po.remind=el.checked;else if(k==='pushnudge')po.nudge=el.checked;else{var tv=timeVal('push-time');if(/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(tv))po.time=tv;}pushSave(po);guard(pushUpdate().then(function(){toast('Saved');}));return;}
+  if(k==='nat_auto'){try{localStorage.setItem('studify_nat_auto',el.checked?'1':'0');}catch(e){}return;}
   if(k==='alertpartner'){guard(rpc('set_alert_partner',{p_on:el.checked}).then(function(m){cloud.alertPartner=el.checked;toast(m);}));return;}
   if(k==='allownudge'){guard(rpc('set_allow_nudges',{p_allow:el.checked}).then(function(m){cloud.allowNudges=el.checked;toast(m);}));return;}
   if(k==='lang'){try{localStorage.setItem(LANGK,el.value);}catch(e){}render();return;}
