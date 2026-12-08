@@ -1885,7 +1885,7 @@ var tabs=[['qr','\u26a1','Quick revision'],['today','\u2600','Today'],['papers',
 function toast(m){
   ui.toast=m;var old=document.querySelector('.toast');if(old)old.remove();
   var d=document.createElement('div');d.className='toast';d.textContent=tr(m);document.body.appendChild(d);
-  setTimeout(function(){if(d.parentNode)d.remove();},2600);
+  setTimeout(function(){if(d.parentNode)d.remove();},String(m).length>40?5000:2600);
 }
 function commit(){var P=cur(),nb=[];if(P){P.dirty=true;try{nb=checkBadges(P);}catch(e){}}save();render();schedSync();if(nb.length)setTimeout(function(){toast('Badge earned: '+nb.join(', '));},2700);}
 
@@ -6591,6 +6591,11 @@ function hwChg(k,d,el){
 }
 
 function viewGate(){
+  if(isInApp()&&cloud.cfg&&(cloud.state==='nolib'||cloud.state==='loading'||cloud.state==='off')){
+    var lg='<div style="text-align:center;margin:28px 0 8px"><div style="font-size:26px;font-weight:800">Studify</div><div class="mut">One Platform. Every Ambition.</div></div>';
+    if(cloud.state==='nolib')return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+lg+'<div class="card" style="text-align:center"><h3>Cannot connect</h3><div class="mut">Please check your internet. You must sign in first, then you can create your plan.</div><div style="margin-top:12px"><button class="btn" data-act="retrycloud">Try again</button></div></div></div>';
+    return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+lg+'<div class="card" style="text-align:center"><h3>Connecting\u2026</h3><div class="mut">Please wait</div></div></div>';
+  }
   if(!cloud.cfg||cloud.state==='nolib'||cloud.state==='off')return '';
   var logo='<div style="text-align:center;margin:28px 0 8px"><div style="font-size:26px;font-weight:800">Studify</div><div class="mut">One Platform. Every Ambition.</div></div>';
   var mk=cloud.msg?'<div class="chip '+(cloud.msgKind||'')+'" style="margin:8px 0;white-space:normal">'+esc(cloud.msg)+'</div>':'';
@@ -7134,6 +7139,7 @@ function act(a,d){
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
+  if(a==='retrycloud'){cloud.state='loading';render();window.studifyLoadCloud();return;}
   if(a==='google'){googleSignIn();return;}
   if(a==='antest'){try{StudifyAndroid.notify('Studify CA test','Notifications are working on this phone.');toast('Test sent. Pull down your notification bar.');}catch(e){toast('Could not send');}return;}
   if(a==='annotif'){try{StudifyAndroid.requestNotifications();}catch(e){}return;}
@@ -7285,7 +7291,7 @@ function act(a,d){
     }
     if(!groups.length){toast('Pick at least one group');return;}
     if(!o.date){toast('Choose the exam date');return;}
-    var gt=canStart(o);if(!gt.ok){toast(gt.msg);return;}
+    var gt=canStart(o);if(!gt.ok){toast(gt.msg);try{var wbx=document.querySelector('.warnbox');if(wbx)wbx.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}return;}
     var hrs=Number(o.hours);
     if(!(hrs>=1&&hrs<=14)){toast('Daily hours must be between 1 and 14');return;}
     var np=newProfile({name:String(o.name||'').trim(),level:o.level,groups:groups,examDate:o.date,dailyHours:hrs,rest:Number(o.rest),dateAuto:!!o.auto});
@@ -7607,10 +7613,16 @@ if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{var da=localStorage.getItem
 function hasStoredSession(){try{for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token/.test(localStorage.key(i)))return true;}}catch(e){}return false;}
 window.studifyLoadCloud=function(cb){
   if(window.supabase&&window.supabase.createClient){if(!cloud.client)initCloud();if(cb)cb();return;}
-  var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  sc.onload=function(){initCloud();renderKeep();if(cb)cb();};
-  sc.onerror=function(){cloud.state='nolib';render();if(cb)cb();};
-  document.head.appendChild(sc);
+  var srcs=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js'],ix=0;
+  cloud.state='loading';
+  (function next(){
+    if(window.supabase&&window.supabase.createClient){initCloud();renderKeep();if(cb)cb();return;}
+    if(ix>=srcs.length){cloud.state='nolib';render();if(cb)cb();return;}
+    var sc=document.createElement('script');sc.src=srcs[ix++];
+    sc.onload=function(){if(window.supabase&&window.supabase.createClient){initCloud();renderKeep();if(cb)cb();}else next();};
+    sc.onerror=function(){try{sc.remove();}catch(e){}next();};
+    document.head.appendChild(sc);
+  })();
 };
 (function bootCloud(){
   var needNow=!cloud.cfg||isInApp()||hasStoredSession()||/[?&#](code|access_token|refresh_token|error_description)=/.test(location.href);
