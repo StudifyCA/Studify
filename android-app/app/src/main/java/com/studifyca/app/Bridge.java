@@ -94,6 +94,34 @@ public class Bridge {
         BlockerService.sp(a).edit().putStringSet("apps", s).apply();
     }
 
+    @JavascriptInterface public void setAllowed(String jsonArray) {
+        Set<String> s = new HashSet<>();
+        try {
+            JSONArray j = new JSONArray(jsonArray);
+            for (int i = 0; i < j.length(); i++) s.add(j.getString(i));
+        } catch (Exception ignored) { }
+        BlockerService.sp(a).edit().putStringSet("allowed", s).apply();
+    }
+
+    @JavascriptInterface public String getAllowed() {
+        return new JSONArray(BlockerService.sp(a).getStringSet("allowed", new HashSet<String>())).toString();
+    }
+
+    /** Useful apps installed on this phone: clock, calculator, notes, docs/PDF, contacts, messages, payments. */
+    @JavascriptInterface public String defaultAllowed() {
+        String[] known = {"com.google.android.deskclock", "com.android.deskclock", "com.oneplus.deskclock", "com.coloros.alarmclock", "com.oplus.alarmclock", "com.sec.android.app.clockpackage", "com.miui.clock",
+                "com.google.android.calculator", "com.android.calculator2", "com.oneplus.calculator", "com.coloros.calculator", "com.oplus.calculator", "com.sec.android.app.popupcalculator", "com.miui.calculator",
+                "com.google.android.contacts", "com.android.contacts", "com.google.android.apps.messaging", "com.android.mms",
+                "com.google.android.apps.docs", "com.google.android.apps.docs.editors.docs", "com.google.android.keep", "com.adobe.reader", "com.microsoft.office.onenote", "com.google.android.apps.books",
+                "com.google.android.apps.nbu.paisa.user", "com.phonepe.app", "net.one97.paytm"};
+        JSONArray out = new JSONArray();
+        PackageManager pm = a.getPackageManager();
+        for (String k : known) {
+            try { pm.getPackageInfo(k, 0); out.put(k); } catch (Exception ignored) { }
+        }
+        return out.toString();
+    }
+
     @JavascriptInterface public String getBlocked() {
         return new JSONArray(BlockerService.sp(a).getStringSet("apps", new HashSet<String>())).toString();
     }
