@@ -27,6 +27,10 @@ public class Bridge {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
     }
 
+    @JavascriptInterface public String fcmToken() {
+        return a.getSharedPreferences("studify_fcm", Context.MODE_PRIVATE).getString("token", "");
+    }
+
     @JavascriptInterface public String version() { return "1.0.0"; }
 
     @JavascriptInterface public void notify(String title, String body) {
@@ -103,6 +107,19 @@ public class Bridge {
     }
 
     @JavascriptInterface public void stopBlock() { BlockerService.stop(a); }
+
+    /** Names of blocked apps opened since the last call (cleared on read). */
+    @JavascriptInterface public String takeDistractions() {
+        SharedPreferences p = BlockerService.sp(a);
+        String q = p.getString("queue", "[]");
+        p.edit().putString("queue", "[]").apply();
+        return q;
+    }
+
+    @JavascriptInterface public int distractionsToday() {
+        String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
+        return BlockerService.sp(a).getInt("v_" + day, 0);
+    }
 
     @JavascriptInterface public boolean isBlocking() { return BlockerService.wanted(a); }
 }
