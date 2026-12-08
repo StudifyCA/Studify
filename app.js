@@ -2792,6 +2792,7 @@ async function loadNudges(){
   try{cloud.nudges=await rpc('my_nudges',{})||[];}catch(e){cloud.nudges=[];}
   try{cloud.allowNudges=await rpc('get_allow_nudges',{});}catch(e){}
   try{cloud.alertPartner=await rpc('get_alert_partner',{});}catch(e){}
+  try{await blSync();}catch(e){}
 }
 
 /* ---------- v8: top 3, weekly report, past-paper weightage, paper practice, exam checklist, offline, backup, tomorrow goal, help ---------- */
@@ -3911,8 +3912,24 @@ function lbCard(){
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
   var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
-  if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off without your buddy’s code.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
-  else h+='<div class="mut">Pick a 4-digit code and give it to your partner or a friend. Then you cannot switch off Strict focus in a weak moment. Works on this device; clearing the app data removes it.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
+  if(!cloud.user)return h+'<div class="mut">Sign in to use Buddy Lock. Your friend sets the lock, so you cannot remove it yourself.</div></div>';
+  if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off until your buddy'+(ui.blBuddy?' ('+esc(ui.blBuddy)+')':'')+' tells you the 4-digit code. The code is in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Code from buddy" style="width:150px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
+  else h+='<div class="mut">Type your partner’s email. The app makes a secret 4-digit code and shows it only in your partner’s Partner tab. You cannot see it or remove the lock without them.</div><div class="row" style="margin-top:6px"><input type="email" id="bl-mail" placeholder="Partner email" style="width:220px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
+  return h+'</div>';
+}
+function blSync(){
+  if(!cloud.user)return Promise.resolve();
+  return rpc('buddy_lock_status',{}).then(function(r){
+    var o=tmOpts(),on=!!(r&&r.active);ui.blBuddy=on?r.buddy:'';
+    if(on&&!o.lock){o.lock='srv';o.strict=true;tmOptSave(o);}
+    else if(!on&&o.lock){o.lock='';tmOptSave(o);}
+    return rpc('buddy_lock_codes',{});
+  }).then(function(c){ui.blCodes=c||[];}).catch(function(){});
+}
+function blCodesCard(){
+  var L=ui.blCodes||[];if(!L.length)return '';
+  var h='<div class="card"><h3>🔒 Buddy Lock codes</h3><div class="mut">These friends asked you to hold their lock. Give the code only when they really need to unlock.</div>';
+  L.forEach(function(x){h+='<div class="row" style="margin-top:8px;align-items:center"><div style="flex:1"><b>'+esc(x.owner_email)+'</b><br>Code: <b style="font-size:22px;letter-spacing:4px">'+esc(x.code)+'</b></div><button class="btn sec sm" data-act="blrel" data-e="'+esc(x.owner_email)+'">Release</button></div>';});
   return h+'</div>';
 }
 var PTIME={morning:'Morning',afternoon:'Afternoon',evening:'Evening',night:'Night'};
@@ -4013,7 +4030,7 @@ function viewPartner(c){
   if(!cloud.user)return '<div class="card"><h3>Partner</h3><p>Sign in first (Settings → Cloud account).</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Go to Settings</button></div>';
   var me=cloud.user.id,myMail=String(cloud.user.email||'').toLowerCase();
   var po=S.profiles.map(function(p){var sel=shareProfile();return '<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.name)+' • '+esc(LEVELS[p.level].name)+'</option>';}).join('');
-  var h='<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
+  var h=blCodesCard()+'<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
   var secGrp=groupCard(),secLb=lbCard2()+lbCard();h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
@@ -7169,8 +7186,9 @@ function act(a,d){
   if(a==='refshare'){var R0=cloud.ref;if(!R0||!R0.code)return;var lk0=location.origin+location.pathname+'?ref='+R0.code,tx0='Study with me on Studify CA. Use my code '+R0.code+' and we both get 7 days premium: '+lk0;
     if(navigator.share){navigator.share({title:'Studify CA',text:tx0}).catch(function(){});}
     else{try{navigator.clipboard.writeText(tx0).then(function(){toast('Copied. Paste it in WhatsApp');},function(){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');});}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');}}return;}
-  if(a==='blset'){var bc=readv('bl-code').trim();if(!/^\d{4}$/.test(bc)){toast('Code must be 4 digits');return;}var bo=tmOpts();bo.lock=blHash(bc);bo.strict=true;tmOptSave(bo);toast('Buddy Lock is on. Give the code to your buddy and forget it yourself.');render();return;}
-  if(a==='blopen'){var bc2=readv('bl-code').trim(),bo2=tmOpts();if(blHash(bc2)!==bo2.lock){toast('Wrong code');return;}bo2.lock='';tmOptSave(bo2);toast('Lock removed');render();return;}
+  if(a==='blset'){var bm=readv('bl-mail').trim();if(!bm){toast('Type your partner email');return;}guard(rpc('buddy_lock_set',{p_buddy_email:bm}).then(function(){return blSync();}).then(function(){toast('Buddy Lock is on. Your partner can see the code in their Partner tab.');render();}));return;}
+  if(a==='blopen'){var bc2=readv('bl-code').trim();guard(rpc('buddy_lock_unlock',{p_code:bc2}).then(function(ok){if(!ok){toast('Wrong code');return;}return blSync().then(function(){toast('Lock removed');render();});}));return;}
+  if(a==='blrel'){guard(rpc('buddy_lock_release',{p_owner_email:d.e}).then(function(){return blSync();}).then(function(){toast('Released');render();}));return;}
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}

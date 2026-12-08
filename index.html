@@ -740,10 +740,12 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
   inset: 0;
   background: rgba(0, 0, 0, 0.62);
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 12px 12px;
+  overflow-y: auto;
   z-index: 70;
-  animation: dfade 0.18s ease-out;
+  animation: dfade 0.12s ease-out;
 }
 .modal {
   background: var(--card);
@@ -752,22 +754,22 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
   z-index: 71;
   width: 100%;
   max-width: 540px;
-  border-radius: 24px 24px 0 0;
-  padding: 22px 24px calc(24px + env(safe-area-inset-bottom, 0px));
-  max-height: 88vh;
+  border-radius: 22px;
+  padding: 22px 24px 24px;
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
   opacity: 1;
   border: 1px solid var(--bd);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
-  animation: mslide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dfade 0.12s ease-out;
 }
 @media (min-width: 600px) {
-  .ov { align-items: center; }
+  .ov { align-items: flex-start; padding-top: 6vh; }
   .modal {
     border-radius: 22px;
     padding: 24px 26px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-    animation: mzoom 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: dfade 0.12s ease-out;
   }
 }
 @keyframes mslide {
