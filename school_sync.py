@@ -20,12 +20,36 @@ def ok(url):
     except Exception:
         return False
 
+def catalog():
+    """Reads NCERT's own textbook list: finds book codes and how many chapters each has."""
+    try:
+        req = urllib.request.Request("https://ncert.nic.in/textbook.php", headers={"User-Agent": "Mozilla/5.0"})
+        t = urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "ignore")
+    except Exception as e:
+        print("catalog skip", e, file=sys.stderr); return []
+    res = []
+    for m in re.finditer(r"textbook\.php\?([a-z]{4}\d)=0-(\d+)[^>]*>(.{0,160}?)</", t, re.S | re.I):
+        res.append((m.group(1).lower(), int(m.group(2)), re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip()))
+    print("catalog books:", len(res), file=sys.stderr)
+    return res
+
+import re
+CAT = catalog()
+for code, n, title in CAT:   # Hindi books: pick by title
+    low = title.lower()
+    if any(w in low for w in ("aroh", "aaroh", "vitan", "abhivyakti", "आरोह", "वितान", "अभिव्यक्ति")) and code[0] in "kl":
+        BOOKS.setdefault("SC_HI11" if code[0] == "k" else "SC_HI12", [])
+        if code not in BOOKS["SC_HI11" if code[0] == "k" else "SC_HI12"]:
+            BOOKS["SC_HI11" if code[0] == "k" else "SC_HI12"].append(code)
+KNOWN = {c: n for c, n, _ in CAT}
+
 out = {}
 for paper, books in BOOKS.items():
     items = []
     for b in books:
         n = 1
-        while n <= 30:
+        last = KNOWN.get(b, 30)
+        while n <= last:
             u = f"{BASE}{b}{n:02d}.pdf"
             if not ok(u):
                 break

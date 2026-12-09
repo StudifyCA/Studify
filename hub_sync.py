@@ -1,6 +1,7 @@
 """Collects official notices and PDF links for the CS, CMA, College, Govt-exam and NEET/JEE hubs into hub-data.json.
 Runs on GitHub Actions (needs internet). Each source is optional; a failing site is skipped."""
 import json, re, sys, time, urllib.request, urllib.parse, html as H
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; StudifyBot/1.0)"}
@@ -57,13 +58,38 @@ def collect(url, pdf_only=False, depth=1, limit=30):
                 seen.add(a["u"]); res.append({"t":nice(a),"u":a["u"],"p":True})
     return res[:limit]
 
+def rss(q, limit=12):
+    """Google News search feed: headlines from trusted news outlets (no direct downloads, only news links)."""
+    url="https://news.google.com/rss/search?q="+urllib.parse.quote(q)+"&hl=en-IN&gl=IN&ceid=IN:en"
+    t=get(url); res=[]
+    if not t: return res
+    try:
+        for it in ET.fromstring(t).iter("item"):
+            ti=(it.findtext("title") or "").strip(); li=(it.findtext("link") or "").strip()
+            if ti and li: res.append({"t":ti[:200],"u":li,"p":False})
+            if len(res)>=limit: break
+    except Exception as e:
+        print("rss fail",q,e,file=sys.stderr)
+    return res
+
+NEWSQ={"cs":["ICSI CS Executive Professional exam notice","CSEET exam date ICSI"],
+ "cma":["ICMAI CMA exam notice","CMA Foundation Inter Final exam date ICMAI"],
+ "med_eng":["NEET UG NTA notice","JEE Main NTA notice"],
+ "gov":["UPSC notification","SSC exam notice","IBPS exam notice","RPSC Rajasthan notice"],
+ "college":["UGC notice university","CUET UG NTA notice"]}
+
 SRC={
- "cs":[("ICSI study material (PDF)","https://www.icsi.edu/academic-corner/study-material/",True),
-       ("ICSI guideline answers (PDF)","https://www.icsi.edu/guideline-answers/",True),
-       ("ICSI latest notices","https://www.icsi.edu/home/",False)],
- "cma":[("ICMAI MTPs and RTPs (PDF)","https://icmai.in/studentswebsite/mtp.php",True),
-        ("ICMAI study material and workbooks (PDF)","https://icmai.in/studentswebsite/bos.php",True),
-        ("ICMAI student notices","https://icmai.in/studentswebsite/",False)],
+ "cs":[("ICSI study material list (PDF)","https://www.icsi.edu/media/webmodules/StudyMaterials.html",True),
+       ("ICSI Executive Programme material (PDF)","https://www.icsi.edu/academic-portal/new-syllabus-2022/executive-programme/",True),
+       ("ICSI study material 2023 syllabus (PDF)","https://icsi.edu/academic-portal/new-syllabus-2022/study-material-2023/",True),
+       ("ICSI study material (relevant material)","https://www.icsi.edu/student_rpn/academic-portal/relevant_material/study_material/",True),
+       ("ICSI guideline answers (PDF)","https://www.icsi.edu/guideline-answers/",True)],
+ "cma":[("ICMAI student notifications (PDF)","https://icmai.in/ClntStudents/Student_Notifications",True),
+        ("ICMAI student news and updates","https://www.icmai.in/ClntStudents/StudentNewsandUpdate",False),
+        ("ICMAI updates and announcements","https://www.icmai.in/ClntStudents/UpdateandAnnouncements",False),
+        ("ICMAI study material archive (PDF)","https://icmai.in/ClntStudents/StudyMaterialsArchives",True),
+        ("ICMAI student advisories","https://icmai.in/ClntStudents/Student_Advisories",True),
+        ("ICMAI e-learning resources","https://icmai.in/ClntStudents/ELearning_Knowledge_Resources",False)],
  "med_eng":[("NTA notices","https://nta.ac.in/",False),
             ("NEET UG papers and notices","https://neet.nta.nic.in/",False),
             ("JEE Main papers and notices","https://jeemain.nta.nic.in/",False),
@@ -84,5 +110,8 @@ for hub,lst in SRC.items():
         items=collect(url,pdf_only=pdf)
         out[hub].append({"s":title,"src":url,"i":items})
         print(hub,title,len(items),file=sys.stderr)
+    for q in NEWSQ.get(hub,[]):
+        items=rss(q)
+        if items: out[hub].append({"s":"News: "+q,"src":"news.google.com","i":items})
 json.dump(out,open("hub-data.json","w"),ensure_ascii=False,indent=1)
 print("ok")
