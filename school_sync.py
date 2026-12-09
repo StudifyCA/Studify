@@ -9,6 +9,7 @@ BOOKS = {
  "SC_HS11": ["kehs1"], "SC_PS11": ["keps1", "keps2"], "SC_GE11": ["kegy1", "kegy2"], "SC_SO11": ["kesy1", "kesy2"], "SC_PY11": ["kepy1"],
  "SC_HS12": ["lehs1", "lehs2", "lehs3"], "SC_PS12": ["leps1", "leps2"], "SC_GE12": ["legy1", "legy2"], "SC_SO12": ["lesy1", "lesy2"], "SC_PY12": ["lepy1"],
  "SC_AC11": ["keac1", "keac2"], "SC_BS11": ["kebs1", "kebs2"], "SC_EC11": ["keec1", "keec2"],
+ "SC_HI11": ["khar1", "khvt1", "khab1"], "SC_HI12": ["lhar1", "lhvt1", "lhab1"],
  "SC_AC12": ["leac1", "leac2"], "SC_BS12": ["lebs1", "lebs2"], "SC_EC12": ["leec1", "leec2"],
 }
 def ok(url):

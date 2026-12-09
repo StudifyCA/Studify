@@ -5965,14 +5965,25 @@ function viewMedEngResources(P){
   return h;
 }
 
+function hubCards(key){
+  if(ui.hubData===undefined){ui.hubData=null;fetch('hub-data.json?v='+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){ui.hubData=j||{};renderKeep();}).catch(function(){ui.hubData={};renderKeep();});}
+  var D=ui.hubData;if(D===null)return '<div class="card"><div class="mut">Loading latest notices and PDFs…</div></div>';
+  var L=D[key];if(!L||!L.length)return '';
+  var any=L.some(function(x){return x.i&&x.i.length;});if(!any)return '<div class="card"><div class="mut">Latest notices and PDFs will appear here after the daily sync runs.</div></div>';
+  var h='<div class="card" style="border-color:var(--ac)"><b>📢 Latest notices and PDFs</b><div class="mut" style="font-size:12px;margin:4px 0 8px">Collected from the official sites every day. Last check: '+esc(D.updated||'')+'</div>';
+  L.forEach(function(g,gi){if(!g.i||!g.i.length)return;
+    h+='<details'+(gi===0?' open':'')+' style="margin-top:6px"><summary><b>'+esc(g.s)+'</b> <span class="mut">('+g.i.length+')</span></summary><div style="max-height:320px;overflow:auto">'+
+      g.i.map(function(x){return '<div class="blk"><div style="flex:1;font-size:13px">'+esc(x.t)+'</div><a class="btn sm sec" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+(x.p?'PDF':'Open')+'</a></div>';}).join('')+'</div></details>';});
+  return h+'</div>';
+}
 function viewIcai(c){
   var P=c.P, C=courseOf(P);
   if(C.id==='school') return viewSchoolResources(P);
-  if(C.id==='college') return viewCollegeResources(P);
-  if(C.id==='cs') return viewCsResources(P);
-  if(C.id==='cma') return viewCmaResources(P);
-  if(C.id==='gov') return viewGovResources(P);
-  if(C.id==='med_eng') return viewMedEngResources(P);
+  if(C.id==='college') return hubCards('college')+viewCollegeResources(P);
+  if(C.id==='cs') return hubCards('cs')+viewCsResources(P);
+  if(C.id==='cma') return hubCards('cma')+viewCmaResources(P);
+  if(C.id==='gov') return hubCards('gov')+viewGovResources(P);
+  if(C.id==='med_eng') return hubCards('med_eng')+viewMedEngResources(P);
   annLoad();
   var h='<div class="card"><h3>Official ICAI announcements</h3><div class="mut">Titles and links are copied from icai.org (Board of Studies and Examination pages). ICAI does not show dates on these lists, so the date below is when Studify first saw the item.</div>';
   if(!ANNL)h+='<div class="mut" style="margin-top:8px">Not loaded yet. The sync runs every 6 hours.</div>';
