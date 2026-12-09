@@ -1,0 +1,497 @@
+{
+ "updated": "2026-12-09 03:43 UTC",
+ "cs": [
+  {
+   "s": "ICSI study material (PDF)",
+   "src": "https://www.icsi.edu/academic-corner/study-material/",
+   "i": []
+  },
+  {
+   "s": "ICSI guideline answers (PDF)",
+   "src": "https://www.icsi.edu/guideline-answers/",
+   "i": []
+  },
+  {
+   "s": "ICSI latest notices",
+   "src": "https://www.icsi.edu/home/",
+   "i": []
+  }
+ ],
+ "cma": [
+  {
+   "s": "ICMAI MTPs and RTPs (PDF)",
+   "src": "https://icmai.in/studentswebsite/mtp.php",
+   "i": []
+  },
+  {
+   "s": "ICMAI study material and workbooks (PDF)",
+   "src": "https://icmai.in/studentswebsite/bos.php",
+   "i": []
+  },
+  {
+   "s": "ICMAI student notices",
+   "src": "https://icmai.in/studentswebsite/",
+   "i": []
+  }
+ ],
+ "med_eng": [
+  {
+   "s": "NTA notices",
+   "src": "https://nta.ac.in/",
+   "i": [
+    {
+     "t": "Joint Entrance Examination (JEE)",
+     "u": "https://jeemain.nta.nic.in",
+     "p": false
+    },
+    {
+     "t": "All India Sainik School Entrance Exam (AISSEE)",
+     "u": "https://exams.nta.nic.in/sainik-school-society/",
+     "p": false
+    },
+    {
+     "t": "Study Web of Active learning by Young and Aspiring Minds (SWAYAM)",
+     "u": "https://exams.nta.nic.in/swayam/",
+     "p": false
+    },
+    {
+     "t": "Rashtriya Indian Military College Entrance Examination (RIMCEE)",
+     "u": "https://exams.nta.nic.in/rimcee/",
+     "p": false
+    },
+    {
+     "t": "Common Entrance Examination for Army Cadet College (ACC)",
+     "u": "https://exams.nta.nic.in/acccee/",
+     "p": false
+    },
+    {
+     "t": "ICAR's All India Entrance Examination (ICAR-AIEEA/AICE-JRF/SRF-Ph.D.)",
+     "u": "https://exams.nta.nic.in/icar/",
+     "p": false
+    },
+    {
+     "t": "National Institute of Fashion Technology Entrance Examination (NIFTEE)",
+     "u": "https://exams.nta.nic.in/niftee/",
+     "p": false
+    },
+    {
+     "t": "Hotel Management Joint Entrance Examination (NCHM-JEE)",
+     "u": "https://exams.nta.nic.in/nchm-jee/",
+     "p": false
+    },
+    {
+     "t": "Exam Centres Empanelment",
+     "u": "https://eoi.nta.gov.in/",
+     "p": false
+    },
+    {
+     "t": "Corrigendum",
+     "u": "https://nta.ac.in/Download/Notice/NTA_Corrigendum_Duplicate_Scorecard.pdf",
+     "p": true
+    },
+    {
+     "t": "Procedure for Duplicate Score Card",
+     "u": "https://nta.ac.in/Download/Notice/Duplicate_Score_Card.pdf",
+     "p": true
+    },
+    {
+     "t": "Exam Calendar",
+     "u": "https://nta.ac.in/Download/Notice/ExamcalendarRevised.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261208203717",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261208203717.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261208150038",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261208150038.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261208114953",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261208114953.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261205140749",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261205140749.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261205124428",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261205124428.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261202191413",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261202191413.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261202190130",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261202190130.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261202151527",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261202151527.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261201202246",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261201202246.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261201132332",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261201132332.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130212307",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130212307.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130194711",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130194711.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130194632",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130194632.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130194535",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130194535.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130173253",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130173253.pdf",
+     "p": true
+    },
+    {
+     "t": "Notice 20261130122913",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261130122913.PDF",
+     "p": true
+    },
+    {
+     "t": "Notice 20261128230042",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261128230042.PDF",
+     "p": true
+    },
+    {
+     "t": "Notice 20261127225543",
+     "u": "https://nta.ac.in/Download/Notice/Notice_20261127225543.pdf",
+     "p": true
+    }
+   ]
+  },
+  {
+   "s": "NEET UG papers and notices",
+   "src": "https://neet.nta.nic.in/",
+   "i": []
+  },
+  {
+   "s": "JEE Main papers and notices",
+   "src": "https://jeemain.nta.nic.in/",
+   "i": []
+  },
+  {
+   "s": "NCERT textbooks",
+   "src": "https://ncert.nic.in/textbook.php",
+   "i": []
+  }
+ ],
+ "gov": [
+  {
+   "s": "UPSC previous question papers (PDF)",
+   "src": "https://upsc.gov.in/examinations/previous-question-papers",
+   "i": []
+  },
+  {
+   "s": "UPSC latest notices",
+   "src": "https://upsc.gov.in/",
+   "i": []
+  },
+  {
+   "s": "SSC notices",
+   "src": "https://ssc.gov.in/",
+   "i": []
+  },
+  {
+   "s": "IBPS notices",
+   "src": "https://www.ibps.in/",
+   "i": [
+    {
+     "t": "Policies, Rules & Guidelines",
+     "u": "https://www.ibps.in/index.php/policies-rules-guidelines/",
+     "p": false
+    },
+    {
+     "t": "Result Status of Online Main Examination for CRP-SPL-XVI",
+     "u": "http://ibpsreg.ibps.in/crpspxvimy26/rstfa_dece26/login.php?appid=1bd91b91e0149ce2829532bed6e2e499",
+     "p": false
+    },
+    {
+     "t": "Link for Selecting Examination Centre for Direct Recruitment of Server Administrator, Assistant & Programming Assistant on Regular Basis in IBPS",
+     "u": "https://ibpsreg.ibps.in/ibpsafeb26/dcm_nove26/",
+     "p": false
+    },
+    {
+     "t": "RCF Recruitment of Various Posts Registration From 05-Dec-2026",
+     "u": "https://ibpsreg.ibps.in/rcfvpjul26/",
+     "p": false
+    },
+    {
+     "t": "IPPB Recruitment of Cyber Security Experts Registration From 05-Dec-2026",
+     "u": "https://ibpsreg.ibps.in/ippbcsenov26/",
+     "p": false
+    },
+    {
+     "t": "DPA Recruitment of AEE and ATM Registration From 05-Dec-2026",
+     "u": "https://ibpsreg.ibps.in/dpaaaesep26/",
+     "p": false
+    },
+    {
+     "t": "RBI Recruitment for the Post of Officers Registration From 04-Dec-2026",
+     "u": "https://ibpsreg.ibps.in/rbiocsgaug26/",
+     "p": false
+    },
+    {
+     "t": "PSB Lateral Recruitment of Specialist Officers Registration From 01-Dec-2026",
+     "u": "https://ibpsreg.ibps.in/psbltoct26/",
+     "p": false
+    },
+    {
+     "t": "SBI Recruitment of SCO (Rajbhasha Adhikari (JMGS-I)) Registration From 30-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/sbirajmoct26/",
+     "p": false
+    },
+    {
+     "t": "IEB Direct Recruitment Drive for Management Trainees and Managers Registration From 27-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/iebmtmnov26/",
+     "p": false
+    },
+    {
+     "t": "BMC Promotion for the post of Senior Inspector (Licence) Qualified Registration From 26-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/bmcsioct26/",
+     "p": false
+    },
+    {
+     "t": "SIDBI Recruitment of Officers Registration From 21-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/sidbimay26/",
+     "p": false
+    },
+    {
+     "t": "SBI Recruitment Of Specialist Cadre Officers on Regular Basis Registration From 20-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/sbifteoct26/",
+     "p": false
+    },
+    {
+     "t": "MANIT Recruitment of various Group ‘B’ & ‘C’ Non-Teaching Positions Registration From 13-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/manitboct26/",
+     "p": false
+    },
+    {
+     "t": "SBI Recruitment of Specialist Cadre Officers (Manager (Security) / Deputy Manager (Security)) Registration From 04-Nov-2026",
+     "u": "https://ibpsreg.ibps.in/sbirscooct26/",
+     "p": false
+    },
+    {
+     "t": "Personnel Selection Services for Recruitment, Promotion and Placement",
+     "u": "https://www.ibps.in/index.php/services",
+     "p": false
+    }
+   ]
+  },
+  {
+   "s": "RPSC (Rajasthan) notices",
+   "src": "https://rpsc.rajasthan.gov.in/",
+   "i": []
+  }
+ ],
+ "college": [
+  {
+   "s": "UGC notices",
+   "src": "https://www.ugc.gov.in/",
+   "i": [
+    {
+     "t": "UGC Organisational Chart",
+     "u": "https://www.ugc.gov.in/pdfnews/UGC Organisational Chart.pdf",
+     "p": true
+    },
+    {
+     "t": "Website Security Audit Certificate",
+     "u": "https://www.ugc.gov.in/oldpdf/certificate/UGC_Certificate.pdf",
+     "p": true
+    },
+    {
+     "t": "Institutions of National Importance",
+     "u": "https://www.dohe-education.gov.in/static/uploads/2026/01/9de3a363f1e3ca10e9645b323f76738e.pdf",
+     "p": true
+    },
+    {
+     "t": "Guidelines on Mulya Pravah 2.0",
+     "u": "https://www.ugc.gov.in/KeyInitiative?ID=FuC+upco6qVqT6mOpUReXg==",
+     "p": false
+    },
+    {
+     "t": "Guidelines for Promotion at HEI",
+     "u": "https://www.ugc.gov.in/KeyInitiative?ID=PMXFYjzmJehU3tphrwWQSA==",
+     "p": false
+    },
+    {
+     "t": "Guidelines for Training/Orientation of Faculty on Indian Knowledge System (IKS)",
+     "u": "https://www.ugc.gov.in/KeyInitiative?ID=bE9fWYDGqyYqwJ0y26Z4tg==",
+     "p": false
+    },
+    {
+     "t": "UGC Public Notice regarding: Draft Nasha Mukt Campus Framework.",
+     "u": "https://www.ugc.gov.in/pdfnews/5806859_Public-Notice-Nasha-Mukt-Campus.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Public Notice regarding: UGC (Promotion of Equity in Higher Education Institutions) Regulations",
+     "u": "https://www.ugc.gov.in/pdfnews/2883876_Public-Notice-Equity.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Public Notice regarding: Result of Ishan Uday Scholarship for NER for the Academic year 2025-26",
+     "u": "https://www.ugc.gov.in/pdfnews/9006250_Ishan-Uday-Scholarship-for-NER.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Participation of Students in the Online Thirukkural Quiz under Kashi Tamil Sangamam (KTS 5.0)",
+     "u": "https://www.ugc.gov.in/pdfnews/8945505_Online-Thirukkural-Quiz-under-Kashi-Tamil-Sangamam.pdf",
+     "p": true
+    },
+    {
+     "t": "Public Notice regarding: National Eligibility Test (NET) as an Entrance Test Admission to Ph.D.",
+     "u": "https://www.ugc.gov.in/pdfnews/8283982_Public-Notice-NET-Entrance-Test-Admission-to-PhD.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Celebration of Bhartiya Bhasha Utsav in HEIs on 11th December 2026 to commemorate the Birth Anniversary of Mahakavi Bharati.",
+     "u": "https://www.ugc.gov.in/pdfnews/6822539_Letter-to-HEIs-for-celebration-of-Bharatiya-Bhasha-Utsav.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Use of India Post (Speed Post) for dispatch of official documents by Centrally Funded Higher Education Institutions (CFHEIs).",
+     "u": "https://www.ugc.gov.in/pdfnews/8447989_Speed-Post-for-dispatch-official-documents.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Recruitment of Faculty in Universities, Institutions Deemed to be Universities and Colleges.",
+     "u": "https://www.ugc.gov.in/pdfnews/4150184_Recruitment_Faculty_Universities_Institutions_Deemed_Universities_Colleges.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Celebration of Constitution Day on 26th November, 2026",
+     "u": "https://www.ugc.gov.in/pdfnews/0632563_Constitution-Day-2026.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Public Notice regarding: Verification of the authentication and legal status of an HEI before seeking admission.",
+     "u": "https://www.ugc.gov.in/pdfnews/8745845_Public-Notice-Fake-University.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Kashi Tamil Sangamam (KTS 5.0) from November 28th to December 12th, 2026",
+     "u": "https://www.ugc.gov.in/pdfnews/9707555_Kashi-Tamil-Sangamam-KTS.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Celebration of BRICS Sustainable Lifestyle Week (BSLW) from 1st to 7th November 2026 under Mission LiFE.",
+     "u": "https://www.ugc.gov.in/pdfnews/6275096_Celebration-of-BRICS-Sustainable-Lifestyle-Week-(BSLW)-2026-under-Mission-LiFE.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Observance of Rashtriya Ekta Diwas (National Unity Day) on 31st October, 2026",
+     "u": "https://www.ugc.gov.in/pdfnews/7942181_Rashtriy-Ekta-Diwas-National-Unity-Day-2026.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding Observation of National Cyber Security Awareness Month, October 2026: Chetna Series Lecture on Cybercrime Uncovered: Threats, Prevention and Response on 27 Oct",
+     "u": "https://www.ugc.gov.in/pdfnews/6125470_Letter-Cyber-Security-Awareness-Month.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding: Observation of the Vigilance Awareness Week from 26th October 2026 to 1st November 2026.",
+     "u": "https://www.ugc.gov.in/pdfnews/0192052_Vigilance-Awareness-Week_2026.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding Intervention on Non-Compliance with UGC Fee Refund Policy",
+     "u": "https://www.ugc.gov.in/pdfnews/4373827_Letter-to-all-HEIs.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding Participation in \"Jago Grahak Jago Quiz 2026\"",
+     "u": "https://www.ugc.gov.in/pdfnews/6923757_Jago-Grahak-Jago-Quiz-2026.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC letter regarding Promotion of \"Innovation for Bharat\" 2027 - Design for Bharat. Hack for Social Cause and Youth Entrepreneurs Challenge under Viksit Bharat Young leader's Dialo",
+     "u": "https://www.ugc.gov.in/pdfnews/0f8572b9adac47a5b7977b8043921ab8.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Advisory observance of Swachhata Hi Seva (SHS) Campaign 2026 from 17th September to 17th October, 2026",
+     "u": "https://www.ugc.gov.in/pdfnews/Swachhata-Hi-Seva-Campaign-2026.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Public Notice regarding UGC Notification regarding Specification of Degrees Fifth Amendment.",
+     "u": "https://www.ugc.gov.in/pdfnews/3b94684bb3344fd5aa26ee2035ad23c3.pdf",
+     "p": true
+    },
+    {
+     "t": "UGC Circular regarding: Grant of Dearness Relief to Central Government pensioners/family pensioners revised rate effective from 01-07-2024 shall be enhanced from 50% to 53%.",
+     "u": "https://www.ugc.gov.in/pdfnews/0554849_Dearness-allowance.pdf",
+     "p": true
+    },
+    {
+     "t": "Circular regarding: Grant of Dearness Relief to Central Government Pensioners/Family Pensioners revised rate effective from 01-01-2024",
+     "u": "https://www.ugc.gov.in/pdfnews/0934728_Circular-Grant-of-Dearness-Relief.pdf",
+     "p": true
+    },
+    {
+     "t": "Circular regarding: Revision of rates of Dearness allowance to Central Government Employees effective from 01-01-2024.",
+     "u": "https://www.ugc.gov.in/pdfnews/6265488_DA-Circular.pdf",
+     "p": true
+    },
+    {
+     "t": "Circular regarding: Declaration of immovable/movable property etc. by the UGC employees under Regulation 18(1) of the UGC employees (Conduct) Regulations, 1967.",
+     "u": "https://www.ugc.gov.in/pdfnews/9110892_Circular-immovable-movable-property.pdf",
+     "p": true
+    }
+   ]
+  },
+  {
+   "s": "AICTE notices",
+   "src": "https://www.aicte-india.org/",
+   "i": []
+  },
+  {
+   "s": "NPTEL courses",
+   "src": "https://nptel.ac.in/",
+   "i": [
+    {
+     "t": "Examination Code of Conduct and Instructions",
+     "u": "https://nptel.ac.in/exam",
+     "p": false
+    },
+    {
+     "t": "See the exam calendar →",
+     "u": "https://nptel.ac.in/semester",
+     "p": false
+    }
+   ]
+  }
+ ]
+}
