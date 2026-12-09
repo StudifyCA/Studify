@@ -1,0 +1,32 @@
+name: Studify data sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: NCERT chapter PDFs
+        run: python school_sync.py
+        continue-on-error: true
+      - name: CBSE and RBSE notices, CBSE papers
+        run: python board_sync.py
+        continue-on-error: true
+      - name: CS, CMA, College, Govt, NEET and JEE hubs
+        run: python hub_sync.py
+        continue-on-error: true
+      - name: Save
+        run: |
+          git config user.name "studify-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add school-pdfs.json board-data.json hub-data.json
+          git diff --cached --quiet || git commit -m "Update study data"
+          git pull --rebase origin main || true
+          git push
