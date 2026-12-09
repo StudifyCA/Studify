@@ -1,9 +1,93 @@
 {
- "updated": "2026-12-09 03:42 UTC",
+ "updated": "2026-12-09 05:44 UTC",
  "news": {
   "cbse": [],
   "rbse": [],
-  "cbse_exam": []
+  "cbse_exam": [],
+  "rbse_news": [
+   {
+    "t": "RBSE Board Time Table 2027 Postponed; Check expected class 10, 12 RBSE Time Table PDF - Education Times",
+    "u": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOZHl1cFQ0OThSUjh2OXB5emVZeU9WN250Nno5V2lRejFaWDRZZE5YUVlFMHNEb2ZDOVF6eXpwVDhrR3pvc3E0NG9mRklvQ0l1WkZCMUpUTFN3MnF2UzdOdFNRUTVVaFRtQWd3RVBvZnhnWnJvQldNbmpqWnNiczZacEU3cVFndUd2M1JxV0ZOWjJlR0FYQXVNanJBYXdVZVBxNmpjb0Y2RXNFdS1qQnVOeE5laEhpdFlsTU42d2lORDlqVjZiWTVtSWtyRHBuMDQ4ZGZpTVF1cnBEaHVJWXc?oc=5"
+   },
+   {
+    "t": "RBSE 10th Exam 2026-27: Rajasthan Board to Conduct Class 10 Exams Twice a Year; Notification here - Jagran Josh",
+    "u": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOc0pkNTB0dkRabFFDRVl4MnM5Y1lOU1ZtWFRHR2dFUTZkTm43cmZSR2Zyam9XZmpLaU5ERlJaVU0yRFlDcE5PQVRQT2V5dzZDd3ZneG5hckRfeFVnb3dGWVZ5WG9rLXZxTk9iN0RYQXZCd2NBX0hBNC05UGhQeUNTS2poQmljaDRpN0N5bHl2eEwyMVd4N2M1RHQxTUtNVE5COVNMdmw3RlZNMHA0dE5JNTNvaWNXbzlaU0tpUmFyVE1GSVMxNDRHTjNSQ3VWcUnSAdYBQVVfeXFMUGp4djdhamVjOEZGcXZZRWZvU1lWWkF3UXcwWXJUT0FKU0xyWTlZRkFCSlFrQUd6QUFOaEdpc0hMQWZvRU4wZ3JwMTlWbFlBSDZKWXpkekZhQ1B4ak0yNUdvMy1vNEJtSGhyN0pjUVJfbXM5eHctZ0FYeXQ4Y0VxMklIU2FZemItSlRyemFuNFlmV0YtUFliQUlxNDZTdHkyQzRqZlFwNml5c3FTeHBnTGZpZFJZZnJ3MmRwRWlQN05mRHlmT2MyTWF2angtV0c5aXNvVC13Zw?oc=5"
+   },
+   {
+    "t": "RBSE Board Exam 2027 Postponed, Check Revised Class 10, 12 Exam Dates - PW",
+    "u": "https://news.google.com/rss/articles/CBMidEFVX3lxTE96N2Rpc1FJSlloLTdMeXFkMmVNbERXS3pXcEk2ay0wVGtaVFhhTlF5UTdjRTZ6Q0VjVkpucVdBTmRVbkZJclFSZ3NHNTl5RXhWdk1NZVVadTdkRk9jZTUwbnljV3RLTUgweWw0ajcweWNBMS1O?oc=5"
+   },
+   {
+    "t": "RBSE 10th Result 2026: Date and time out? Check Rajasthan Board notice here - India Today",
+    "u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQLTdqd3F2NDNOSzlNUTlURDZ0LUswSDRpZGFHU2ZWOWN2NC1sUjRYTnBCdkJhZmhOLVpRT2hiUXNCWWRCLVBiSkgxT2pLTEhsMWpXc1piaWtwVXE4WGhXdFFSQlEyLUhUVF8xLVJrczAtUlc1bjRBRnJDQnRSbmxKSXdyTFN0Qmp2SUNrb3ZlTUNGcXFvYUJxSklTSWUydUt4VDJRNnoyak1odkszM2RtYzJxT0FuLUNVemI5YVhFRWFIaTQ?oc=5"
+   },
+   {
+    "t": "RBSE Board Exam 2026 Date sheet out: Rajasthan Class 10th, 12th timetable released; complete schedule here - The Indian Express",
+    "u": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOZy0zVFAxaXdkN3ZkQUtMU3dIY1ctUDJ3TWM5QnNXa0pzdkx6Ujg1TlhydFlNcXdLOURGTUdmSFVQSU56MDBNZ3JkTGQxWEZFQU9NaEZOTEtTbVJCcFR0NW8zZUlhNHctcHRlMmpMRy1wbTc5dS1RWlRzbHdSUFI3TTU3Y0FmcWMtcU1TSWlOeDdNb25Ya2pyUVY1Z053VHB3czZvakRfX1A2cGpSNGJTbFNJdmZqTk1HemhNdHBqcVdMNjRlT3pZN1o3eTRwUWF3cE5LS05tM1phelRacVHSAeQBQVVfeXFMUEFDZUttOTlVd0k5MzY5MS11TElkME9RblUwdThOU2NERVdvN2lTdl9JY2NuMF84TDJIYWhlMjIySzZvamVpMy1VcHF5TEZVazhQaWFyOUZPVndyaHg0ZmtOQXhPVWFaeklkUGdxUDhTbGdBaFNaeU9HSGp4a0c5VTVNeGs3MzM5Z3JvNndOMmE1YUlCaTE2N0N0VW12MjlIWkJ4a052ZEVsVF9FRmFmRGdXMnRtMm5wSWNVcVVBTmNyblZ4dW5EY3RPcmg0eHhYN0hBeEw1UUwwcWd4WFhRNnRwQW9v?oc=5"
+   },
+   {
+    "t": "RBSE class 12 practical exam schedule 2025 announced: Check category wise dates, other details here - The Times of India",
+    "u": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQRmJCVnNscS0yMzF1TUlSM1ppRFJBRG04YWVpd1ZmRHFvNHY2LTZfbU5vLVlDVVFUSmtDYzRrTUQ4cWFPbU5NUU1KOU1aRDRCdDRqWGJ0OXZuT0l5MmxXMTc2dEpJN1BDZ2JPekU1MC1CYmJ3X3VvVU5NaUxEQVd3ZjBrdkM2bEVVamZ0ajIwS1pYckVOejJ5c3hKa0k2YlB0Y2hFNDE5bW04SURDSXBJSGszRDUzNHFqaVp4enF1cEVmNHRiTTVzWFZRQUNrelQ4Z3BNQTlpbDBoemZYN3JVZVI4VDVjQ1Awcm5LazNmLV9HM0p2QTRPamhKVEVPbWFOV1JWR9IBigJBVV95cUxPRU54QmZFTjdnM2FYR2ZEUU5SOFNfSVhCZllfMWZQVnBQSDFSZl9Fa0tsTFJxcEZuYWQta2FuRk5qZnlGM3VxeGxrWGRTdm1UMElaMTlucWs2dDJZNjJuRFY2ekI5Z3h2bkk5VE0wMHM4Vm5abWhfc0ZFU093ckFFd1IxT0FhdHYwNVZqN2JBMk9FbGdWNVVyYlBkMGVtaDN5cVVnNlpHWXRONjJIVWFrRG5WUjdHenduMGV1Ql9ZUUZSUFdDMjFtOTZydWdWVWlaMXBtal9YWU9KdkVGVFFydzNURHpJZHhFZ3hJT1FoMGppbU5tZVJ4eEFFekhBLUN4R0h1Ul9sZFhkdw?oc=5"
+   },
+   {
+    "t": "RBSE board exam 2026 class 10th, 12th date sheet OUT: Rajasthan board declares exam timetable – Check full schedule here - The Financial Express",
+    "u": "https://news.google.com/rss/articles/CBMijAJBVV95cUxOd1U3YkNfSDdMSjRTRW0waUxDaEpSZXdKYkJWNlFoVTJuanhwMlRKMFVCV2ZjYTJhUndVRnVEMjEzelpkZmNUZmNqTjR1MVNrcjZjYmk0NUh0X0ktdWpfMmZTV25kY0RWV2Q5d3RrSUZzTGN6eTZZbXpJNTc1YnNQek85WHZ2ZFVhUUo1OWZENERISXBRSXZ2cW1Ya0RyazN4Ri1KNkVnMy11R201NXluMmhoRnlsUmF6cXVvZmU4cmlZOS1JXzJOd3g0dVZsdHQ0UTZFMWVLR0Ewb0hIMmhqeUxBby1OcFNCN3hmbHZiaUVaOWw0RHhpWURpMkg1eUVZeVY5R00zZzNCZFBX0gGTAkFVX3lxTE9vVFlhNG5pNGR0NmQ5eGU3cV8wVXhvR0xWa2k3TGVaQUhrYjRGYndXR3Q5OG9MVWdhZnUwUGJpSGt2TTlsa3IzcnpGelQzaHNSSFcwdTREUVc0M3U1dnZjSW9aeTJMWl9zaVN1N0JJeTA2Mk0wWElpNGRyVEFnbGpNR3o0VDhwSWhZelhVb1k0dEEwMjhwbHJtMWN1Z3d2QVFjdkxLNEtDaV9XSjkyVU94bTRwYm1DeFZoWlZZMXV6YVJmcFdEU0hxOU0xY1FTdXBPUVJ0RGNnd080bDlPeHJtTkkwa3kyUVNEUngwaFh4SVpsc0ZpVnlTWUFUVUVCc3dFZkFTRE10bmVCZG9vZ01iNGxz?oc=5"
+   },
+   {
+    "t": "RBSE Date Sheet 2026 OUT: RBSE Class 10th 12th Time Table 2026 PDF - PW",
+    "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBpenQ5YVV5cUdWSHZFaXUzaHVMa3htZXgxcHVZMzNBQjExYWs3VG9LeU8yaGg2QU00ZlE3ZzVYN0VnYkQ0bW5RMlM4MmZyYy1nNDZKNzdSZzc4QUlEMkdnTg?oc=5"
+   },
+   {
+    "t": "RTE Rajasthan Admission 2026-27: Schedule, Process, Eligibility & Online Application - Careers360",
+    "u": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9oUWt2VEx6czlZQTcxakROY1diQm1xRTNYdWlSQlliQXB3akhSYThURkNhcGVYaTQtRXJ3RDg3czIyVlJqZmJzMHJxMWhwWlROSVZEZXdYMUhjLVNST0tpb1pPZ0hVTFRLNXdqQ2N2RnNwbXZFM3pISmxn?oc=5"
+   },
+   {
+    "t": "RBSE 10th Board Exam 2027 to Be Held Twice a Year; Main Exam in Feb-March, Remedial Exam in May - Shiksha.com",
+    "u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOZWtDMll5MktUSUY1RF9CTEJUYjl0cEJXNG96NHNXMTRXenZpbXpqRHBVclpYbDNleER3bm42ZWdRbU45djVXUlVxWEVvY1Y5RllYZzh1dzQyejc5NXgtQ2hPZWJlenVhX01CdlI3YnJwZjBqZllLTFAwNUxCVkhCYXU5R3V3UDVNRTJzQWJtOUcwRHR1VktLYndqSXhnNXBPUVc0dzJCQ3loNDVabU1jTlhIV1RxUFNtTWk3UEdqM3JVdzlyOFJZeHRBMmM1Y2xoZkZ5d3dsV05tOWM?oc=5"
+   }
+  ],
+  "cbse_news": [
+   {
+    "t": "CBSE Registration 2026-27 Notice Released at cbse.gov.in; Check Mandatory Student Details & Guidelines for Schools - Shiksha.com",
+    "u": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNcjA0UXRUWk1wX0dPT1lkUG9JWmtRT3AyeEF1R2h0VUJEUmJtTnZINXRxS1E2RFU5Nnc2Q1hLVFdyNmJWaGVoM05ycEJCV0tQUjFNUjVMMXB3akFlTG1Gdm9Pa2JkS0NERVkwbnZYaVNOZDU4RVFROUd3dGJvWHVCLVM3NjJWQlBmbUdvZlpOb1VVYjBCRmNMZGY2TUxQVDFhV3VJOUZYMnFRNXJFQjFIdDVqUG1RdHlfYWtMN1J2MlE5UXFIVURBUzFLb2k4VTZodjNjVWVjWTJWRC1ISmVZN185eE1kS3JXSUU3eTFjVndxWm8?oc=5"
+   },
+   {
+    "t": "GUJCET 2027 exam date announcement awaited: Will GSEB conduct the entrance test on the last Sunday of March? - EdexLive",
+    "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOc0tsUTVwMzZXNDdPc05Sb1hYd1pmNG1Pc1pVRl9KcWdsTDRSZlU1REN2QjRCZFFtTzA5T1BtNlZfU1l6aXdMWVdBdXJVWDhWN25wOUVTcHZscUxQb1lwMDRaYktXTFZwUkV1WnBkX2FpaUIyRUFtakJnLUxTdTZqWHBkbnRBUmJjWV9EUE9aa1MxeXNrSk1MRnlrZ2RVNDdmYzRZQzhWVXhzZTZMTW55cNIBvgFBVV95cUxPY01ZWDFXWTQwc1RxOTVmdE1hUmhvWE1xRnBIbUptOWJadzZQdXloX3lUZG50cEZqV2UzZ25yMHMwTGtjR0ZQS1dNbDFSMnRUWS1ZTEV6MU9SVW5MQ3piVURQSlc3ZXd2X3J3cS1WRWd0aDEtb1Bab3ZuX3p6VVQxT0VRSzhSVGJJdTNLRXBual84bXdEdlI0cGFTQnFNWHZQYWJfRFNaRnA1OHhoLXNnN3BLVWtSeHJuU3BORlVn?oc=5"
+   },
+   {
+    "t": "CBSE releases 2027 board exam date sheet; exams begin 16th February | Akashvani News - News On AIR",
+    "u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPVy1XR0NSdl8yV1NxS2RCWmhDRFdROEpYemUtOTlPTjdhM21vU1ZzM2VnbVprTi1UZENINnhrcUpWcUxjUmRZeHZ2U3pyQVQ5c0FJTG5hYkN4YXRPQUppQ2g4bXdjWlhrOHhDSWY4Z0R5MnhnU09GMGxvNzNvMTVhZjFPc1hBa2xxUmpRQ2RRVlFXSHltQVUw?oc=5"
+   },
+   {
+    "t": "CBSE Date Sheet 2027 (OUT) LIVE: Class 10, 12 exam dates out for over 46 lakh students; passing marks - Careers360",
+    "u": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPVnN4T3E2ZTZmTXJ0MHloUGhLZi1EWUxfTTBTQlZaVGxxLXBVQ2lDNVdMX2haS0VsSkFUc1pSNTllOTJxTVVCd2tWalZlRHhkTGNEbGozOC1jN1JKOFZoLXdGN2RXQU1GdVM1SkhSci01SnZHNjlPcVR1T1Y3VWZCeE15eE9YRDN5ajFpdHpGMlBxbHFWNFpERVBzR1Q0Q3pKcVE1U1NFTEZoQWJfRnJNdzZiX2ZWWXpyd21QM1MzOWxLcDd3d3p5OWgydjVWWm13Z3dGMmpMUlFzaldONGVwd2hLbTBWeUHSAewBQVVfeXFMTVhIVi1yRWFDTzRMWU1oSU9hZDhfMTFRNFdTY2VBN0duQ2xBaXhGdVhYMU5YZXE4c1Uxejl0Rlp3T0gtVXFUbXFueWlYZl9ZVGdpU1ZNRjNDQk5mNG5ZNGE5eXJiWDF2WHBDLS11c3l6VXhCU0EzZ1N1RFlTdVhybDVRYlc5dzhkWDFDRHlxUkZNbEwyenZzUVFzVHpwWTJ6OXBxZ2I1ZktYcmdYMWk5bE9uNlFia3dXblpUU0dlU3pWM1d6OUw4eVpNQ2NESGd1Z0dlcEJVaUcyOFc5S3JJWUpDUkpxb2xxOUNVRnI?oc=5"
+   },
+   {
+    "t": "CBSE Class 10, 12 board exams 2027 datesheet released; over 45 lakh students to appear from February 16: - The Times of India",
+    "u": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQblhFcERYU280cDhnSXBCMEtuc2E5WVhfMWFuZDA5QnJmcWNJX2dvNk5RQ0ptdHlrdng1ZGdsQVVEdFd6Yy1SeXhrWjVHRWNWaC1CRHhJOC1yYkhhNHZGM1hSOTRGMnE4SVJ6OExKNjB0YlFScjhfdklBTDZwT3Y2Mmk4RnFMVWt5aTRtbW5SMnJWREhhSnRZV1l4RnN4MHdaTVRXWklGSkxReGk3eXByLUFhckVSVWJXWnp5TG1mQnBaalhyUlkxM3dUeVJ6OGVIVFRzRmtENXpDdG5NNUduRmZ1S0VVaUZKbWszYUJQUlFHQXR0LVRJeFhkUjdJYl84QmxfRy1WTXcwUdIBjwJBVV95cUxPT1FmS2h4bERQaE9zNDhRcTZWQUpQNThVWHZGanNXb1FmdEs5OGloZmxMbkZxekdTX0l3a05uZWdJanRvcWJjeWdJLWRTcjZnVFQ2RDNNQmdrQXFlamdva0Z0TXdwUjgwQ0VCcHFrU2NILUVjZjVmX3NLdkpURkdway1LeTRQcXVjTC1NaFRsdGlDd0VwbDZFZHpjUEhUQUF3RC1EcHZNVHNKazRlcUs0UGdMWnVwMUpOQ2RQMnRTZW1ZZzY4U1hRTjNFMzlJakZIVkVFVjNSS29KdGlTVEdSZ21oMlhsMXdkbmJubEtIYzMydUl4SmVEbURyUUM5Q2owUUlKaHFJQVdCTTdreUtr?oc=5"
+   },
+   {
+    "t": "CBSE Date Sheet 2027: How to Verify Official Timetable and Spot Fake CBSE Exam Date Notices? - Shiksha.com",
+    "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNdjU1OXRQOG42emdJWkhzcTJWcmViVEwtN285MVRnWFFielI5YmpNWEhoWmVwTEZHMDV6bnlSTUw0cHREU2wtdmdES2lEcGc2Mi0wSF80RXdqUUw3Uml2OXBJWmhkeDlUSHNTNF8tcEJzeUlOUWZlak5RQWZPNGlQRGdFQlozVzR2cEhKMTVWSW5Mc1BsXzg0dXUwWEI2TXdBREVac25KbEdzbl96MEdWM05ydG9rYmJyNmYtb2xWMkJoNUpSZFg2cmZQM2hwWmttalBwckw4SQ?oc=5"
+   },
+   {
+    "t": "CBSE Class 10th, 12th exam date sheet 2027 released, over 46 lakh to appear; check timetables here - The Indian Express",
+    "u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOVElubEVxZzQwSU1sZk9rZVBfOGpFMkZnelpRdWlEN2piNTZ2WEdzZWY3SE9zV0NodjlmRkhrdUFteDY0d24wUGdPTm1DbEh1a3Fjc3B3M01XMlBkcnhLcF9halh6R2RNMl9sMmdpTDk4WXRfZjVJMXA3bUQ2eV9sTV9nallRRnJveTM5OUxfSUNOdGV3YllCTHRhY1I2bWdDYnVPUnpNRnFNczJLLWU4TkpuNXhRTlAxMjVjcHBteEhVNTBtM0ZVVmhRTVZSYTZJdXcwdTgxYVAyMjJNVWVB0gHmAUFVX3lxTE5IaDVmRGFsb0JTMlpvak1URm1rOEs5UnQxVXV4NU41TUQyVS1WM0podDc4NEFSMVVKYjd4R200QldZMF80bFh1aWpwTzIyMnhxZVRudkNfT1U1dEZxVjBGMVRmOUZCeGRZNm0zRjRncWpPWm5DTm9VMXNHcUxjLUtHYkR4QktmY21IUm5yQmZyOFJjSlpMbDFib3BCdGYtR3gzVXZSa2pac3BEQk1aR2lhRW01RzU3VG5abGNGQ3dUNGVEUEFRYjk2amZEZFBVcHFUSjJLU0FDZFNBUWtMdW5xbUIybFZB?oc=5"
+   },
+   {
+    "t": "Board Exams 2027 Postponed Due to Census - Latest Updates on Class 10, 12 Exam Date - Careers360",
+    "u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPVHVhdE9FMl96NlBoZ1phN3FqemxnSEZ5VGtRdUo4d1RnVUplM2dKLXpEZC1tLVRkT00tN2N6RnpkdkRaUEJfQklNdHZ6WkpEaGs4MkZkS0N3WVI4QjFSbm5XeDBJeHFIQ19SLVNYdVZIUFJta0FReEFHcjYzZGhiaGtWekl5UQ?oc=5"
+   },
+   {
+    "t": "CBSE Date Sheet 2027 by October 31? Check Expected CBSE 10th 12th Board Exam Schedule Release Date - Shiksha.com",
+    "u": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOczlCQWtRQXJrMkc5RDNwVGliSXZKRDlYcDFOd0NLQWZhRDdkZDhIaFdBSnpoM0xXRThnVlJRRHcybHh2Mk9YblZtLURDWkRuV2JXWW8wUWlWWFg2SzRQM2dRcHBCQnJnY1dhbVMyeVpHeTdzM2hvTDhXQURWNUNBOXNMNS11YzFIdFQ5Z0pqOEcwMkZlb0x6QnRqdS1hWkFlSmpKdUhQb0R1NFpmcGFfTmtlLWVTVU9iOXgyNFVqNEs1eFhTZlpNZEFhcjdjbnlSUjFuOTFYWXNBNHB0LTdYNE40U3Z1Qy1DWF85eg?oc=5"
+   },
+   {
+    "t": "CBSE Date Sheet 2027 Class 10, 12 Out: Check Official CBSE Board Exam Dates - Shiksha.com",
+    "u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdm52UEZnQzhkN0JRRmc1MzhSNEtJRFluV0dWZDdSQjQzWEtUcWtyMjM1RW1KOFZEZkRPRUU1TnZ0dmZkWDFzakJ0a1BVMUdQbGdld2J4Njh1aFd6RFdUTlNTdy1MMUxubEg3bXNzVDd0TFNldERJZjBSVUZiaEVSQTFOMmpkbXItaExXQ3JfdmUwVzNVOU5ldHpyN3FBSm8x?oc=5"
+   }
+  ]
  },
  "pyq": [
   {
