@@ -1,6 +1,7 @@
 """Collects board notices (CBSE, RBSE) and CBSE sample/previous papers into board-data.json.
 Runs on GitHub Actions (needs internet). Every source is optional: a failing site is skipped."""
 import json, re, sys, time, urllib.request, urllib.parse, html as H
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; StudifyBot/1.0)"}
@@ -55,6 +56,17 @@ out={"updated":time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime()),"news":{},"pyq"
 out["news"]["cbse"]=news("https://www.cbse.gov.in/cbsenew/cbse.html")
 out["news"]["rbse"]=news("https://rajeduboard.rajasthan.gov.in/")
 out["news"]["cbse_exam"]=news("https://www.cbse.gov.in/cbsenew/examination.html")
+def rss(q, limit=10):
+    t=get("https://news.google.com/rss/search?q="+urllib.parse.quote(q)+"&hl=en-IN&gl=IN&ceid=IN:en"); res=[]
+    try:
+        for it in ET.fromstring(t).iter("item"):
+            ti=(it.findtext("title") or "").strip(); li=(it.findtext("link") or "").strip()
+            if ti and li: res.append({"t":ti[:200],"u":li})
+            if len(res)>=limit: break
+    except Exception as e: print("rss fail",q,e,file=sys.stderr)
+    return res
+out["news"]["rbse_news"]=rss("RBSE Rajasthan board 10th 12th date sheet exam notice")
+out["news"]["cbse_news"]=rss("CBSE board exam 2027 date sheet notice")
 
 PAGES=[]
 for y in ("2026-27","2025-26","2024-25","2023-24","2022-23"):

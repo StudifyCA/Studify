@@ -5812,13 +5812,15 @@ function schoolPdfCard(P){
   if(ui.schoolPdfs===null)return h+'<div class="mut">Loading…</div></div>';
   var any=false;
   ids.forEach(function(id){
-    var L=D[id];if(!L||!L.length)return;any=true;
-    var names=SYL[id]||[],same=names.length===L.length;
+    var L=D[id],names=SYL[id]||[];
+    if(!L||!L.length){h+='<div class="blk" style="margin-top:6px"><div style="flex:1"><b>'+esc(PAPERS[id]?PAPERS[id].n:id)+'</b><div class="mut" style="font-size:12px">PDFs not found yet</div></div><a class="btn sm sec" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">NCERT site</a></div>';return;}
+    any=true;var same=names.length===L.length;
     h+='<details style="margin-top:6px"><summary><b>'+esc(PAPERS[id]?PAPERS[id].n:id)+'</b> <span class="mut">('+L.length+' PDFs)</span></summary>';
+    if(!same&&names.length)h+='<div class="mut" style="font-size:12px;margin:6px 0">Syllabus chapters: '+names.map(function(n,i){return (i+1)+'. '+esc(n);}).join(' • ')+'<br>NCERT book has its own chapter numbers, so files are numbered as in the book.</div>';
     L.forEach(function(x,i){h+='<div class="blk"><div style="flex:1">'+esc(same?(i+1)+'. '+names[i]:'Chapter file '+(i+1)+' ('+x.b+')')+'</div><a class="btn sm sec" href="'+esc(x.u)+'" target="_blank" rel="noopener">Open PDF</a></div>';});
     h+='</details>';
   });
-  if(!any)h+='<div class="mut">PDF list is not ready yet. It is filled by the “School PDFs sync” job.</div>';
+  if(!any)h+='<div class="mut">PDF list is not ready yet. It is filled by the daily data sync.</div>';
   return h+'</div>';
 }
 function boardCards(P){
@@ -5826,11 +5828,13 @@ function boardCards(P){
   var D=ui.boardData;if(D===null)return '<div class="card"><div class="mut">Loading board notices…</div></div>';
   var h='',N=D.news||{};
   function nl(a){return (a||[]).slice(0,8).map(function(x){return '<div class="blk"><div style="flex:1;font-size:13px">'+esc(x.t)+'</div><a class="btn sm sec" href="'+esc(x.u)+'" target="_blank" rel="noopener">Open</a></div>';}).join('');}
-  if((N.cbse&&N.cbse.length)||(N.rbse&&N.rbse.length)||(N.cbse_exam&&N.cbse_exam.length)){
+  if((N.cbse&&N.cbse.length)||(N.rbse&&N.rbse.length)||(N.cbse_exam&&N.cbse_exam.length)||(N.rbse_news&&N.rbse_news.length)||(N.cbse_news&&N.cbse_news.length)){
     h+='<div class="card" style="border-color:var(--ac)"><b>📢 Board announcements</b><div class="mut" style="font-size:12px;margin:4px 0 8px">Latest notices, date sheets and results from CBSE and RBSE. Checked every day. Last check: '+esc(D.updated||'')+'</div>';
     if(N.cbse_exam&&N.cbse_exam.length)h+='<details open><summary><b>CBSE exams, date sheet, results</b></summary>'+nl(N.cbse_exam)+'</details>';
     if(N.cbse&&N.cbse.length)h+='<details style="margin-top:6px"><summary><b>CBSE latest circulars</b></summary>'+nl(N.cbse)+'</details>';
     if(N.rbse&&N.rbse.length)h+='<details style="margin-top:6px"><summary><b>RBSE (Rajasthan) latest</b></summary>'+nl(N.rbse)+'</details>';
+    if(N.rbse_news&&N.rbse_news.length)h+='<details style="margin-top:6px"><summary><b>RBSE news (from news sites)</b></summary>'+nl(N.rbse_news)+'</details>';
+    if(N.cbse_news&&N.cbse_news.length)h+='<details style="margin-top:6px"><summary><b>CBSE news (from news sites)</b></summary>'+nl(N.cbse_news)+'</details>';
     h+='</div>';
   }
   var cls=P.level==='c10'?'X':(/^c1[12]/.test(P.level||'')?'XII':'');
@@ -5903,7 +5907,7 @@ function viewCsResources(P){
     '<div class="mut">Official study material, guideline answers, and model test papers from the Institute of Company Secretaries of India (icsi.edu).</div>'+
     '</div>';
   h+='<div class="card"><b>🏛️ ICSI Knowledge Portal & Examination References</b><div class="grid" style="gap:8px;margin-top:10px">'+
-    '<div class="blk"><div style="flex:1"><b>ICSI Study Material (2022 / 2026 Scheme)</b><div class="mut">CSEET, Executive & Professional official reference modules</div></div><a href="https://www.icsi.edu/academic-corner/study-material/" target="_blank" rel="noopener" class="btn sm sec">Open Modules ↗</a></div>'+
+    '<div class="blk"><div style="flex:1"><b>ICSI Study Material (2022 / 2026 Scheme)</b><div class="mut">CSEET, Executive & Professional official reference modules</div></div><a href="https://www.icsi.edu/media/webmodules/StudyMaterials.html" target="_blank" rel="noopener" class="btn sm sec">Open Modules ↗</a></div>'+
     '<div class="blk"><div style="flex:1"><b>ICSI Guideline Answers for Past Examination Terms</b><div class="mut">Official model answers to evaluate writing style</div></div><a href="https://www.icsi.edu/guideline-answers/" target="_blank" rel="noopener" class="btn sm sec">Guideline Answers ↗</a></div>'+
     '</div></div>';
   return h+mqCard();
@@ -5915,8 +5919,8 @@ function viewCmaResources(P){
     '<div class="mut">Official workbooks, model question papers, and past term questions from the Institute of Cost Accountants of India (icmai.in).</div>'+
     '</div>';
   h+='<div class="card"><b>🏛️ ICMAI BoS Workbooks & MTPs</b><div class="grid" style="gap:8px;margin-top:10px">'+
-    '<div class="blk"><div style="flex:1"><b>ICMAI Directorate of Studies Workbooks</b><div class="mut">Foundation, Intermediate & Final comprehensive practice workbooks</div></div><a href="https://icmai.in/studentswebsite/bos.php" target="_blank" rel="noopener" class="btn sm sec">Workbooks ↗</a></div>'+
-    '<div class="blk"><div style="flex:1"><b>ICMAI Model Question Papers (MTPs) & Suggested Answers</b><div class="mut">Term-wise test papers with solutions</div></div><a href="https://icmai.in/studentswebsite/mtp.php" target="_blank" rel="noopener" class="btn sm sec">Model Papers ↗</a></div>'+
+    '<div class="blk"><div style="flex:1"><b>ICMAI Directorate of Studies Workbooks</b><div class="mut">Foundation, Intermediate & Final comprehensive practice workbooks</div></div><a href="https://icmai.in/ClntStudents/StudyMaterialsArchives" target="_blank" rel="noopener" class="btn sm sec">Workbooks ↗</a></div>'+
+    '<div class="blk"><div style="flex:1"><b>ICMAI Model Question Papers (MTPs) & Suggested Answers</b><div class="mut">Term-wise test papers with solutions</div></div><a href="https://icmai.in/ClntStudents/Student_Notifications" target="_blank" rel="noopener" class="btn sm sec">Model Papers ↗</a></div>'+
     '</div></div>';
   return h+mqCard();
 }
