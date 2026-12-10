@@ -1,1 +1,222 @@
-{}
+{
+ "SC_PH11": [
+  {
+   "b": "keph1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/keph101.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/keph102.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/keph103.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/keph104.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 5,
+   "u": "https://ncert.nic.in/textbook/pdf/keph105.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 6,
+   "u": "https://ncert.nic.in/textbook/pdf/keph106.pdf"
+  },
+  {
+   "b": "keph1",
+   "n": 7,
+   "u": "https://ncert.nic.in/textbook/pdf/keph107.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/keph201.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/keph202.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/keph203.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/keph204.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 5,
+   "u": "https://ncert.nic.in/textbook/pdf/keph205.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 6,
+   "u": "https://ncert.nic.in/textbook/pdf/keph206.pdf"
+  },
+  {
+   "b": "keph2",
+   "n": 7,
+   "u": "https://ncert.nic.in/textbook/pdf/keph207.pdf"
+  }
+ ],
+ "SC_CH11": [
+  {
+   "b": "kech1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/kech101.pdf"
+  },
+  {
+   "b": "kech1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/kech102.pdf"
+  },
+  {
+   "b": "kech1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/kech103.pdf"
+  },
+  {
+   "b": "kech1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/kech104.pdf"
+  },
+  {
+   "b": "kech1",
+   "n": 5,
+   "u": "https://ncert.nic.in/textbook/pdf/kech105.pdf"
+  },
+  {
+   "b": "kech1",
+   "n": 6,
+   "u": "https://ncert.nic.in/textbook/pdf/kech106.pdf"
+  }
+ ],
+ "SC_HS12": [
+  {
+   "b": "lehs1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs101.pdf"
+  },
+  {
+   "b": "lehs1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs102.pdf"
+  },
+  {
+   "b": "lehs1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs103.pdf"
+  },
+  {
+   "b": "lehs1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs104.pdf"
+  },
+  {
+   "b": "lehs2",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs201.pdf"
+  }
+ ],
+ "SC_PY12": [
+  {
+   "b": "lepy1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lepy101.pdf"
+  },
+  {
+   "b": "lepy1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/lepy102.pdf"
+  },
+  {
+   "b": "lepy1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/lepy103.pdf"
+  },
+  {
+   "b": "lepy1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/lepy104.pdf"
+  }
+ ],
+ "SC_HI11": [
+  {
+   "b": "khar1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/khar101.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/khar102.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/khar103.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/khar104.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 5,
+   "u": "https://ncert.nic.in/textbook/pdf/khar105.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 6,
+   "u": "https://ncert.nic.in/textbook/pdf/khar106.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 7,
+   "u": "https://ncert.nic.in/textbook/pdf/khar107.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 8,
+   "u": "https://ncert.nic.in/textbook/pdf/khar108.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 9,
+   "u": "https://ncert.nic.in/textbook/pdf/khar109.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 10,
+   "u": "https://ncert.nic.in/textbook/pdf/khar110.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 11,
+   "u": "https://ncert.nic.in/textbook/pdf/khar111.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 12,
+   "u": "https://ncert.nic.in/textbook/pdf/khar112.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 13,
+   "u": "https://ncert.nic.in/textbook/pdf/khar113.pdf"
+  }
+ ]
+}
