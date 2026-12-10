@@ -5804,6 +5804,8 @@ function proofSave(P){
   if(window.html2canvas){go();return;}
   toast('Making image...');var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=go;sc.onerror=function(){d.remove();toast('Could not load the image tool. Check internet.');};document.head.appendChild(sc);
 }
+var NCERT_BOOKS={SC_PH12:[['leph1',8],['leph2',6]],SC_CH12:[['lech1',5],['lech2',5]],SC_MA12:[['lemh1',6],['lemh2',7]],SC_BI12:[['lebo1',13]]};
+function ncertFallback(id){var o=[];(NCERT_BOOKS[id]||[]).forEach(function(b){for(var n=1;n<=b[1];n++)o.push({b:b[0],n:n,u:'https://ncert.nic.in/textbook/pdf/'+b[0]+(n<10?'0':'')+n+'.pdf'});});return o;}
 function schoolPdfCard(P){
   var lv=LEVELS[P.level];if(!lv)return '';
   if(ui.schoolPdfs===undefined){ui.schoolPdfs=null;fetch('school-pdfs.json?v='+Date.now()).then(function(r){return r.ok?r.json():{};}).then(function(j){ui.schoolPdfs=j||{};renderKeep();}).catch(function(){ui.schoolPdfs={};renderKeep();});}
@@ -5813,6 +5815,7 @@ function schoolPdfCard(P){
   var any=false;
   ids.forEach(function(id){
     var L=D[id],names=SYL[id]||[];
+    if(!L||!L.length)L=ncertFallback(id);
     if(!L||!L.length){h+='<div class="blk" style="margin-top:6px"><div style="flex:1"><b>'+esc(PAPERS[id]?PAPERS[id].n:id)+'</b><div class="mut" style="font-size:12px">PDFs not found yet</div></div><a class="btn sm sec" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">NCERT site</a></div>';return;}
     any=true;var same=names.length===L.length;
     h+='<details style="margin-top:6px"><summary><b>'+esc(PAPERS[id]?PAPERS[id].n:id)+'</b> <span class="mut">('+L.length+' PDFs)</span></summary>';
