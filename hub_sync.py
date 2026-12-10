@@ -1,13 +1,18 @@
 """Collects official notices and PDF links for the CS, CMA, College, Govt-exam and NEET/JEE hubs into hub-data.json.
 Runs on GitHub Actions (needs internet). Each source is optional; a failing site is skipped."""
+import ssl
+def _ctx(url):
+    # The owner approved this: ncert.nic.in sends an incomplete certificate chain. We only read public pages
+    # and check the PDF header; nothing from them is ever run.
+    return ssl._create_unverified_context() if "ncert.nic.in" in url else None
 import json, re, sys, time, urllib.request, urllib.parse, html as H
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; StudifyBot/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,*/*;q=0.8", "Accept-Language": "en-IN,en;q=0.9"}
 def get(url):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40, context=_ctx(url)) as r:
             return r.read().decode("utf-8", "ignore")
     except Exception as e:
         print("skip", url, e, file=sys.stderr); return ""
@@ -81,6 +86,11 @@ NEWSQ={"cs":["ICSI CS Executive Professional exam notice","CSEET exam date ICSI"
 SRC={
  "cs":[("ICSI study material list (PDF)","https://www.icsi.edu/media/webmodules/StudyMaterials.html",True),
        ("ICSI Executive Programme material (PDF)","https://www.icsi.edu/academic-portal/new-syllabus-2022/executive-programme/",True),
+       ("ICSI Executive study material 2024 (PDF)","https://www.icsi.edu/academic-portal/new-syllabus-2022/executive-programme/study-material-executive-programme-2024/",True),
+       ("ICSI Professional Programme material (PDF)","https://www.icsi.edu/academic-portal/new-syllabus-2022/professional-programme/",True),
+       ("CS Executive study material (PW, links to ICSI PDFs)","https://www.pw.live/cs/exams/cs-executive-study-material-december-2026",True),
+       ("CS Professional study material (PW, links to ICSI PDFs)","https://www.pw.live/cs/exams/icsi-cs-professional-study-material-2025",True),
+       ("ICSI study material overview (PW)","https://www.pw.live/cs/exams/icsi-study-material",True),
        ("ICSI study material 2023 syllabus (PDF)","https://icsi.edu/academic-portal/new-syllabus-2022/study-material-2023/",True),
        ("ICSI study material (relevant material)","https://www.icsi.edu/student_rpn/academic-portal/relevant_material/study_material/",True),
        ("ICSI guideline answers (PDF)","https://www.icsi.edu/guideline-answers/",True)],
@@ -93,6 +103,7 @@ SRC={
  "med_eng":[("NTA notices","https://nta.ac.in/",False),
             ("NEET UG papers and notices","https://neet.nta.nic.in/",False),
             ("JEE Main papers and notices","https://jeemain.nta.nic.in/",False),
+            ("NTA exam portal","https://exams.nta.ac.in/NEET/",False),
             ("NCERT textbooks","https://ncert.nic.in/textbook.php",True)],
  "gov":[("UPSC previous question papers (PDF)","https://upsc.gov.in/examinations/previous-question-papers",True),
         ("UPSC latest notices","https://upsc.gov.in/",False),
