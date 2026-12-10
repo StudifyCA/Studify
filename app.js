@@ -1112,16 +1112,46 @@ function applySyl(P){
   P.sylVer=SYLVER;
   return {added:added,removed:removed,flagged:flagged};
 }
+var CFGTS={};try{CFGTS=JSON.parse(localStorage.getItem('ca_studyos_remote_ts')||'{}')||{};}catch(e){}
+function cfgTsSave(){try{localStorage.setItem('ca_studyos_remote_ts',JSON.stringify(CFGTS));}catch(e){}}
 async function fetchRemote(){
   try{
-    if(!cloud.client)return;
-    var r=await cloud.client.from('app_config').select('key,value');
-    if(r.error||!r.data)return;
-    var o={};r.data.forEach(function(x){o[x.key]=x.value;});
-    if(!o.calendar&&!o.syllabus&&!o.icai_news&&!o.icai_news_feed&&!o.pyw_global&&!('ai_open' in o)&&!o.announce&&!o.courses_enabled)return;
+    if(!cloud.client)return false;
+    var r=await cloud.client.from('app_config').select('key,value,updated_at');
+    if(r.error||!r.data)return false;
+    var o={};r.data.forEach(function(x){o[x.key]=x.value;if(x.updated_at)CFGTS['u_'+x.key]=x.updated_at;});
+    CFGTS.checked=new Date().toISOString();cfgTsSave();
+    if(!o.calendar&&!o.syllabus&&!o.icai_news&&!o.icai_news_feed&&!o.pyw_global&&!('ai_open' in o)&&!o.announce&&!o.courses_enabled)return true;
     try{localStorage.setItem(RCK,JSON.stringify(o));}catch(e){}
-    applyRemote(o);renderKeep();
-  }catch(e){}
+    applyRemote(o);renderKeep();return true;
+  }catch(e){return false;}
+}
+async function masterSync(){
+  if(!(cloud.isAdmin||cloud.isOwner)){toast('Admin only');return;}
+  if(ui.msync&&ui.msync.run)return;
+  var L=[];ui.msync={run:true,L:L};renderKeep();
+  async function step(n,fn){var o={n:n,ok:true,m:'',t:Date.now()};try{o.m=String((await fn())||'OK');}catch(e){o.ok=false;o.m=String(e&&e.message||e||'failed').slice(0,90);}o.t=Date.now();L.push(o);renderKeep();}
+  function jget(u){return fetch(u+(u.indexOf('?')<0?'?':'&')+'v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+  await step('Cloud config (calendar, syllabus, news)',async function(){var ok=await fetchRemote();if(!ok)throw new Error('could not read cloud');return 'calendar '+CAL.version+' • syllabus '+SYLVER;});
+  await step('My profile (cloud sync)',async function(){cloud.busy=false;await syncAll();return cloud.syncMsg||'done';});
+  await step('Partner progress',async function(){await refreshPartner();return 'done';});
+  await step('Admin data (users, orders, queues)',async function(){await loadAdmin();return 'done';});
+  await step('Study library (papers)',async function(){var j=await jget(SBASE+'library.json');return (Array.isArray(j)?j.length:0)+' PDFs listed';});
+  await step('NCERT / school PDFs',async function(){var j=await jget('school-pdfs.json');ui.schoolPdfs=j||{};var n=0;Object.keys(j||{}).forEach(function(k){if(Array.isArray(j[k]))n+=j[k].length;});if(!n)throw new Error('file is empty: run Studify data sync on GitHub');return n+' links';});
+  await step('Board news + PYQ',async function(){var j=await jget('board-data.json');ui.boardData=j||{};CFGTS.board=j.updated||'';cfgTsSave();return (j.pyq||[]).length+' PYQ • updated '+(j.updated||'?');});
+  await step('CS / CMA / NEET-JEE / Govt / College',async function(){var j=await jget('hub-data.json');ui.hubData=j||{};CFGTS.hub=j.updated||'';cfgTsSave();return 'updated '+(j.updated||'?');});
+  await step('ICAI documents list',async function(){HLOAD=0;var j=await jget('icai-docs/index.json');hdocLoad();return ((j&&j.items)||[]).length+' items';});
+  await step('App files (service worker)',async function(){if(!('serviceWorker' in navigator))return 'no service worker';var reg=await navigator.serviceWorker.getRegistration();if(!reg)return 'not installed';await reg.update();return reg.waiting?'new version ready: close and reopen the app':'latest version';});
+  CFGTS.master=new Date().toISOString();cfgTsSave();
+  ui.msync={run:false,L:L};renderKeep();
+  var bad=L.filter(function(x){return !x.ok;}).length;toast(bad?bad+' item(s) failed':'Everything synced');
+}
+function masterCard(){
+  if(!(cloud.isAdmin||cloud.isOwner))return '';
+  var m=ui.msync,h='<div class="card" style="border-color:var(--ac)"><h3>Master sync (admin)</h3><div class="mut">Refreshes everything: cloud config, your profile, partners, admin data, all study data files and the app version.'+(CFGTS.master?' Last full sync: <b>'+esc(fmtTs(CFGTS.master))+'</b>':'')+'</div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn" data-act="msync"'+(m&&m.run?' disabled':'')+'>'+(m&&m.run?'Syncing\u2026':'Sync everything now')+'</button></div>';
+  if(m&&m.L.length){h+='<div style="margin-top:8px">';m.L.forEach(function(x){h+='<div class="mut" style="white-space:normal">'+(x.ok?'\u2705 ':'\u274C ')+'<b>'+esc(x.n)+'</b> \u2022 '+esc(fmtTs(new Date(x.t).toISOString()))+'<br>'+esc(x.m)+'</div>';});h+='</div>';}
+  return h+'</div>';
 }
 
 /* ---------- timer, weak chapters, streak, weekly report, reminder ---------- */
@@ -3036,7 +3066,47 @@ function helpCard(){
   q.forEach(function(x){h+='<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:600">'+x[0]+'</summary><div class="mut" style="margin-top:4px">'+x[1]+'</div></details>';});
   return h+'</div>';
 }
-var SUPPORT_EMAIL='studifyca.support@gmail.com',OFFICIAL_EMAIL='studifyca.official@gmail.com',SUPPORT_WA='919509707043',PAY_UPI='9509707043@upi';
+var SUPPORT_EMAIL='studifyca.support@gmail.com',OFFICIAL_EMAIL='studifyca.official@gmail.com',SUPPORT_WA='919509707043',PAY_UPI='9509707043@fam';
+function studifyQR(text){
+  var ECC=[10,16,26,18,24,16,18,22,22,26],BLK=[1,1,1,2,2,4,4,4,5,5];
+  var bytes=[];var u=unescape(encodeURIComponent(text));for(var i=0;i<u.length;i++)bytes.push(u.charCodeAt(i));
+  function raw(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;}
+  var ver=0;for(var v=1;v<=10;v++){var cap=Math.floor(raw(v)/8)-ECC[v-1]*BLK[v-1],need=Math.ceil((4+(v<10?8:16)+8*bytes.length)/8);if(need<=cap){ver=v;break;}}
+  if(!ver)return '';
+  var size=ver*4+17,dcw=Math.floor(raw(ver)/8)-ECC[ver-1]*BLK[ver-1];
+  var bits=[];function put(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1);}
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(function(b){put(b,8);});
+  var capb=dcw*8;put(0,Math.min(4,capb-bits.length));while(bits.length%8)bits.push(0);
+  var data=[];for(var i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=x<<1|bits[i+j];data.push(x);}
+  for(var pad=0xEC;data.length<dcw;pad^=0xEC^0x11)data.push(pad);
+  function mul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;}
+  var el=ECC[ver-1],nb=BLK[ver-1],div=[];for(var i=0;i<el-1;i++)div.push(0);div.push(1);
+  var root=1;for(var i=0;i<el;i++){for(var j=0;j<div.length;j++){div[j]=mul(div[j],root);if(j+1<div.length)div[j]^=div[j+1];}root=mul(root,2);}
+  function rem(d){var r=[];for(var i=0;i<el;i++)r.push(0);d.forEach(function(b){var f=b^r.shift();r.push(0);div.forEach(function(c,i){r[i]^=mul(c,f);});});return r;}
+  var rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),blocks=[],k=0;
+  for(var i=0;i<nb;i++){var d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;var e=rem(d);if(i<ns)d.push(0);blocks.push(d.concat(e));}
+  var all=[];for(var i=0;i<blocks[0].length;i++)for(var j=0;j<nb;j++)if(i!=sl-el||j>=ns)all.push(blocks[j][i]);
+  var m=[],fn=[];for(var y=0;y<size;y++){m.push(new Array(size).fill(0));fn.push(new Array(size).fill(0));}
+  function setf(x,y,c){if(x>=0&&y>=0&&x<size&&y<size){m[y][x]=c?1:0;fn[y][x]=1;}}
+  for(var i=0;i<size;i++){setf(6,i,i%2==0);setf(i,6,i%2==0);}
+  [[3,3],[size-4,3],[3,size-4]].forEach(function(p){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var d=Math.max(Math.abs(dx),Math.abs(dy));setf(p[0]+dx,p[1]+dy,d!=2&&d!=4);}});
+  var ap=[];if(ver>1){var na=Math.floor(ver/7)+2,st=Math.ceil((ver*4+4)/(na*2-2))*2;ap=[6];for(var pos=size-7;ap.length<na;pos-=st)ap.splice(1,0,pos);}
+  for(var a=0;a<ap.length;a++)for(var b=0;b<ap.length;b++){if((a==0&&b==0)||(a==0&&b==ap.length-1)||(a==ap.length-1&&b==0))continue;for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)setf(ap[a]+dx,ap[b]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1);}
+  function fmt(mask){var d=(0<<3)|mask,r=d;for(var i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);var bb=((d<<10)|r)^0x5412;function g(i){return ((bb>>>i)&1)!=0;}
+    for(var i=0;i<=5;i++)setf(8,i,g(i));setf(8,7,g(6));setf(8,8,g(7));setf(7,8,g(8));for(var i=9;i<15;i++)setf(14-i,8,g(i));
+    for(var i=0;i<8;i++)setf(size-1-i,8,g(i));for(var i=8;i<15;i++)setf(8,size-15+i,g(i));setf(8,size-8,true);}
+  fmt(0);
+  if(ver>=7){var r2=ver;for(var i=0;i<12;i++)r2=(r2<<1)^((r2>>>11)*0x1F25);var vb=ver<<12|r2;for(var i=0;i<18;i++){var c=((vb>>>i)&1)!=0,a2=size-11+i%3,b2=Math.floor(i/3);setf(a2,b2,c);setf(b2,a2,c);}}
+  var idx=0;for(var right=size-1;right>=1;right-=2){if(right==6)right=5;for(var vert=0;vert<size;vert++)for(var j=0;j<2;j++){var x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;if(!fn[y][x]&&idx<all.length*8){m[y][x]=(all[idx>>>3]>>>(7-(idx&7)))&1;idx++;}}}
+  for(var y=0;y<size;y++)for(var x=0;x<size;x++)if(!fn[y][x]&&((x+y)%2==0))m[y][x]^=1;
+  return {size:size,m:m};
+}
+function studifyQRSvg(text,px){
+  var q=studifyQR(text);if(!q)return '';var s=q.size+8,d='';
+  for(var y=0;y<q.size;y++)for(var x=0;x<q.size;x++)if(q.m[y][x])d+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="'+(px||200)+'" height="'+(px||200)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="'+d+'"/></svg>';
+}
+
 function aboutCard(){
   return '<div class="card"><h3>About</h3><div style="text-align:center"><img src="icon-192.png" alt="Studify CA" width="110" height="110" style="border-radius:20px"></div><div class="tagline" style="margin-top:6px">Your playlist got the vibe. Studify gets the grades.</div><div class="tagline2">Study with vibe.</div><div class="mut">Studify CA is a smart study planner for CA Foundation, Intermediate and Final. It is not an ICAI product. Chapter lists and exam dates can be wrong, so always confirm on icai.org.</div><div class="mut" style="margin-top:6px">We do not sell or show your data to anyone. Your study data stays on your device unless you sign in. If you share with a partner or a group, only the items you switch on are visible.</div></div>';
 }
@@ -3757,7 +3827,13 @@ function proCard(){
   h+='<label>Choose Plan</label><select id="pro-plan" data-chg="proplan"><option value="monthly"'+(sel==='monthly'?' selected':'')+'>Pro Monthly — ₹49</option><option value="attempt"'+(sel==='attempt'?' selected':'')+'>Attempt Pass (6 Months) — ₹249</option><option value="annual"'+(sel==='annual'?' selected':'')+'>Annual Pass (12 Months) — ₹449</option></select>';
   h+='<label>Referral or Coupon Code (try CA20 or friend code for 20% OFF)</label><div class="row"><input type="text" id="pro-code" maxlength="10" value="'+esc(code)+'" placeholder="CODE" style="flex:1;text-transform:uppercase"><button class="btn sec sm" data-act="propreview">Apply Code</button></div>';
   if(px.discount>0)h+='<div class="chip ok" style="margin-top:6px">\u2713 '+esc(px.label)+' • Save ₹'+esc(px.discount)+'</div>';
-  h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)"><b>Pay ₹'+esc(px.final_price)+' via UPI</b><div class="mut">UPI ID: <b>'+PAY_UPI+'</b> • Or WhatsApp +91 95097 07043</div><div style="margin-top:6px"><a class="btn sec sm" href="upi://pay?pa='+encodeURIComponent(PAY_UPI)+'&pn=Studify%20CA&am='+px.final_price+'&cu=INR&tn=Studify%20Pro" style="text-decoration:none">Open UPI App (₹'+px.final_price+')</a></div></div>';
+  var upiLink='upi://pay?pa='+PAY_UPI+'&pn=Studify%20CA&am='+px.final_price+'&cu=INR&tn=Studify%20Pro';
+  var qrs='';try{qrs=studifyQRSvg(upiLink,190);}catch(e){}
+  h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)"><b>Pay ₹'+esc(px.final_price)+' via UPI</b>'+
+    (qrs?'<div style="margin:10px 0;text-align:center"><div style="display:inline-block;background:#fff;padding:6px;border-radius:10px">'+qrs+'</div><div class="mut">Scan this QR with any UPI app (GPay, PhonePe, Paytm, FamPay, BHIM)</div></div>':'')+
+    '<div class="mut">UPI ID: <b>'+PAY_UPI+'</b> • Amount: <b>₹'+esc(px.final_price)+'</b></div>'+
+    '<div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="copyupi">Copy UPI ID</button><a class="btn sec sm" href="'+upiLink+'" style="text-decoration:none">Open UPI App (phone)</a></div>'+
+    '<div class="mut" style="margin-top:6px">On a laptop, "Open UPI App" does not work: scan the QR from your phone. If the app blocks the amount, copy the UPI ID and pay manually. Or WhatsApp +91 95097 07043.</div></div>';
   h+='<label>Enter 12-digit UPI Ref / UTR after payment</label><div class="row"><input type="text" id="pro-utr" maxlength="32" placeholder="UPI UTR / Transaction ID" style="flex:1"><button class="btn" data-act="proorder">Submit & Unlock</button></div>';
   return h+'</div>';
 }
@@ -4309,6 +4385,8 @@ function cact(a,d){
     return true;
   }
   if(a==='syncnow'){guard(syncAll().then(refreshPartner));return true;}
+  if(a==='msync'){guard(masterSync());return true;}
+  if(a==='copyupi'){var done=function(){toast('UPI ID copied: '+PAY_UPI);};try{navigator.clipboard.writeText(PAY_UPI).then(done,function(){toast('UPI ID: '+PAY_UPI);});}catch(e){toast('UPI ID: '+PAY_UPI);}return true;}
   if(a==='invite'){
     var e1=readv('pt-email').trim();
     guard(rpc('invite_partner',{p_email:e1}).then(function(m){toast(m);return refreshPartner();}));return true;
@@ -4706,7 +4784,8 @@ function viewSettings(c){
   html+=proCard();
   html+=refCard();
   html+=cloudCard();
-  html+='<div class="mut" style="margin:6px 0">App v1 • ICAI calendar '+esc(CAL.version)+' • Syllabus '+esc(SYLVER)+(cloud.user?' • '+(cloud.isAdmin?(cloud.isOwner?'You are the owner':'You are an admin'):(cloud.isTeam?'Team: '+esc(cloud.teamRole):'Not admin')):'')+'</div>';
+  html+=masterCard();
+  html+='<div class="mut" style="margin:6px 0">App v1 \u2022 ICAI calendar '+esc(CAL.version)+(CFGTS.u_calendar?' (cloud updated '+esc(fmtTs(CFGTS.u_calendar))+')':'')+' \u2022 Syllabus '+esc(SYLVER)+(CFGTS.u_syllabus?' (cloud updated '+esc(fmtTs(CFGTS.u_syllabus))+')':'')+(CFGTS.checked?' \u2022 Last checked '+esc(fmtTs(CFGTS.checked)):'')+(CFGTS.board?' \u2022 Board data '+esc(CFGTS.board):'')+(CFGTS.hub?' \u2022 Study hubs '+esc(CFGTS.hub):'')+(cloud.user?' \u2022 '+(cloud.isAdmin?(cloud.isOwner?'You are the owner':'You are an admin'):(cloud.isTeam?'Team: '+esc(cloud.teamRole):'Not admin')):'')+'</div>';
   var secAcct=html;html='';
   html+=courseControlCard()+adminCard()+announceAdmin()+adminHub();var secAdm=html;html='';
   var secBugs=bugMonitorCard();
