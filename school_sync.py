@@ -1,6 +1,6 @@
 """Finds every NCERT chapter PDF for the school subjects in Studify and writes school-pdfs.json.
 Runs on GitHub Actions (needs internet). Only keeps URLs that really exist (HTTP 200 + PDF)."""
-import json, sys, urllib.request
+import json, sys, ssl, urllib.request
 
 BASE = "https://ncert.nic.in/textbook/pdf/"
 BOOKS = {
@@ -12,10 +12,12 @@ BOOKS = {
  "SC_HI11": ["khar1", "khvt1", "khab1"], "SC_HI12": ["lhar1", "lhvt1", "lhab1"],
  "SC_AC12": ["leac1", "leac2"], "SC_BS12": ["lebs1", "lebs2"], "SC_EC12": ["leec1", "leec2"],
 }
+CTX = ssl._create_unverified_context()   # owner approved: ncert.nic.in sends an incomplete certificate chain; only the PDF header is checked
+HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "application/pdf,text/html,*/*", "Accept-Language": "en-IN,en;q=0.9"}
 def ok(url):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=30) as r:
+        req = urllib.request.Request(url, headers=HDR)
+        with urllib.request.urlopen(req, timeout=30, context=CTX) as r:
             return r.status == 200 and b"%PDF" in r.read(8)
     except Exception:
         return False
@@ -23,8 +25,8 @@ def ok(url):
 def catalog():
     """Reads NCERT's own textbook list: finds book codes and how many chapters each has."""
     try:
-        req = urllib.request.Request("https://ncert.nic.in/textbook.php", headers={"User-Agent": "Mozilla/5.0"})
-        t = urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "ignore")
+        req = urllib.request.Request("https://ncert.nic.in/textbook.php", headers=HDR)
+        t = urllib.request.urlopen(req, timeout=40, context=CTX).read().decode("utf-8", "ignore")
     except Exception as e:
         print("catalog skip", e, file=sys.stderr); return []
     res = []

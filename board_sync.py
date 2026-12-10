@@ -1,13 +1,18 @@
 """Collects board notices (CBSE, RBSE) and CBSE sample/previous papers into board-data.json.
 Runs on GitHub Actions (needs internet). Every source is optional: a failing site is skipped."""
+import ssl
+def _ctx(url):
+    # The owner approved this: ncert.nic.in sends an incomplete certificate chain. We only read public pages
+    # and check the PDF header; nothing from them is ever run.
+    return ssl._create_unverified_context() if "ncert.nic.in" in url else None
 import json, re, sys, time, urllib.request, urllib.parse, html as H
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; StudifyBot/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,*/*;q=0.8", "Accept-Language": "en-IN,en;q=0.9"}
 def get(url):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40, context=_ctx(url)) as r:
             return r.read().decode("utf-8", "ignore")
     except Exception as e:
         print("skip", url, e, file=sys.stderr)
@@ -56,6 +61,8 @@ out={"updated":time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime()),"news":{},"pyq"
 out["news"]["cbse"]=news("https://www.cbse.gov.in/cbsenew/cbse.html")
 out["news"]["rbse"]=news("https://rajeduboard.rajasthan.gov.in/")
 out["news"]["cbse_exam"]=news("https://www.cbse.gov.in/cbsenew/examination.html")
+if not out["news"]["cbse"]: out["news"]["cbse"]=news("https://cbseacademic.nic.in/")
+if not out["news"]["cbse_exam"]: out["news"]["cbse_exam"]=news("https://cbseacademic.nic.in/circulars.html") or news("https://cbseacademic.nic.in/")
 def rss(q, limit=10):
     t=get("https://news.google.com/rss/search?q="+urllib.parse.quote(q)+"&hl=en-IN&gl=IN&ceid=IN:en"); res=[]
     try:
