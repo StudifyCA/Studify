@@ -1737,6 +1737,7 @@ function initCloud(){
       render();
     });
     cloud.client.auth.onAuthStateChange(function(ev,session){
+      if(ev==='PASSWORD_RECOVERY')ui.recovery=true;
       var was=cloud.user&&cloud.user.id;
       cloud.user=session?session.user:null;
       if(session){cloud.state='on';if(!was)onSignedIn();}
@@ -3680,7 +3681,7 @@ function cloudCard(){
       '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn sec" data-act="google">Continue with Google</button><button class="btn danger sm" data-act="cloudclear">Disconnect</button></div>';
   }else{
     h+='<div>Signed in as <b>'+esc(cloud.user.email||'')+'</b></div><div class="mut">'+esc(cloud.syncMsg||'')+'</div>'+mk+
-      '<div class="row" style="margin-top:10px"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button><button class="btn sec" data-act="mypwreset">Change password</button></div>'+
       '<div class="mut" style="margin-top:8px">Changes sync automatically a few seconds after you make them. If you are offline, they are kept and sent later.</div>';
   }
   return h+'</div>';
@@ -4274,12 +4275,33 @@ function cact(a,d){
     if(!em){cmsg('Enter your email above first, then click Forgot password','bad');render();return true;}
     if(!cloud.client){cmsg('Cloud service unavailable','bad');render();return true;}
     cmsg('Sending reset link...');render();
-    cloud.client.auth.resetPasswordForEmail(em).then(function(r){
+    cloud.client.auth.resetPasswordForEmail(em,{redirectTo:window.StudifyAndroid?'studifyca://auth':location.origin+location.pathname}).then(function(r){
       if(r.error)throw r.error;
-      cmsg('Password reset email sent! Check your inbox.','ok');render();
+      cmsg('If this email has an account, a reset link is on its way. Open it on this device, then set a new password. Also check Spam.','ok');render();
     }).catch(function(e){
-      cmsg((e&&e.message)||'Could not send reset email','bad');render();
+      var m=(e&&e.message)||'Could not send reset email';
+      if(/rate|seconds|too many/i.test(m))m='Please wait a minute before asking again.';
+      cmsg(m,'bad');render();
     });
+    return true;
+  }
+  if(a==='setnewpw'){
+    var p1=readv('np-1'),p2=readv('np-2');
+    if(p1.length<6){cmsg('Password must be at least 6 characters','bad');render();return true;}
+    if(p1!==p2){cmsg('The two passwords are not the same','bad');render();return true;}
+    cmsg('Saving…');render();
+    cloud.client.auth.updateUser({password:p1}).then(function(r){
+      if(r.error)throw r.error;
+      ui.recovery=false;cmsg('');toast('Password changed. You are signed in.');render();
+    }).catch(function(e){cmsg((e&&e.message)||'Could not change password','bad');render();});
+    return true;
+  }
+  if(a==='skiprecovery'){ui.recovery=false;cmsg('');render();return true;}
+  if(a==='mypwreset'){
+    var me=cloud.user&&cloud.user.email;if(!me||!cloud.client){toast('Sign in first');return true;}
+    cloud.client.auth.resetPasswordForEmail(me,{redirectTo:window.StudifyAndroid?'studifyca://auth':location.origin+location.pathname}).then(function(r){
+      if(r.error)throw r.error;toast('Reset link sent to '+me);
+    }).catch(function(e){toast((e&&e.message)||'Could not send');});
     return true;
   }
   if(a==='signout'){
@@ -6773,6 +6795,12 @@ function render(){
   var actC=P?courseOf(P):(ui.onb&&COURSES[ui.onb.course]?COURSES[ui.onb.course]:(ui.course&&COURSES[ui.course]?COURSES[ui.course]:COURSES.ca));
   if(actC&&actC.name)document.title=actC.name+' - Smart Study System';
   document.documentElement.dataset.theme=theme();applyFs();accApply();
+  if(ui.recovery&&cloud.user){
+    var rk=cloud.msg?'<div class="chip '+(cloud.msgKind||'')+'" style="margin:8px 0;white-space:normal">'+esc(cloud.msg)+'</div>':'';
+    app.style.maxWidth='';
+    app.innerHTML='<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px"><div style="text-align:center;margin:28px 0 8px"><div style="font-size:26px;font-weight:800">Studify</div></div><div class="card"><h3>Set a new password</h3><div class="mut">Choose a new password for '+esc(cloud.user.email||'your account')+'.</div>'+rk+'<label>New password (min 6 characters)</label><input type="password" id="np-1" autocomplete="new-password"><label>Type it again</label><input type="password" id="np-2" autocomplete="new-password"><div class="row" style="margin-top:12px"><button class="btn" data-act="setnewpw">Save password</button><button class="btn sec" data-act="skiprecovery">Skip</button></div></div></div>';
+    return;
+  }
   if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){var lpOn=cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding&&!isInApp();app.style.maxWidth=lpOn?'1140px':'';app.innerHTML=gt;if(lpOn&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
   app.style.maxWidth='';
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
