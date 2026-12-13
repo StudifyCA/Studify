@@ -3977,6 +3977,18 @@ function regOk(x,cid){
   var cfg=cid?idConfig(cid):activeIdConfig();
   return cfg.validate(x);
 }
+function siteUrl(){var h=location.href.split('#')[0].split('?')[0];if(/^https?:\/\//.test(h)&&!/localhost|127\.0\.0\.1/.test(h))return location.origin+location.pathname.replace(/index\.html$/,'');return 'https://studify.studifyca-official.workers.dev/';}
+function copyOut(tx,okMsg){
+  var fb=function(){try{var ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();var ok=document.execCommand('copy');ta.remove();if(ok){toast(okMsg);return;}}catch(e){}
+    try{window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');}catch(e){}toast('Open WhatsApp and send');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(function(){toast(okMsg);},fb);return;}}catch(e){}
+  fb();
+}
+function shareOut(tx,okMsg){
+  okMsg=okMsg||'Link copied. Paste it in WhatsApp.';
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({title:'Studify CA',text:tx}).catch(function(e){if(!e||e.name!=='AbortError')copyOut(tx,okMsg);});return;}
+  copyOut(tx,okMsg);
+}
 function regRegion(x){var r=REGIONS[regNorm(x).slice(0,3)];return r?r+' region':'';}
 async function loadIcai(){
   try{var r=await cloud.client.rpc('my_icai_id');if(r.error){cloud.icaiLoaded=false;return;}cloud.icai=r.data||null;cloud.icaiLoaded=true;}catch(e){cloud.icaiLoaded=false;}
@@ -7126,10 +7138,8 @@ function act(a,d){
   }
   if(a==='wkproof'){proofSave(P);return;}
   if(a==='wkshare'||a==='shareapp'){
-    var tx=a==='wkshare'?weekText(P):'Studify CA: free study planner for CA Foundation, Intermediate and Final. '+location.href.split('#')[0].replace(/index\.html$/,'');
-    if(navigator.share){navigator.share({title:'Studify CA',text:tx}).catch(function(){});}
-    else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(function(){toast('Copied. Paste it in WhatsApp.');},function(){toast('Could not copy');});}
-    else prompt('Copy this:',tx);
+    var tx=a==='wkshare'?weekText(P):'Studify CA: free study planner for CA Foundation, Intermediate and Final. '+siteUrl();
+    shareOut(tx);
     return;
   }
   if(a==='compact'){S.compact=!S.compact;save();render();window.scrollTo(0,0);return;}
@@ -7398,9 +7408,8 @@ function act(a,d){
   if(a==='lbfind'){var me0=document.getElementById('lb-me');if(me0)me0.scrollIntoView({behavior:'smooth',block:'center'});else toast('You are below the top 50. Your rank is shown above.');return;}
   if(a==='refload'){loadRef();return;}
   if(a==='refgo'){var rc=readv('ref-in').trim().toUpperCase();if(!rc){toast('Type the code');return;}rpc('ref_redeem',{p_code:rc}).then(function(r){var m={ok:'Done. 7 days credited to both of you',bad:'That code does not exist',self:'You cannot use your own code',used:'You already used a code',full:'That code has reached its limit'};toast(m[r]||'Could not apply');try{if(r==='ok')localStorage.removeItem('studify_ref');}catch(e){}loadRef();}).catch(function(){toast('Could not apply. Try again.');});return;}
-  if(a==='refshare'){var R0=cloud.ref;if(!R0||!R0.code)return;var lk0=location.origin+location.pathname+'?ref='+R0.code,tx0='Study with me on Studify CA. Use my code '+R0.code+' and we both get 7 days premium: '+lk0;
-    if(navigator.share){navigator.share({title:'Studify CA',text:tx0}).catch(function(){});}
-    else{try{navigator.clipboard.writeText(tx0).then(function(){toast('Copied. Paste it in WhatsApp');},function(){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');});}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');}}return;}
+  if(a==='refshare'){var R0=cloud.ref;if(!R0||!R0.code)return;var lk0=siteUrl()+'?ref='+R0.code,tx0='Study with me on Studify CA. Use my code '+R0.code+' and we both get 7 days premium: '+lk0;
+    shareOut(tx0,'Copied. Paste it in WhatsApp');return;}
   if(a==='blset'){var bm=readv('bl-mail').trim();if(!bm){toast('Type your partner email');return;}guard(rpc('buddy_lock_set',{p_buddy_email:bm}).then(function(){return blSync();}).then(function(){toast('Buddy Lock is on. Your partner can see the code in their Partner tab.');render();}));return;}
   if(a==='blopen'){var bc2=readv('bl-code').trim();guard(rpc('buddy_lock_unlock',{p_code:bc2}).then(function(ok){if(!ok){toast('Wrong code');return;}return blSync().then(function(){toast('Lock removed');render();});}));return;}
   if(a==='blrel'){guard(rpc('buddy_lock_release',{p_owner_email:d.e}).then(function(){return blSync();}).then(function(){toast('Released');render();}));return;}
