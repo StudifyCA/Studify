@@ -3951,16 +3951,16 @@ function idConfig(cid){
     formatHint:'Wrong format. Enter 7-14 digit/alphanumeric ICMAI Reg No (e.g. 02192004561)'
   };
   if(cid==='school') return {
-    org:'School / Board',label:'School / Board Roll Number',placeholder:'CBSE1082941',nameLabel:'Student name as on School / Board Record',
+    org:'School / Board',label:'School / Board Roll Number',placeholder:'e.g. 24 or RBSE0201624',nameLabel:'Student name as on School / Board Record',
     hint:'Enter your School Student ID or Board Exam Roll Number.',
-    validate:function(x){return /^[A-Z0-9\-\/]{4,18}$/.test(regNorm(x));},
-    formatHint:'Enter 4-18 character Roll No / Student ID (e.g. CBSE1082941)'
+    validate:function(x){return /^[A-Z0-9\-\/\.]{1,25}$/.test(regNorm(x));},
+    formatHint:'Enter your school roll number or student ID (letters, digits, - or /).'
   };
   if(cid==='college') return {
     org:'University / College',label:'University Roll / Enrollment Number',placeholder:'DU202410842',nameLabel:'Name as on College / University ID',
     hint:'Enter your College Enrollment No., PRN, or Exam Roll Number.',
-    validate:function(x){return /^[A-Z0-9\-\/]{4,20}$/.test(regNorm(x));},
-    formatHint:'Enter 4-20 character Enrollment / Roll No (e.g. DU202410842)'
+    validate:function(x){return /^[A-Z0-9\-\/\.]{1,25}$/.test(regNorm(x));},
+    formatHint:'Enter your enrollment or roll number (letters, digits, - or /).'
   };
   return {
     org:'ICAI',label:'ICAI Registration Number',placeholder:'CRO0813060',nameLabel:'Name as on your ICAI ID',
@@ -4015,7 +4015,7 @@ function idCard(){
     if(i.status!=='verified')h+='<div class="mut" style="margin-top:6px">You can use the app while you wait. Send the admin a screenshot of your '+esc(cfg.org)+' student ID or admit card (without passwords) to get verified faster.</div>'+(ui.idEdit?'':'<div style="margin-top:8px"><button class="btn sec sm" data-act="idedit">Change number</button></div>');
   }
   if(!i||ui.idEdit){
-    h+='<label>'+esc(cfg.label)+'</label><input type="text" id="id-reg" maxlength="20" placeholder="'+esc(cfg.placeholder)+'" value="'+esc(ui.idReg||'')+'" style="text-transform:uppercase">'+
+    h+='<label>'+esc(cfg.label)+'</label><input type="text" id="id-reg" maxlength="25" placeholder="'+esc(cfg.placeholder)+'" value="'+esc(ui.idReg||'')+'" style="text-transform:uppercase">'+
        '<label>'+esc(cfg.nameLabel)+'</label><input type="text" id="id-name" maxlength="80" value="'+esc(ui.idName||'')+'">'+
        (ui.idMsg?'<div class="warnbox" style="margin-top:8px">'+esc(ui.idMsg)+'</div>':'')+
        '<div style="margin-top:8px"><button class="btn" data-act="idsave">Save</button></div>';
@@ -7331,7 +7331,11 @@ function act(a,d){
     ui.idReg=rg;ui.idName=nm;
     var cfg=activeIdConfig();
     if(!cfg.validate(rg)){ui.idMsg=cfg.formatHint;render();return;}
-    cloud.client.rpc('set_icai_id',{p_reg:rg,p_name:nm}).then(async function(r){
+    var cidS=(courseOf(cur())||{}).id||ui.course||'ca';
+    cloud.client.rpc('set_icai_id',{p_reg:rg,p_name:nm,p_course:cidS}).then(function(r){
+      if(r.error&&cidS!=='ca'&&/p_course|function|schema cache/i.test(String(r.error.message||'')))return cloud.client.rpc('set_icai_id',{p_reg:rg,p_name:nm});
+      return r;
+    }).then(async function(r){
       if(r.error){ui.idMsg='Could not save. Has the v11 SQL been run?';}
       else if(r.data!=='ok'){ui.idMsg=String(r.data||'Could not save');}
       else{ui.idMsg='';ui.idEdit=false;ui.idReg='';ui.idName='';await loadIcai();toast('Saved');}
