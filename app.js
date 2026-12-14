@@ -3986,8 +3986,18 @@ function copyOut(tx,okMsg){
 }
 function shareOut(tx,okMsg){
   okMsg=okMsg||'Link copied. Paste it in WhatsApp.';
-  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({title:'Studify CA',text:tx}).catch(function(e){if(!e||e.name!=='AbortError')copyOut(tx,okMsg);});return;}
-  copyOut(tx,okMsg);
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({title:'Studify CA',text:tx}).catch(function(e){if(!e||e.name!=='AbortError'){ui.shareSheet={tx:tx,ok:okMsg};render();}});return;}
+  ui.shareSheet={tx:tx,ok:okMsg};render();
+}
+function shareSheetModal(){
+  var sh=ui.shareSheet,t=encodeURIComponent(sh.tx),u=encodeURIComponent(siteUrl());
+  var apps=[['WhatsApp','#25D366','https://wa.me/?text='+t],['Telegram','#2AABEE','https://t.me/share/url?url='+u+'&text='+encodeURIComponent(sh.tx.replace(siteUrl(),'').trim())],['Email','#6b7280','mailto:?subject='+encodeURIComponent('Studify: free study planner')+'&body='+t],['SMS','#16a34a','sms:?body='+t],['X / Twitter','#111827','https://twitter.com/intent/tweet?text='+t],['Facebook','#1877F2','https://www.facebook.com/sharer/sharer.php?u='+u]];
+  var g=apps.map(function(x){return '<a href="'+esc(x[2])+'" target="_blank" rel="noopener" data-act="sharedone" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;color:var(--tx)"><span style="width:46px;height:46px;border-radius:50%;background:'+x[1]+';display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px">'+esc(x[0].charAt(0))+'</span><span style="font-size:12px">'+esc(x[0])+'</span></a>';}).join('');
+  g+='<button type="button" data-act="sharecopy" style="background:none;border:0;cursor:pointer;font:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;color:var(--tx)"><span style="width:46px;height:46px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px">\u2398</span><span style="font-size:12px">Copy</span></button>';
+  return '<div class="ov" onclick="if(event.target===this)act(\'sharedone\')"><div class="modal" style="max-width:440px;border-radius:20px;padding:18px 20px;background:var(--card);color:var(--tx)">'+
+    '<div class="row sp" style="margin-bottom:10px"><b style="font-size:18px">Share Studify</b><button class="btn sec sm" data-act="sharedone">\u2715</button></div>'+
+    '<div class="mut" style="white-space:pre-wrap;margin-bottom:10px;max-height:110px;overflow:auto">'+esc(sh.tx)+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">'+g+'</div></div></div>';
 }
 function regRegion(x){var r=REGIONS[regNorm(x).slice(0,3)];return r?r+' region':'';}
 async function loadIcai(){
@@ -4671,8 +4681,10 @@ function saveCourseStatus(s){
   s.ca=true; // CA is core and always enabled
   try{localStorage.setItem(C_ENABLE_KEY,JSON.stringify(s));}catch(e){}
   if(cloud.client&&cloud.isAdmin){
-    cloud.client.rpc('admin_set_course_status',{p_status:s}).catch(function(){
-      cloud.client.from('app_config').upsert({key:'courses_enabled',value:s}).catch(function(){});
+    Promise.resolve(cloud.client.rpc('admin_set_course_status',{p_status:s})).then(function(r){
+      if(r&&r.error)return Promise.resolve(cloud.client.from('app_config').upsert({key:'courses_enabled',value:s})).catch(function(){});
+    }).catch(function(){
+      try{Promise.resolve(cloud.client.from('app_config').upsert({key:'courses_enabled',value:s})).catch(function(){});}catch(e){}
     });
   }
 }
@@ -4968,6 +4980,7 @@ function stageSwitchModal(P){
 }
 
 function modalHtml(c){
+  if(ui.shareSheet)return shareSheetModal();
   if(ui.stageSwitch)return stageSwitchModal(c.P);
   if(ui.courseSwitcher)return courseSwitcherModal(c.P);
   if(ui.levelModal)return levelModal(c.P);
@@ -6923,7 +6936,7 @@ function render(){
   var y=window.scrollY;
   var mh='';
   try{mh=modalHtml(c);}catch(err){
-    ui.courseSwitcher=false;ui.levelModal=false;ui.stageSwitch=null;ui.startStudy=false;ui.modal=null;mh='';
+    ui.courseSwitcher=false;ui.levelModal=false;ui.stageSwitch=null;ui.startStudy=false;ui.modal=null;ui.shareSheet=null;mh='';
     try{toast('Could not open this window: '+(err&&err.message?err.message:err));}catch(e2){}
     try{console.error('modalHtml failed',err);}catch(e3){}
   }
@@ -6996,6 +7009,8 @@ function act(a,d){
     }
     return;
   }
+  if(a==='sharedone'){setTimeout(function(){ui.shareSheet=null;render();},250);return;}
+  if(a==='sharecopy'){var sh0=ui.shareSheet;ui.shareSheet=null;render();if(sh0)copyOut(sh0.tx,sh0.ok);return;}
   if(a==='opencourseswitcher'){ui.menu=false;ui.courseSwitcher=true;render();return;}
   if(a==='closecourseswitcher'){ui.menu=false;ui.courseSwitcher=false;render();return;}
   if(a==='openlevelmodal'){ui.menu=false;ui.levelModal=true;render();return;}
@@ -7865,7 +7880,8 @@ document.addEventListener('change',function(e){
 window.act=act;
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  if(ui.stageSwitch){act('stageswitchcancel');}
+  if(ui.shareSheet){act('sharedone');}
+  else if(ui.stageSwitch){act('stageswitchcancel');}
   else if(ui.courseSwitcher){act('closecourseswitcher');}
   else if(ui.levelModal){act('closelevelmodal');}
   else if(ui.menu){act('menuoff');}
