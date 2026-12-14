@@ -1,0 +1,69 @@
+name: Auto-generate Study Notes (All Courses)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/notes_sync.py"
+  schedule:
+    - cron: "15 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      course:
+        description: "Course to generate (all, ca, cs, cma, school, med_eng, gov, college)"
+        required: false
+        default: "all"
+      max_notes:
+        description: "Max notes to generate in this run"
+        required: false
+        default: "40"
+      force_rebuild:
+        description: "Regenerate notes even if already built (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notes-sync
+  cancel-in-progress: false
+
+jobs:
+  build-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate missing or updated study notes across all courses
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NOTES_COURSE: ${{ github.event.inputs.course || 'all' }}
+          NOTES_MAX: ${{ github.event.inputs.max_notes || '40' }}
+          NOTES_FORCE: ${{ github.event.inputs.force_rebuild || 'false' }}
+        run: python scripts/notes_sync.py
+
+      - name: Commit generated notes
+        if: always()
+        run: |
+          git config user.name "studify-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A papers/notes
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: update AI study notes across courses"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin main || true
+            git push origin main && exit 0
+            sleep 5
+          done
+          exit 1
