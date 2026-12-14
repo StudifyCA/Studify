@@ -12,11 +12,13 @@ KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 BASE = os.environ.get("GEMINI_BASE", "https://generativelanguage.googleapis.com")
 FILTER_COURSE = (os.environ.get("NOTES_COURSE", "all") or "all").strip().lower()
 FORCE_REBUILD = (os.environ.get("NOTES_FORCE", "false") or "").strip().lower() in ("1", "true", "yes")
-MAX_NOTES = int(os.environ.get("NOTES_MAX", "40") or "40")
-MAX_SECONDS = int(os.environ.get("NOTES_MAX_SECONDS", "2700") or "2700")
+MAX_NOTES = int(os.environ.get("NOTES_MAX", "25") or "25")
+MAX_SECONDS = int(os.environ.get("NOTES_MAX_SECONDS", "900") or "900")
 T0 = time.time()
 
 MODELS = []
+COOLDOWN_UNTIL = {}
+LAST_OK_MODEL = [None]
 QUOTA = {"v": False}
 FATAL = {"v": False, "ok": False}
 
@@ -29,7 +31,7 @@ def pick_models():
     """Discover usable Gemini flash models via ListModels (model names change over time)."""
     names = []
     try:
-        with urllib.request.urlopen("%s/v1beta/models?key=%s&pageSize=200" % (BASE, KEY), timeout=60) as r:
+        with urllib.request.urlopen("%s/v1beta/models?key=%s&pageSize=200" % (BASE, KEY), timeout=45) as r:
             j = json.loads(r.read().decode("utf-8", "ignore"))
         for m in j.get("models", []):
             n = (m.get("name") or "").replace("models/", "")
@@ -46,7 +48,7 @@ def pick_models():
         return (-(float(v.group(1)) if v else 0), "lite" in n, "preview" in n or "exp" in n, n)
 
     env_model = os.environ.get("AI_MODEL", "").strip()
-    out = ([env_model] if env_model else []) + ["gemini-flash-latest"] + sorted(set(names), key=sort_key)[:5]
+    out = ([env_model] if env_model else []) + sorted(set(names), key=sort_key)[:6] + ["gemini-flash-latest"]
     seen = []
     for m in out:
         if m and m not in seen:
@@ -70,6 +72,20 @@ process.stdout.write(JSON.stringify(data));
 """
     res = subprocess.run(["node", "-e", js, INDEX_HTML], capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(res.stdout)
+
+
+def norm_txt(s):
+    s = str(s or "").lower().strip()
+    s = re.sub(r"^(?:paper|p)\s*\d+[a-z]?\s*[:\-–.)]?\s*", "", s)
+    s = re.sub(r"^(?:ch(?:apter)?|unit|mod(?:ule)?)\s*\d+\s*[:\-–.)]?\s*", "", s)
+    s = re.sub(r"^\d+\s*[\.\):\-–]+\s*", "", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return s
+
+
+def paper_num(s):
+    m = re.search(r"(?:paper|p)\s*(\d+[a-z]?)\b", str(s or ""), re.I)
+    return m.group(1).lower() if m else ""
 
 
 def make_id(paper_key, level, chapter, unit):
@@ -98,7 +114,6 @@ def build_catalog(data):
 
     per_course = {}
     seen_keys = set()
-    # Priority order for course creation; round-robin picks 1 from each active course per cycle
     course_order = [cid for cid in ["ca", "cs", "cma", "school", "med_eng", "gov", "college"] if cid in courses]
     for cid in courses:
         if cid not in course_order:
@@ -114,7 +129,6 @@ def build_catalog(data):
             if not L:
                 continue
             lvl_name = L.get("name", lid)
-            # Keep CA level strings compatible with legacy viewNT ("Foundation", "Intermediate", "Final")
             disp_course = {"foundation": "Foundation", "inter": "Intermediate", "final": "Final"}.get(lid, lvl_name) if cid == "ca" else lvl_name
             for g in L.get("groups", {}).values():
                 for pk in g.get("p", []):
@@ -153,7 +167,6 @@ def build_catalog(data):
         if items:
             per_course[cid] = items
 
-    # Interleave courses round-robin so every stream gets notes incrementally in each run
     interleaved = []
     idx = 0
     while True:
@@ -206,58 +219,84 @@ def build_prompt(item):
     ) % (item["courseName"], item["course"], item["paper"], topic_label)
 
 
+def _model_order():
+    now = time.time()
+    order = []
+    if LAST_OK_MODEL[0] and LAST_OK_MODEL[0] in MODELS:
+        order.append(LAST_OK_MODEL[0])
+    for m in MODELS:
+        if m not in order:
+            order.append(m)
+    ready = [m for m in order if COOLDOWN_UNTIL.get(m, 0) <= now]
+    return ready
+
+
 def call_gemini(prompt):
+    """Try ready models fast without sleeping 20s on every model per item."""
     last = ""
     soft = False
-    got429 = False
-    for m in MODELS:
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0.25,
-                "maxOutputTokens": 8192,
-                "responseMimeType": "application/json",
-            },
-        }
-        data = json.dumps(body).encode("utf-8")
-        for attempt in range(2):
+    for pass_num in range(2):
+        ready = _model_order()
+        if not ready:
+            # All models are in cooldown; wait briefly once then try one final pass
+            if pass_num == 0 and (time.time() - T0) < (MAX_SECONDS - 60):
+                soonest = min(COOLDOWN_UNTIL.values())
+                wait_s = max(5, min(30, int(soonest - time.time()) + 1))
+                say("  all models cooling down, waiting %ds..." % wait_s)
+                time.sleep(wait_s)
+                ready = _model_order()
+            if not ready:
+                QUOTA["v"] = True
+                say("  all models busy/quota-limited right now - stopping run cleanly")
+                return None
+
+        for m in ready:
+            body = {
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.25,
+                    "maxOutputTokens": 8192,
+                    "responseMimeType": "application/json",
+                },
+            }
+            data = json.dumps(body).encode("utf-8")
             try:
                 req = urllib.request.Request(
                     "%s/v1beta/models/%s:generateContent?key=%s" % (BASE, m, KEY),
                     data=data,
                     headers={"Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(req, timeout=180) as r:
+                with urllib.request.urlopen(req, timeout=90) as r:
                     j = json.loads(r.read().decode("utf-8", "ignore"))
                 parts = ((j.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
                 txt = "".join(p.get("text", "") for p in parts)
                 if txt.strip():
                     FATAL["ok"] = True
+                    LAST_OK_MODEL[0] = m
                     return txt
-                last = "empty response"
-                break
+                last = "[%s] empty response" % m
             except urllib.error.HTTPError as e:
-                msg = re.sub(r"\s+", " ", e.read().decode("utf-8", "ignore"))[:240]
+                msg = re.sub(r"\s+", " ", e.read().decode("utf-8", "ignore"))[:200]
                 last = "[%s] HTTP %s %s" % (m, e.code, msg)
-                say("  try", m, "->", last[-140:])
+                say("  try", m, "->", last[-130:])
                 if e.code not in (401, 403, 404):
                     soft = True
                 if e.code == 429:
-                    got429 = True
-                    if attempt == 0:
-                        time.sleep(20)
-                        continue
-                    break
-                if e.code in (403, 404):
-                    break
-                time.sleep(4)
+                    COOLDOWN_UNTIL[m] = time.time() + 120
+                elif e.code == 503:
+                    COOLDOWN_UNTIL[m] = time.time() + 60
+                elif e.code in (403, 404):
+                    COOLDOWN_UNTIL[m] = time.time() + 3600
+                if LAST_OK_MODEL[0] == m:
+                    LAST_OK_MODEL[0] = None
             except Exception as e:
-                last = str(e)[:140]
+                last = "[%s] %s" % (m, str(e)[:120])
                 soft = True
-                time.sleep(4)
+                COOLDOWN_UNTIL[m] = time.time() + 30
+                if LAST_OK_MODEL[0] == m:
+                    LAST_OK_MODEL[0] = None
+
     say("  AI failed:", last)
-    if got429:
-        QUOTA["v"] = True
     if not soft and not FATAL["ok"]:
         FATAL["v"] = True
     return None
@@ -351,6 +390,34 @@ def normalize_note(raw, item):
     }
 
 
+def _match_legacy(entry, catalog_ca_by_lvl_pnum, catalog_ca_by_lvl):
+    """Match legacy CA entry (e.g. 'Ch 1: Theoretical Framework') to current CA syllabus item."""
+    c_raw = str(entry.get("course") or "").lower()
+    lv = "foundation" if "found" in c_raw else ("inter" if "inter" in c_raw else ("final" if "final" in c_raw else ""))
+    if not lv:
+        return None
+    pnum = paper_num(entry.get("paper") or "")
+    eu = norm_txt(entry.get("unit") or "")
+    ec = norm_txt(entry.get("chapter") or "")
+    pool = catalog_ca_by_lvl_pnum.get((lv, pnum)) if pnum else None
+    if not pool:
+        pool = catalog_ca_by_lvl.get(lv, [])
+    for it in pool:
+        iu = norm_txt(it["unit"])
+        ic = norm_txt(it["chapter"])
+        if eu and iu == eu:
+            return it
+        if ec and ic == ec and (not eu or eu == ec or iu == ec):
+            return it
+    # Partial containment fallback when old/new names differ slightly (e.g. 'AS 1' vs 'AS 1 Disclosure...')
+    if eu and len(eu) >= 4:
+        for it in pool:
+            iu = norm_txt(it["unit"])
+            if eu in iu or iu in eu:
+                return it
+    return None
+
+
 def main():
     os.makedirs(NOTES_DIR, exist_ok=True)
     data = extract_syllabus_from_html()
@@ -361,22 +428,19 @@ def main():
     if not isinstance(existing, list):
         existing = []
 
-    by_id = {}
-    by_legacy = {}
-    for entry in existing:
-        if not isinstance(entry, dict) or not entry.get("id"):
-            continue
-        eid = entry["id"]
-        by_id[eid] = entry
-        lk = (entry.get("course", ""), entry.get("paper", ""), entry.get("chapter", ""), entry.get("unit", ""))
-        by_legacy[lk] = entry
-
     valid_sigs = {item["sig"]: item for item in catalog}
-    valid_legacy = {(it["course"], it["paper"], it["chapter"], it["unit"]): it for it in catalog}
+    catalog_ca_by_lvl_pnum = {}
+    catalog_ca_by_lvl = {}
+    for it in catalog:
+        if it["courseId"] == "ca":
+            catalog_ca_by_lvl.setdefault(it["level"], []).append(it)
+            pn = paper_num(it["paper"])
+            if pn:
+                catalog_ca_by_lvl_pnum.setdefault((it["level"], pn), []).append(it)
 
-    # Preserve existing notes that still match syllabus; detect missing or outdated ones
-    todo = []
     final_index = {}
+    covered_sigs = {}
+
     for entry in existing:
         if not isinstance(entry, dict) or not entry.get("id"):
             continue
@@ -384,37 +448,36 @@ def main():
         note_path = os.path.join(NOTES_DIR, eid + ".json")
         if not os.path.isfile(note_path):
             continue
-        # Keep non-filtered entries untouched when running with a course filter
+
         if FILTER_COURSE != "all" and entry.get("courseId") and entry.get("courseId") != FILTER_COURSE:
             final_index[eid] = entry
             continue
+
         sig = entry.get("sig")
-        lk = (entry.get("course", ""), entry.get("paper", ""), entry.get("chapter", ""), entry.get("unit", ""))
         if sig and sig in valid_sigs:
-            final_index[eid] = entry
-        elif not sig and lk in valid_legacy:
-            # Upgrade legacy index entry with courseId/level/paperKey/sig without regenerating
-            m = valid_legacy[lk]
-            entry["courseId"] = m["courseId"]
-            entry["level"] = m["level"]
-            entry["paperKey"] = m["paperKey"]
-            entry["sig"] = m["sig"]
-            final_index[eid] = entry
-        elif not entry.get("courseId"):
-            # Unmapped legacy CA file (preserve so existing CA notes never break)
-            final_index[eid] = entry
+            if sig not in covered_sigs:
+                final_index[eid] = entry
+                covered_sigs[sig] = eid
+            continue
 
+        if not entry.get("courseId"):
+            m = _match_legacy(entry, catalog_ca_by_lvl_pnum, catalog_ca_by_lvl)
+            if m:
+                if m["sig"] not in covered_sigs:
+                    entry["courseId"] = m["courseId"]
+                    entry["level"] = m["level"]
+                    entry["paperKey"] = m["paperKey"]
+                    entry["sig"] = m["sig"]
+                    final_index[eid] = entry
+                    covered_sigs[m["sig"]] = eid
+            else:
+                # Unmapped legacy CA file (preserve so existing CA notes never break)
+                final_index[eid] = entry
+
+    todo = []
     for item in catalog:
-        lk = (item["course"], item["paper"], item["chapter"], item["unit"])
-        matched = None
-        if item["id"] in final_index:
-            matched = final_index[item["id"]]
-        elif lk in by_legacy and by_legacy[lk].get("id") in final_index:
-            matched = final_index[by_legacy[lk]["id"]]
-
-        if matched and not FORCE_REBUILD:
-            if matched.get("sig") == item["sig"] or not matched.get("sig"):
-                continue
+        if not FORCE_REBUILD and item["sig"] in covered_sigs:
+            continue
         todo.append(item)
 
     say("Already ready: %d | Need generation/update: %d" % (len(final_index), len(todo)))
@@ -473,10 +536,10 @@ def main():
         made += 1
         if made % 5 == 0:
             jsave(INDEX_JSON, list(final_index.values()))
-        time.sleep(1.5)
+        time.sleep(0.5)
 
     jsave(INDEX_JSON, list(final_index.values()))
-    say("Done. Generated/updated %d note(s). Total in index: %d" % (made, len(final_index)))
+    say("Done. Generated/updated %d note(s). Total in index: %d (elapsed %.1fs)" % (made, len(final_index), time.time() - T0))
 
 
 if __name__ == "__main__":
