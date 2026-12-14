@@ -7,7 +7,7 @@ on:
       - "index.html"
       - "scripts/notes_sync.py"
   schedule:
-    - cron: "15 */4 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       course:
@@ -17,7 +17,7 @@ on:
       max_notes:
         description: "Max notes to generate in this run"
         required: false
-        default: "40"
+        default: "25"
       force_rebuild:
         description: "Regenerate notes even if already built (true/false)"
         required: false
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   build-notes:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -49,7 +49,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NOTES_COURSE: ${{ github.event.inputs.course || 'all' }}
-          NOTES_MAX: ${{ github.event.inputs.max_notes || '40' }}
+          NOTES_MAX: ${{ github.event.inputs.max_notes || '25' }}
           NOTES_FORCE: ${{ github.event.inputs.force_rebuild || 'false' }}
         run: python scripts/notes_sync.py
 
