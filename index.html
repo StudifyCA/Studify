@@ -1997,27 +1997,55 @@ function dskMatchSite(a,list){
   }
   return '';
 }
+function dskIsBlkWin(a){
+  if(!a||!a.self)return false;
+  if(a.isBlocker)return true;
+  var tl=String(a.title||'').toLowerCase();
+  return tl.indexOf('focus lock')>=0||tl.indexOf('data:text/html')>=0||tl==='';
+}
+function dskClearLock(){
+  dsk.blockedOn=false;dsk.away=0;dsk.awayStart=0;dsk.warned=false;
+  if(DSK&&DSK.hideBlocker){try{DSK.hideBlocker();}catch(e){}}
+}
 function dskOnActive(a){
   if(!a)return;
   dsk.fg=a;
   var t=tmGet(),run=!!(t&&t.t0&&!t.paused&&!t.rest);
-  if(t&&t.sid!==dsk.sid){dsk.sid=t.sid;dsk.dis=0;dsk.away=0;dsk.awayStart=0;dsk.warned=false;}
+  if(t&&t.sid!==dsk.sid){dsk.sid=t.sid;dsk.dis=0;dsk.away=0;dsk.awayStart=0;dsk.warned=false;dsk.blockedOn=false;}
+  var blkWin=dskIsBlkWin(a),mainWin=!!(a.self&&!blkWin);
   var bSite=dskMatchSite(a,dskBlockedSites());
-  var ok=a.self||a.idle>300||(dskAllowed().indexOf(a.proc)>=0&&!bSite);
+  var opt=dskOpts();
+  var okApp=a.idle>300||(dskAllowed().indexOf(a.proc)>=0&&!bSite);
+  if(dsk.blockedOn){
+    if(!t||(t.t0&&!t.paused)||mainWin){
+      dsk.blockedOn=false;
+      if(DSK.hideBlocker){try{DSK.hideBlocker();}catch(e){}}
+    }else if(!blkWin&&!okApp){
+      if(opt.overlay&&DSK.showBlocker){
+        try{if(DSK.minimizeWindow&&a.hwnd)DSK.minimizeWindow(a.hwnd);}catch(e){}
+        try{DSK.showBlocker({app:dskName(a.proc),site:bSite||a.host||'',title:a.title||'',sound:false});}catch(e){}
+      }else if(DSK.focusWindow){
+        try{DSK.focusWindow();}catch(e){}
+      }
+      return;
+    }else{
+      return;
+    }
+  }
+  var ok=mainWin||blkWin||okApp;
   if(!run||ok){
     var back=run&&dsk.away>=4;
     dsk.away=0;dsk.awayStart=0;dsk.warned=false;
-    if(dsk.blockedOn&&DSK.hideBlocker){dsk.blockedOn=false;try{DSK.hideBlocker();}catch(e){}}
     if(back)renderKeep();
     return;
   }
   var dt=a.dt||2;
   if(!dsk.awayStart)dsk.awayStart=Date.now()-dt*1000;
   dsk.away+=dt;dsk.dis+=dt;
-  var opt=dskOpts(),useLock=!!(tmOpts().strict&&opt.overlay&&DSK.showBlocker);
-  var waitLim=useLock?(bSite?2:4):10;
+  var doBlock=!!(tmOpts().strict||opt.overlay);
+  var waitLim=doBlock?2:10;
   if(dsk.away>=waitLim){
-    if(tmOpts().strict){
+    if(doBlock){
       t.acc=(t.acc||0)+Math.max(0,dsk.awayStart-t.t0);t.t0=0;t.paused=true;delete t.manual;t.broke=(t.broke||0)+1;
       dsk.away=0;dsk.awayStart=0;dsk.warned=false;
       tmSave(t);render();
@@ -2026,11 +2054,14 @@ function dskOnActive(a){
         dsk.blockedOn=true;
         try{if(DSK.minimizeWindow&&a.hwnd)DSK.minimizeWindow(a.hwnd);}catch(e){}
         try{DSK.showBlocker({app:dskName(a.proc),site:bSite||a.host||'',title:a.title||'',sound:opt.sound});}catch(e){}
+      }else if(!DSK.showBlocker&&DSK.focusWindow){
+        dsk.blockedOn=true;
+        try{DSK.focusWindow();}catch(e){}
       }
       if(opt.autoclose&&!bSite&&!DBROWSERS[a.proc]&&DSK.closeApp){
         try{DSK.closeApp(a.proc);}catch(e){}
       }
-      try{DSK.notify('Focus broken','Blocked '+what+'. Come back to Studify CA and tap Resume.');}catch(e){}
+      try{DSK.notify('Focus broken','Blocked '+what+'. Back to Studify CA to resume.');}catch(e){}
     }else if(!dsk.warned){
       dsk.warned=true;
       var warnTarget=bSite?(bSite+' ('+dskName(a.proc)+')'):dskName(a.proc);
@@ -2065,8 +2096,9 @@ function dskCard(){
   var bChips=bs.map(function(s){
     return '<span class="chip" style="gap:6px">'+esc(s)+' <button type="button" data-act="dskremsite" data-s="'+esc(s)+'" style="background:none;border:0;color:inherit;cursor:pointer;padding:0;font-weight:700">×</button></span>';
   }).join('');
+  var upgWarn=(!DSK.showBlocker?'<div class="warnbox" style="margin:8px 0"><b>Update desktop app (v1.2.0):</b> Your current Windows app version lacks the full-screen Focus Broken blocker screen. <a href="'+DL_EXE+'" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">Download latest Studify-CA-Setup.exe</a></div>':'<div class="mut" style="margin-top:4px;font-size:12px">Desktop app v'+esc(DSK.version||'1.1')+' • Direct Focus Lock active</div>');
   return '<div class="card"><h3>Windows app: focus tracking & blocker</h3>'+
-    '<div class="mut">Tracks active Windows apps and browser URLs while your study timer runs. Apps ticked below count as study apps. Distracting apps or blocked websites trigger a full black-screen overlay lock (just like Android APK) when Strict focus is on.</div>'+
+    '<div class="mut">Tracks active Windows apps and browser URLs while your study timer runs. Apps ticked below count as study apps. Opening any other app or blocked site immediately breaks focus &amp; blocks the screen (like Android APK).</div>'+upgWarn+
     '<div style="margin-top:8px"><b>Today on this laptop</b></div>'+
     (rows||'<div class="mut">Your app usage appears here after a few minutes.</div>')+
     (srows?'<div style="margin-top:10px"><b>Websites visited today</b></div>'+srows:'')+
@@ -5513,6 +5545,7 @@ function startStudyModal(P,X){
     '<label style="margin-top:10px">CHAPTER / TOPIC</label><select data-chg="setstudych" style="width:100%">'+chOpts+'</select>'+
     '<label style="margin-top:10px">DURATION</label><div class="pills-row">'+durPills+'</div>'+
     '<label style="margin-top:10px">STYLE</label><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">'+styleCards+'</div>'+
+    (DSK?'<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--tx);text-transform:none;letter-spacing:0"><input type="checkbox" data-chg="dskopt" data-o="overlay"'+(dskOpts().overlay?' checked':'')+'> <span><b>Direct App Blocker</b> — block other apps with Focus Broken screen</span></label>':'')+
     '<div class="row" style="margin-top:14px;gap:10px">'+
       '<button class="btn" style="flex:1" data-act="gostudynow">▶ Start Focus Timer</button>'+
       '<button class="btn sec" data-act="closestudy">Cancel</button>'+
@@ -7709,6 +7742,7 @@ function act(a,d){
     var A0=analyse(P),X0=activeInfo(P,A0);
     var tk=ss.k||(X0.study&&X0.study[0]),tc=ss.ch||'';
     if(!tk)return;
+    dskClearLock();
     tmSave({sid:String(Date.now())+Math.random().toString(36).slice(2,6),pid:P.id,k:tk,ch:tc,style:ss.style||'focus',dur:ss.dur||'2h',t0:Date.now(),s0:Date.now(),acc:0,broke:0,brk:0});
     ui.startStudy=false;
     try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
@@ -7757,13 +7791,13 @@ function act(a,d){
   if(a==='skipsyl'){P.sylVer=SYLVER;commit();return;}
   if(a==='useicai'){var ic=icaiStart(P.level,P.groups,aLabel(aIdx(parse(P.examDate))));if(ic){P.examDate=ic;P.dateAuto=true;commit();toast('ICAI date set');}return;}
   if(a==='tipsoff'){S.tipsOff=true;save();render();return;}
-  if(a==='tmstart'){var tk=readv('tm-k'),tc=readv('tm-ch');if(!tk)return;tmSave({sid:String(Date.now())+Math.random().toString(36).slice(2,6),pid:P.id,k:tk,ch:tc,t0:Date.now(),s0:Date.now(),acc:0,broke:0,brk:0});try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}render();return;}
-  if(a==='tmresume'){var t9=tmGet();if(t9){t9.t0=Date.now();t9.paused=false;delete t9.manual;delete t9.rest;tmSave(t9);render();}return;}
-  if(a==='tmpause'){var tp=tmGet();if(tp&&tp.t0){tp.acc=(tp.acc||0)+Math.max(0,Date.now()-tp.t0);tp.t0=0;tp.paused=true;tp.manual=true;tmSave(tp);render();}return;}
+  if(a==='tmstart'){var tk=readv('tm-k'),tc=readv('tm-ch');if(!tk)return;dskClearLock();tmSave({sid:String(Date.now())+Math.random().toString(36).slice(2,6),pid:P.id,k:tk,ch:tc,t0:Date.now(),s0:Date.now(),acc:0,broke:0,brk:0});try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}render();return;}
+  if(a==='tmresume'){var t9=tmGet();if(t9){dskClearLock();t9.t0=Date.now();t9.paused=false;delete t9.manual;delete t9.rest;tmSave(t9);render();}return;}
+  if(a==='tmpause'){var tp=tmGet();if(tp&&tp.t0){dskClearLock();tp.acc=(tp.acc||0)+Math.max(0,Date.now()-tp.t0);tp.t0=0;tp.paused=true;tp.manual=true;tmSave(tp);render();}return;}
   if(a==='brkstart'){var tb=tmGet();if(tb){tb.brk=Math.max(tb.brk||0,tb.prompt||1);delete tb.prompt;if(tb.t0){tb.acc=(tb.acc||0)+Math.max(0,Date.now()-tb.t0);tb.t0=0;}tb.paused=true;tb.manual=true;tb.rest=Date.now()+120000;tmSave(tb);render();}return;}
   if(a==='brkskip'){var ts=tmGet();if(ts){ts.brk=Math.max(ts.brk||0,ts.prompt||1);delete ts.prompt;tmSave(ts);render();}return;}
-  if(a==='tmcancel'){if(confirm('Discard this timer?')){tmSave(null);render();}return;}
-  if(a==='tmstop'){var tt=tmGet();if(!tt)return;var mins=Math.max(5,Math.round(tmMs(tt)/60000));tmSave(null);ui.modal={type:'session',k:tt.k,min:mins,ch:tt.ch||'',timer:true,broke:tt.broke||0,s0:tt.s0||0};render();return;}
+  if(a==='tmcancel'){if(confirm('Discard this timer?')){dskClearLock();tmSave(null);render();}return;}
+  if(a==='tmstop'){var tt=tmGet();if(!tt)return;dskClearLock();var mins=Math.max(5,Math.round(tmMs(tt)/60000));tmSave(null);ui.modal={type:'session',k:tt.k,min:mins,ch:tt.ch||'',timer:true,broke:tt.broke||0,s0:tt.s0||0};render();return;}
   if(a==='icsdl'){
     var txt=icsText(timeVal('rm-time')||'06:30',location.href.split('#')[0]);
     try{var bl=new Blob([txt],{type:'text/calendar'}),u=URL.createObjectURL(bl),lk=document.createElement('a');lk.href=u;lk.download='studyos-reminder.ics';document.body.appendChild(lk);lk.click();lk.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);toast('Reminder file downloaded. Open it to add to your calendar.');}catch(e){toast('Could not create the file');}
