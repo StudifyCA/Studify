@@ -21,6 +21,53 @@
   try { REF_CODE = (localStorage.getItem("studify_ref") || "").toUpperCase(); } catch (e) {}
   var AUTH_OPEN = false;
   var AUTH_MODE = "up";
+  var VG_PLAT = (function () {
+    try {
+      var ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return "android";
+      if (/Mac/i.test(ua)) return "macos";
+    } catch (e) {}
+    return "windows";
+  })();
+  var VG_LANG = LANG === "hi" ? "hi" : "hinglish";
+  var VIDEO_GUIDES = {
+    android: {
+      name: "Android APK",
+      icon: "📱",
+      steps: "14 steps",
+      desc: "Website → APK Download → Unknown Apps & Play Protect → Permissions → Focus Blocker → Full App Tour → Buddy Lock",
+      descHi: "वेबसाइट → APK डाउनलोड → Unknown Apps और Play Protect → परमिशन → Focus ब्लॉकर → पूरा ऐप टूर → Buddy Lock",
+      files: {
+        hinglish: { src: "reels/Studify_CA_Android_Guide_Hinglish.mp4", dur: "2:36", label: "Hinglish" },
+        hi: { src: "reels/Studify_CA_Android_Guide_Hindi.mp4", dur: "2:35", label: "हिन्दी" },
+        en: { src: "reels/Studify_CA_Android_Guide_English.mp4", dur: "2:37", label: "English" }
+      }
+    },
+    windows: {
+      name: "Windows (.exe)",
+      icon: "🖥️",
+      steps: "14 steps",
+      desc: "Website → .exe Installer → SmartScreen → Focus Tracking & Tray → 10s Distraction Alert → Full App Tour → Buddy Lock",
+      descHi: "वेबसाइट → .exe इंस्टॉलर → SmartScreen → Focus ट्रैकिंग और ट्रे → 10s अलर्ट → पूरा ऐप टूर → Buddy Lock",
+      files: {
+        hinglish: { src: "reels/Studify_CA_Windows_Guide_Hinglish.mp4", dur: "2:33", label: "Hinglish" },
+        hi: { src: "reels/Studify_CA_Windows_Guide_Hindi.mp4", dur: "2:31", label: "हिन्दी" },
+        en: { src: "reels/Studify_CA_Windows_Guide_English.mp4", dur: "2:33", label: "English" }
+      }
+    },
+    macos: {
+      name: "macOS (Dock)",
+      icon: "🍎",
+      steps: "13 steps",
+      desc: "Website → Safari Add to Dock & Chrome Install → Offline Mode → Apple Calendar (.ics) → Full App Tour → Buddy Lock",
+      descHi: "वेबसाइट → Safari Add to Dock और Chrome इंस्टॉल → ऑफ़लाइन मोड → Apple Calendar → पूरा ऐप टूर → Buddy Lock",
+      files: {
+        hinglish: { src: "reels/Studify_CA_macOS_Guide_Hinglish.mp4", dur: "2:24", label: "Hinglish" },
+        hi: { src: "reels/Studify_CA_macOS_Guide_Hindi.mp4", dur: "2:22", label: "हिन्दी" },
+        en: { src: "reels/Studify_CA_macOS_Guide_English.mp4", dur: "2:24", label: "English" }
+      }
+    }
+  };
 
   var ESC = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -169,6 +216,16 @@
       .st-wa-float{position:fixed;right:18px;bottom:18px;z-index:25;background:#15803d;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 24px rgba(22,163,74,.35);display:inline-flex;align-items:center;gap:6px}
       .st-mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;display:flex;align-items:center;justify-content:center;padding:14px}
       .st-mdl-in{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto;box-shadow:0 24px 48px rgba(0,0,0,.28)}
+      .st-vg-wrap{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow-sm)}
+      .st-vg-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .st-vg-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+      .st-vg-pill{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+      .st-vg-pill:hover{border-color:var(--ac);color:var(--ac)}
+      .st-vg-pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+      .st-vg-vid{width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b1120;border:1px solid var(--bd);display:block;max-height:520px}
+      .st-vg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+      .st-vg-qbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+      .st-vg-card{animation:none!important}
     `;
     document.head.appendChild(st);
   }
@@ -723,7 +780,52 @@
       </section>
 
       <section class="st-sec" id="st-guides">
-        <h2>CA Strategy & App Guides</h2>
+        <h2>${LANG === "hi" ? "वीडियो गाइड्स और स्टडी स्ट्रैटेजी (9 वीडियो)" : "Video Setup Guides & App Walkthrough (9 Videos)"}</h2>
+        <div class="mut">${LANG === "hi" ? "अपना डिवाइस और भाषा चुनें — वेबसाइट से इंस्टॉल, परमिशन, Focus लॉक और पूरे ऐप की पूरी गाइड देखें।" : "Pick your device and language (English, Hindi, or Hinglish) for the full step-by-step guide from website to every app feature."}</div>
+        ${(function () {
+          var vp = VIDEO_GUIDES[VG_PLAT] || VIDEO_GUIDES.windows;
+          var vf = vp.files[VG_LANG] || vp.files.hinglish;
+          var plats = ["android", "windows", "macos"];
+          var langs = [["hinglish", "Hinglish"], ["hi", "हिन्दी"], ["en", "English"]];
+          return `<div class="st-vg-wrap" id="st-vg-box">
+            <div class="st-vg-bar">
+              <div class="st-vg-pills">
+                ${plats.map(function (pk) {
+                  var po = VIDEO_GUIDES[pk];
+                  return `<button type="button" class="st-vg-pill ${VG_PLAT === pk ? "on" : ""}" data-vgplat="${pk}">${po.icon} ${ESC(po.name)}</button>`;
+                }).join("")}
+              </div>
+              <div class="st-vg-pills">
+                ${langs.map(function (lr) {
+                  return `<button type="button" class="st-vg-pill ${VG_LANG === lr[0] ? "on" : ""}" data-vglang="${lr[0]}">${lr[1]}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <video id="st-vg-player" class="st-vg-vid" controls playsinline preload="metadata" src="${ESC(vf.src)}"></video>
+            <div class="st-vg-foot">
+              <div style="min-width:220px;flex:1">
+                <b id="st-vg-title" style="font-size:14.5px">${vp.icon} ${ESC(vp.name)} — ${ESC(vf.label)} (${ESC(vf.dur)} • ${ESC(vp.steps)})</b>
+                <div id="st-vg-desc" class="mut" style="font-size:12.5px;margin-top:2px">${ESC(LANG === "hi" ? vp.descHi : vp.desc)}</div>
+              </div>
+              <a id="st-vg-dl" class="btn sec sm" href="${ESC(vf.src)}" download style="text-decoration:none">⬇ Download MP4</a>
+            </div>
+          </div>
+          <div class="st-grid3" style="margin-top:12px">
+            ${plats.map(function (pk) {
+              var po = VIDEO_GUIDES[pk];
+              return `<div class="st-feat st-vg-card">
+                <h3>${po.icon} ${ESC(po.name)}</h3>
+                <div class="mut" style="font-size:12.5px">${ESC(LANG === "hi" ? po.descHi : po.desc)}</div>
+                <div class="st-vg-qbtns">
+                  ${langs.map(function (lr) {
+                    var fo = po.files[lr[0]];
+                    return `<button type="button" class="btn sec sm" data-vgpick="${pk}:${lr[0]}" style="font-size:12px;padding:5px 10px">▶ ${lr[1]} (${fo.dur})</button>`;
+                  }).join("")}
+                </div>
+              </div>`;
+            }).join("")}
+          </div>`;
+        })()}
         <div class="st-grid3">
           <div class="st-feat"><h3>How 1-2-7 Revision Works</h3><div class="mut">Stop forgetting Ind AS, Tax amendments & sections before exams.</div><button class="btn sec sm" style="margin-top:10px" data-stgd="rev">Read Guide →</button></div>
           <div class="st-feat"><h3>Buddy Lock Focus Setup</h3><div class="mut">Lock strict mode with your partner's 4-digit PIN.</div><button class="btn sec sm" style="margin-top:10px" data-stgd="lock">Read Guide →</button></div>
@@ -1141,6 +1243,46 @@
     });
     document.querySelectorAll("[data-stgd]").forEach(function (b) {
       b.onclick = function () { openGuideModal(b.getAttribute("data-stgd")); };
+    });
+    function selectVideoGuide(plat, lang, shouldPlay) {
+      if (plat && VIDEO_GUIDES[plat]) VG_PLAT = plat;
+      if (lang && VIDEO_GUIDES[VG_PLAT].files[lang]) VG_LANG = lang;
+      var vp = VIDEO_GUIDES[VG_PLAT];
+      var vf = vp.files[VG_LANG];
+      var pl = document.getElementById("st-vg-player");
+      var tt = document.getElementById("st-vg-title");
+      var ds = document.getElementById("st-vg-desc");
+      var dl = document.getElementById("st-vg-dl");
+      if (pl && pl.getAttribute("src") !== vf.src) {
+        pl.setAttribute("src", vf.src);
+        pl.load();
+      }
+      if (tt) tt.textContent = vp.icon + " " + vp.name + " — " + vf.label + " (" + vf.dur + " • " + vp.steps + ")";
+      if (ds) ds.textContent = (LANG === "hi" ? vp.descHi : vp.desc);
+      if (dl) dl.setAttribute("href", vf.src);
+      document.querySelectorAll("[data-vgplat]").forEach(function (el) {
+        el.classList.toggle("on", el.getAttribute("data-vgplat") === VG_PLAT);
+      });
+      document.querySelectorAll("[data-vglang]").forEach(function (el) {
+        el.classList.toggle("on", el.getAttribute("data-vglang") === VG_LANG);
+      });
+      if (shouldPlay && pl) {
+        var box = document.getElementById("st-vg-box");
+        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { var pr = pl.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      }
+    }
+    document.querySelectorAll("[data-vgplat]").forEach(function (b) {
+      b.onclick = function () { selectVideoGuide(b.getAttribute("data-vgplat"), null, true); };
+    });
+    document.querySelectorAll("[data-vglang]").forEach(function (b) {
+      b.onclick = function () { selectVideoGuide(null, b.getAttribute("data-vglang"), true); };
+    });
+    document.querySelectorAll("[data-vgpick]").forEach(function (b) {
+      b.onclick = function () {
+        var parts = (b.getAttribute("data-vgpick") || "").split(":");
+        selectVideoGuide(parts[0], parts[1], true);
+      };
     });
   };
 })();
