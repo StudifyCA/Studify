@@ -7138,7 +7138,7 @@ function act(a,d){
   }
   if(a==='wkproof'){proofSave(P);return;}
   if(a==='wkshare'||a==='shareapp'){
-    var tx=a==='wkshare'?weekText(P):'Studify CA: free study planner for CA Foundation, Intermediate and Final. '+siteUrl();
+    var tx=a==='wkshare'?weekText(P):'Studify: free study planner for CA, CS, CMA, UPSC / Govt exams, NEET / JEE, College and School (Class 9 to 12). Study timer, partner, past papers, revision plan. Open: '+siteUrl();
     shareOut(tx);
     return;
   }
