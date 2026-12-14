@@ -50,12 +50,12 @@
       name: "Windows (.exe)",
       icon: "🖥️",
       steps: "14 steps",
-      desc: "Website → .exe Installer → SmartScreen → Focus Tracking & Tray → 10s Distraction Alert → Full App Tour → Buddy Lock",
-      descHi: "वेबसाइट → .exe इंस्टॉलर → SmartScreen → Focus ट्रैकिंग और ट्रे → 10s अलर्ट → पूरा ऐप टूर → Buddy Lock",
+      desc: "Website → .exe Installer → SmartScreen → Focus Tracking & URL Blocker → Black-Screen Lock → Full App Tour → Buddy Lock",
+      descHi: "वेबसाइट → .exe इंस्टॉलर → SmartScreen → Focus ट्रैकिंग और URL ब्लॉकर → Black-Screen लॉक → पूरा ऐप टूर → Buddy Lock",
       files: {
-        hinglish: { src: "reels/Studify_CA_Windows_Guide_Hinglish.mp4", dur: "2:33", label: "Hinglish" },
-        hi: { src: "reels/Studify_CA_Windows_Guide_Hindi.mp4", dur: "2:31", label: "हिन्दी" },
-        en: { src: "reels/Studify_CA_Windows_Guide_English.mp4", dur: "2:33", label: "English" }
+        hinglish: { src: "reels/Studify_CA_Windows_Guide_Hinglish.mp4", dur: "2:36", label: "Hinglish" },
+        hi: { src: "reels/Studify_CA_Windows_Guide_Hindi.mp4", dur: "2:34", label: "हिन्दी" },
+        en: { src: "reels/Studify_CA_Windows_Guide_English.mp4", dur: "2:43", label: "English" }
       }
     },
     macos: {
