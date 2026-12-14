@@ -30,6 +30,9 @@
     return "windows";
   })();
   var VG_LANG = LANG === "hi" ? "hi" : "hinglish";
+  var VG_BASE = (typeof location !== "undefined" && /workers\.dev$/i.test(location.hostname))
+    ? "https://studifyca.github.io/Studify/"
+    : "";
   var VIDEO_GUIDES = {
     android: {
       name: "Android APK",
@@ -801,13 +804,13 @@
                 }).join("")}
               </div>
             </div>
-            <video id="st-vg-player" class="st-vg-vid" controls playsinline preload="metadata" src="${ESC(vf.src)}"></video>
+            <video id="st-vg-player" class="st-vg-vid" controls playsinline preload="metadata" src="${ESC(VG_BASE + vf.src)}"></video>
             <div class="st-vg-foot">
               <div style="min-width:220px;flex:1">
                 <b id="st-vg-title" style="font-size:14.5px">${vp.icon} ${ESC(vp.name)} — ${ESC(vf.label)} (${ESC(vf.dur)} • ${ESC(vp.steps)})</b>
                 <div id="st-vg-desc" class="mut" style="font-size:12.5px;margin-top:2px">${ESC(LANG === "hi" ? vp.descHi : vp.desc)}</div>
+                <div id="st-vg-msg" class="mut" style="font-size:12px;margin-top:4px;color:#f87171;display:none"></div>
               </div>
-              <a id="st-vg-dl" class="btn sec sm" href="${ESC(vf.src)}" download style="text-decoration:none">⬇ Download MP4</a>
             </div>
           </div>
           <div class="st-grid3" style="margin-top:12px">
@@ -1252,14 +1255,15 @@
       var pl = document.getElementById("st-vg-player");
       var tt = document.getElementById("st-vg-title");
       var ds = document.getElementById("st-vg-desc");
-      var dl = document.getElementById("st-vg-dl");
-      if (pl && pl.getAttribute("src") !== vf.src) {
-        pl.setAttribute("src", vf.src);
+      var msg = document.getElementById("st-vg-msg");
+      var fullSrc = VG_BASE + vf.src;
+      if (msg) { msg.style.display = "none"; msg.textContent = ""; }
+      if (pl && pl.getAttribute("src") !== fullSrc) {
+        pl.setAttribute("src", fullSrc);
         pl.load();
       }
       if (tt) tt.textContent = vp.icon + " " + vp.name + " — " + vf.label + " (" + vf.dur + " • " + vp.steps + ")";
       if (ds) ds.textContent = (LANG === "hi" ? vp.descHi : vp.desc);
-      if (dl) dl.setAttribute("href", vf.src);
       document.querySelectorAll("[data-vgplat]").forEach(function (el) {
         el.classList.toggle("on", el.getAttribute("data-vgplat") === VG_PLAT);
       });
@@ -1271,6 +1275,16 @@
         if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
         try { var pr = pl.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
       }
+    }
+    var vgEl = document.getElementById("st-vg-player");
+    if (vgEl) {
+      vgEl.onerror = function () {
+        var msg = document.getElementById("st-vg-msg");
+        if (msg) {
+          msg.textContent = "Video file not uploaded yet at " + vgEl.getAttribute("src");
+          msg.style.display = "block";
+        }
+      };
     }
     document.querySelectorAll("[data-vgplat]").forEach(function (b) {
       b.onclick = function () { selectVideoGuide(b.getAttribute("data-vgplat"), null, true); };
