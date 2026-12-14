@@ -68,8 +68,11 @@
   background: var(--mut);
 }
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
+}
+html.ov-open {
+  overflow: hidden;
 }
 body {
   margin: 0;
@@ -80,8 +83,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
+}
+body.ov-open {
+  overflow: hidden;
 }
 #app {
   width: 100%;
@@ -724,36 +730,50 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
 /* --- MODALS & OVERLAYS --- */
 .ov {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  z-index: 70;
+  padding: 12px 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 90;
   animation: dfade 0.18s ease-out;
 }
 .modal {
   background: var(--card);
   color: var(--tx);
   position: relative;
-  z-index: 71;
+  z-index: 91;
   width: 100%;
   max-width: 540px;
   border-radius: 24px 24px 0 0;
-  padding: 22px 24px calc(24px + env(safe-area-inset-bottom, 0px));
-  max-height: 88vh;
+  padding: 20px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   border: 1px solid var(--bd);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
   animation: mslide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (min-width: 600px) {
-  .ov { align-items: center; }
+  .ov {
+    align-items: flex-start;
+    padding: 20px 16px;
+  }
   .modal {
+    margin: auto;
     border-radius: 22px;
-    padding: 24px 26px;
+    padding: 20px 24px;
+    max-height: calc(100dvh - 40px);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     animation: mzoom 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -817,13 +837,13 @@ nav button { position: relative; }
 .ndot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 2px solid var(--card); }
 body.gc-open .toast { bottom: auto; top: 70px; }
 html.acc-lh body { line-height: 1.9; letter-spacing: 0.02em; word-spacing: 0.06em; }
-html.acc-hc body { filter: contrast(1.22); }
+html.acc-hc #app { filter: contrast(1.22); }
 html.acc-hc .card { border-width: 2px; }
 html.acc-rm *, html.acc-rm *::before, html.acc-rm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"></div><div id="modal-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="landing.js"></script>
 <script>
@@ -5486,14 +5506,14 @@ function startStudyModal(P,X){
     var on=s.id===(ui.studySheet.style||'focus');
     return '<div class="toolkit-item '+(on?'on':'')+'" style="cursor:pointer;'+(on?'border-color:var(--ac);background:var(--ac2)':'')+'" data-act="setstudystyle" data-s="'+s.id+'"><div class="row" style="gap:6px"><span style="font-size:18px">'+s.icon+'</span><b>'+s.tit+'</b></div><div class="mut" style="font-size:12px;margin-top:4px">'+s.desc+'</div></div>';
   }).join('');
-  return '<div class="ov" onclick="if(event.target===this)act(\'closestudy\')"><div class="modal">'+
-    '<div class="row sp"><h3>Start Study 📚</h3><button class="btn sec sm" data-act="closestudy">✕</button></div>'+
-    '<div class="mut" style="margin-bottom:12px">Pick your subject and study style.</div>'+
-    '<label style="margin-top:4px">SUBJECT</label><div class="pills-row">'+subjPills+'</div>'+
-    '<label style="margin-top:12px">CHAPTER / TOPIC</label><select data-chg="setstudych" style="width:100%">'+chOpts+'</select>'+
-    '<label style="margin-top:12px">DURATION</label><div class="pills-row">'+durPills+'</div>'+
-    '<label style="margin-top:12px">STYLE</label><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">'+styleCards+'</div>'+
-    '<div class="row" style="margin-top:18px;gap:10px">'+
+  return '<div class="ov" data-ovclose="closestudy"><div class="modal">'+
+    '<div class="row sp"><h3 style="margin:0">Start Study 📚</h3><button class="btn sec sm" data-act="closestudy">✕</button></div>'+
+    '<div class="mut" style="margin:4px 0 10px;font-size:13px">Pick your subject and study style.</div>'+
+    '<label style="margin-top:2px">SUBJECT</label><div class="pills-row">'+subjPills+'</div>'+
+    '<label style="margin-top:10px">CHAPTER / TOPIC</label><select data-chg="setstudych" style="width:100%">'+chOpts+'</select>'+
+    '<label style="margin-top:10px">DURATION</label><div class="pills-row">'+durPills+'</div>'+
+    '<label style="margin-top:10px">STYLE</label><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">'+styleCards+'</div>'+
+    '<div class="row" style="margin-top:14px;gap:10px">'+
       '<button class="btn" style="flex:1" data-act="gostudynow">▶ Start Focus Timer</button>'+
       '<button class="btn sec" data-act="closestudy">Cancel</button>'+
     '</div>'+
@@ -5538,7 +5558,7 @@ function courseSwitcherModal(P){
     '</div>';
   }).join('');
 
-  return '<div class="ov" onclick="if(event.target===this)act(\'closecourseswitcher\')"><div class="modal" style="max-width:520px;border-radius:20px;padding:20px 22px;background:var(--card);color:var(--tx)">'+
+  return '<div class="ov" data-ovclose="closecourseswitcher"><div class="modal" style="max-width:520px;border-radius:20px;padding:20px 22px;background:var(--card);color:var(--tx)">'+
     '<div class="row sp" style="margin-bottom:12px"><b style="font-size:18px">Switch Course / Study Suite</b><button class="btn sec sm" data-act="closecourseswitcher">✕</button></div>'+
     '<div class="mut" style="margin-bottom:12px">Studify has dedicated study branches for each professional exam & school stream. No overlap, zero congestion.</div>'+
     levelStrip+
@@ -5582,7 +5602,7 @@ function switchProfileLevel(P, newLevel){
 function levelModal(P){
   var curC=courseOf(P);
   var lvs=Object.keys(LEVELS).filter(function(k){return LEVELS[k].course===curC.id;});
-  return '<div class="ov" onclick="if(event.target===this)act(\'closelevelmodal\')"><div class="modal">'+
+  return '<div class="ov" data-ovclose="closelevelmodal"><div class="modal">'+
     '<div class="row sp"><h3>⇄ Switch / Upgrade Level</h3><button class="btn sec sm" data-act="closelevelmodal">✕</button></div>'+
     '<div class="mut" style="margin-bottom:12px">Select your active stage in '+esc(curC.name)+'. Your papers and syllabus will update automatically.</div>'+
     '<div class="grid" style="gap:10px">'+
@@ -7513,15 +7533,35 @@ function viewGate(){
     '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button></div>'+
     '<div style="margin-top:14px"><button class="btn sec sm" data-act="skiplogin">Continue without an account (this device only)</button></div></div></div>';
 }
+function getModalRoot(){
+  var mr=document.getElementById('modal-root');
+  if(!mr&&document.body){mr=document.createElement('div');mr.id='modal-root';document.body.appendChild(mr);}
+  return mr;
+}
+function syncModalRoot(html){
+  var mr=getModalRoot();
+  if(!mr)return;
+  mr.innerHTML=html||'';
+  if(html)applyLang(mr);
+  document.documentElement.classList.toggle('ov-open',!!html);
+  if(document.body)document.body.classList.toggle('ov-open',!!html);
+}
+function renderModalOnly(){
+  var P=cur();
+  if(!P){syncModalRoot('');return;}
+  normP(P);
+  var A=analyse(P),X=activeInfo(P,A);
+  syncModalRoot(modalHtml({P:P,A:A,X:X}));
+}
 function render(){
   var app=document.getElementById('app'),P=cur();
   if(!app)return;
   var actC=P?courseOf(P):(ui.onb&&COURSES[ui.onb.course]?COURSES[ui.onb.course]:(ui.course&&COURSES[ui.course]?COURSES[ui.course]:COURSES.ca));
   if(actC&&actC.name)document.title=actC.name+' - Smart Study System';
   document.documentElement.dataset.theme=theme();applyFs();accApply();
-  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){app.style.maxWidth=(cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding)?'1140px':'';app.innerHTML=gt;if(cloud.sessChecked&&!cloud.user&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
+  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){syncModalRoot('');app.style.maxWidth=(cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding)?'1140px':'';app.innerHTML=gt;if(cloud.sessChecked&&!cloud.user&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
   app.style.maxWidth='';
-  if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
+  if(!P||ui.onb){syncModalRoot('');app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
   var curCourseId = courseOf(P).id;
   var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc'];
@@ -7548,8 +7588,9 @@ function render(){
   else if(ui.tab==='ai')body=viewAI(c);
   else body=viewSettings(c);
   var y=window.scrollY;
-  app.innerHTML=head(P)+tmBar()+body+nav()+modalHtml(c);
+  app.innerHTML=head(P)+tmBar()+body+nav();
   applyLang(app);
+  syncModalRoot(modalHtml(c));
   try{window.scrollTo(0,y);}catch(e){}
 }
 
@@ -7657,12 +7698,12 @@ function act(a,d){
   if(a==='startwithcourse'){if(typeof unlockCourseForUser==='function')unlockCourseForUser(d.c);ui.menu=false;ui.skipLogin=true;startOnb(d.c);render();window.scrollTo(0,0);return;}
   if(a==='setonbfac'){ui.onbFac=d.f;render();return;}
   if(a==='setonbcourse'){if(!ui.onb)return;var cid=d.c;if(COURSES[cid]){ui.onb.course=cid;ui.onb.level=COURSES[cid].defLevel;ui.onb.date='';ui.onb.auto=true;ui.onb.sessionIdx=0;onbDate(ui.onb);render();}return;}
-  if(a==='startstudy'){ui.menu=false;ui.startStudy=true;render();return;}
-  if(a==='closestudy'){ui.menu=false;ui.startStudy=false;render();return;}
-  if(a==='viewtimer'){ui.menu=false;ui.startStudy=false;var el=document.getElementById('tm-el');if(el)el.scrollIntoView({behavior:'smooth'});else{ui.tab='today';render();}return;}
-  if(a==='setstudysubj'){ui.studySheet=ui.studySheet||{};ui.studySheet.k=d.k;ui.studySheet.ch='';render();return;}
-  if(a==='setstudydur'){ui.studySheet=ui.studySheet||{};ui.studySheet.dur=d.d;render();return;}
-  if(a==='setstudystyle'){ui.studySheet=ui.studySheet||{};ui.studySheet.style=d.s;render();return;}
+  if(a==='startstudy'){ui.menu=false;ui.startStudy=true;renderModalOnly();return;}
+  if(a==='closestudy'){ui.menu=false;ui.startStudy=false;renderModalOnly();return;}
+  if(a==='viewtimer'){ui.menu=false;ui.startStudy=false;var el=document.getElementById('tm-el');if(el){renderModalOnly();el.scrollIntoView({behavior:'smooth'});}else{ui.tab='today';render();}return;}
+  if(a==='setstudysubj'){ui.studySheet=ui.studySheet||{};ui.studySheet.k=d.k;ui.studySheet.ch='';renderModalOnly();return;}
+  if(a==='setstudydur'){ui.studySheet=ui.studySheet||{};ui.studySheet.dur=d.d;renderModalOnly();return;}
+  if(a==='setstudystyle'){ui.studySheet=ui.studySheet||{};ui.studySheet.style=d.s;renderModalOnly();return;}
   if(a==='gostudynow'){
     var ss=ui.studySheet||{};
     var A0=analyse(P),X0=activeInfo(P,A0);
@@ -7672,6 +7713,7 @@ function act(a,d){
     ui.startStudy=false;
     try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}
     render();
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}
     toast('Focus session started for '+plab(tk)+'!');
     return;
   }
@@ -8439,8 +8481,16 @@ document.addEventListener('change',function(e){
   if(d.chg)chg(d.chg,d,t);
 });
 document.addEventListener('click',function(e){
+  if(e.target&&e.target.dataset&&e.target.dataset.ovclose){act(e.target.dataset.ovclose,e.target.dataset,e.target);return;}
   var t=e.target.closest?e.target.closest('[data-act]'):null;
   if(t)act(t.dataset.act,t.dataset,t);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(ui.startStudy){act('closestudy');return;}
+  if(ui.courseSwitcher){act('closecourseswitcher');return;}
+  if(ui.levelModal){act('closelevelmodal');return;}
+  if(ui.modal){act('mclose');return;}
 });
 
 function tmCheck(){
