@@ -3977,7 +3977,7 @@ function regOk(x,cid){
   var cfg=cid?idConfig(cid):activeIdConfig();
   return cfg.validate(x);
 }
-function siteUrl(){var h=location.href.split('#')[0].split('?')[0];if(/^https?:\/\//.test(h)&&!/localhost|127\.0\.0\.1/.test(h))return location.origin+location.pathname.replace(/index\.html$/,'');return 'https://studify.studifyca-official.workers.dev/';}
+function siteUrl(){return 'https://studify.studifyca-official.workers.dev/';}
 function copyOut(tx,okMsg){
   var fb=function(){try{var ta=document.createElement('textarea');ta.value=tx;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();var ok=document.execCommand('copy');ta.remove();if(ok){toast(okMsg);return;}}catch(e){}
     try{window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');}catch(e){}toast('Open WhatsApp and send');};
@@ -7138,7 +7138,7 @@ function act(a,d){
   }
   if(a==='wkproof'){proofSave(P);return;}
   if(a==='wkshare'||a==='shareapp'){
-    var tx=a==='wkshare'?weekText(P):'Studify CA: free study planner for CA Foundation, Intermediate and Final. '+siteUrl();
+    var tx=a==='wkshare'?weekText(P):'Studify: free study planner for CA, CS, CMA, UPSC / Govt exams, NEET / JEE, College and School (Class 9 to 12). Study timer, partner, past papers, revision plan. Open: '+siteUrl();
     shareOut(tx);
     return;
   }
