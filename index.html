@@ -1953,37 +1953,68 @@ function tmPush(){
 function tmSave(v){tmSet(v);tmPush();}
 
 /* ---------- Windows desktop app bridge (active only inside the Studify CA Windows app) ---------- */
-var DSK=window.studifyDesktop||null,dsk={away:0,awayStart:0,dis:0,sid:'',ldT:0,fg:null,warned:false};
-var DAK='ca_studyos_dskallow';
+var DSK=window.studifyDesktop||null,dsk={away:0,awayStart:0,dis:0,sid:'',ldT:0,fg:null,warned:false,blockedOn:false};
+var DAK='ca_studyos_dskallow',DBK='ca_studyos_dskblock',DOK='ca_studyos_dskopts';
+var DEF_BSITES=['youtube.com','instagram.com','facebook.com','x.com','twitter.com','reddit.com','netflix.com','hotstar.com','twitch.tv','snapchat.com'];
 function dskAllowed(){try{var a=JSON.parse(localStorage.getItem(DAK)||'[]');return a instanceof Array?a:[];}catch(e){return [];}}
 function dskSetAllowed(a){try{localStorage.setItem(DAK,JSON.stringify(a));}catch(e){}}
-var DN={chrome:'Google Chrome',msedge:'Microsoft Edge',firefox:'Firefox',brave:'Brave',opera:'Opera',winword:'Word',excel:'Excel',powerpnt:'PowerPoint',acrord32:'Adobe Reader',acrobat:'Adobe Acrobat',notepad:'Notepad',code:'VS Code',whatsapp:'WhatsApp',telegram:'Telegram',spotify:'Spotify',vlc:'VLC',explorer:'File Explorer',discord:'Discord',applicationframehost:'Windows apps (Photos, Calculator...)','studify ca':'Studify CA',electron:'Studify CA'};
+function dskBlockedSites(){try{var raw=localStorage.getItem(DBK);if(raw===null)return DEF_BSITES.slice();var a=JSON.parse(raw);return a instanceof Array?a:DEF_BSITES.slice();}catch(e){return DEF_BSITES.slice();}}
+function dskSetBlockedSites(a){try{localStorage.setItem(DBK,JSON.stringify(a));}catch(e){}}
+function dskOpts(){var o=null;try{o=JSON.parse(localStorage.getItem(DOK)||'null');}catch(e){}o=o||{};return {overlay:o.overlay!==false,sound:o.sound!==false,autoclose:!!o.autoclose};}
+function dskOptSave(o){try{localStorage.setItem(DOK,JSON.stringify(o));}catch(e){}}
+var DN={chrome:'Google Chrome',msedge:'Microsoft Edge',firefox:'Firefox',brave:'Brave',opera:'Opera',vivaldi:'Vivaldi',winword:'Word',excel:'Excel',powerpnt:'PowerPoint',acrord32:'Adobe Reader',acrobat:'Adobe Acrobat',notepad:'Notepad',code:'VS Code',whatsapp:'WhatsApp',telegram:'Telegram',spotify:'Spotify',vlc:'VLC',explorer:'File Explorer',discord:'Discord',applicationframehost:'Windows apps (Photos, Calculator...)','studify ca':'Studify CA',electron:'Studify CA'};
+var DBROWSERS={chrome:1,msedge:1,firefox:1,brave:1,opera:1,vivaldi:1};
 function dskName(p){return DN[p]||p;}
 function dskMin(m){return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';}
+function dskMatchSite(a,list){
+  if(!a||!DBROWSERS[a.proc])return '';
+  var h=String(a.host||'').toLowerCase(),t=String(a.title||'').toLowerCase();
+  for(var i=0;i<list.length;i++){
+    var s=String(list[i]||'').toLowerCase().trim();if(!s)continue;
+    if(h&&(h===s||h.endsWith('.'+s)))return s;
+    var stem=s.split('.')[0];
+    if(stem&&stem.length>=4&&t.indexOf(stem)>=0)return s;
+  }
+  return '';
+}
 function dskOnActive(a){
   if(!a)return;
   dsk.fg=a;
   var t=tmGet(),run=!!(t&&t.t0&&!t.paused&&!t.rest);
   if(t&&t.sid!==dsk.sid){dsk.sid=t.sid;dsk.dis=0;dsk.away=0;dsk.awayStart=0;dsk.warned=false;}
-  var ok=a.self||a.idle>300||dskAllowed().indexOf(a.proc)>=0;
+  var bSite=dskMatchSite(a,dskBlockedSites());
+  var ok=a.self||a.idle>300||(dskAllowed().indexOf(a.proc)>=0&&!bSite);
   if(!run||ok){
-    var back=run&&dsk.away>=5;
+    var back=run&&dsk.away>=4;
     dsk.away=0;dsk.awayStart=0;dsk.warned=false;
+    if(dsk.blockedOn&&DSK.hideBlocker){dsk.blockedOn=false;try{DSK.hideBlocker();}catch(e){}}
     if(back)renderKeep();
     return;
   }
   var dt=a.dt||2;
   if(!dsk.awayStart)dsk.awayStart=Date.now()-dt*1000;
   dsk.away+=dt;dsk.dis+=dt;
-  if(dsk.away>=10){
+  var opt=dskOpts(),useLock=!!(tmOpts().strict&&opt.overlay&&DSK.showBlocker);
+  var waitLim=useLock?(bSite?2:4):10;
+  if(dsk.away>=waitLim){
     if(tmOpts().strict){
       t.acc=(t.acc||0)+Math.max(0,dsk.awayStart-t.t0);t.t0=0;t.paused=true;delete t.manual;t.broke=(t.broke||0)+1;
       dsk.away=0;dsk.awayStart=0;dsk.warned=false;
       tmSave(t);render();
-      try{DSK.notify('Focus broken','Timer paused: you switched to '+dskName(a.proc)+'. Come back to Studify CA and tap Resume.');}catch(e){}
+      var what=bSite?(bSite+' ('+dskName(a.proc)+')'):dskName(a.proc);
+      if(opt.overlay&&DSK.showBlocker){
+        dsk.blockedOn=true;
+        try{if(DSK.minimizeWindow&&a.hwnd)DSK.minimizeWindow(a.hwnd);}catch(e){}
+        try{DSK.showBlocker({app:dskName(a.proc),site:bSite||a.host||'',title:a.title||'',sound:opt.sound});}catch(e){}
+      }
+      if(opt.autoclose&&!bSite&&!DBROWSERS[a.proc]&&DSK.closeApp){
+        try{DSK.closeApp(a.proc);}catch(e){}
+      }
+      try{DSK.notify('Focus broken','Blocked '+what+'. Come back to Studify CA and tap Resume.');}catch(e){}
     }else if(!dsk.warned){
       dsk.warned=true;
-      try{DSK.notify('Back to studying','You are in '+dskName(a.proc)+' while your study timer is running.');}catch(e){}
+      var warnTarget=bSite?(bSite+' ('+dskName(a.proc)+')'):dskName(a.proc);
+      try{DSK.notify('Back to studying','You are in '+warnTarget+' while your study timer is running.');}catch(e){}
     }
   }
 }
@@ -1995,7 +2026,7 @@ function dskLoad(){
 function dskCard(){
   if(!DSK)return '';
   dskLoad();
-  var u=ui.dskU,al=dskAllowed(),rows='',auto='0';
+  var u=ui.dskU,al=dskAllowed(),bs=dskBlockedSites(),opt=dskOpts(),rows='',srows='',auto='0';
   try{auto=localStorage.getItem('ca_studyos_dskauto')||'0';}catch(e){}
   if(u&&u.apps){
     var ks=Object.keys(u.apps).filter(function(k){return u.apps[k]>=60;}).sort(function(a,b){return u.apps[b]-u.apps[a];}).slice(0,12);
@@ -2004,11 +2035,27 @@ function dskCard(){
       return '<label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding:3px 0"><input type="checkbox" data-chg="dskallow" data-o="'+esc(k)+'"'+((me||al.indexOf(k)>=0)?' checked':'')+(me?' disabled':'')+'><span style="flex:1">'+esc(dskName(k))+'</span><span class="mut">'+dskMin(m)+'</span></label>';
     }).join('');
   }
-  return '<div class="card"><h3>Windows app: focus tracking</h3>'+
-    '<div class="mut">While your study timer runs, this app notices which Windows app is in front. Apps you tick below count as study apps (PDF reader, Word and so on). Studify CA itself is always allowed. If you are idle for 5 minutes it is not counted.</div>'+
+  if(u&&u.sites){
+    var sk=Object.keys(u.sites).filter(function(k){return u.sites[k]>=30;}).sort(function(a,b){return u.sites[b]-u.sites[a];}).slice(0,8);
+    srows=sk.map(function(k){
+      var m=Math.max(1,Math.round(u.sites[k]/60)),blk=bs.indexOf(k)>=0;
+      return '<div class="row sp" style="padding:3px 0"><span>'+esc(k)+' <span class="mut">('+dskMin(m)+')</span></span><button class="btn sec sm" data-act="dsktogsite" data-s="'+esc(k)+'">'+(blk?'Blocked (Allow)':'Block site')+'</button></div>';
+    }).join('');
+  }
+  var bChips=bs.map(function(s){
+    return '<span class="chip" style="gap:6px">'+esc(s)+' <button type="button" data-act="dskremsite" data-s="'+esc(s)+'" style="background:none;border:0;color:inherit;cursor:pointer;padding:0;font-weight:700">×</button></span>';
+  }).join('');
+  return '<div class="card"><h3>Windows app: focus tracking & blocker</h3>'+
+    '<div class="mut">Tracks active Windows apps and browser URLs while your study timer runs. Apps ticked below count as study apps. Distracting apps or blocked websites trigger a full black-screen overlay lock (just like Android APK) when Strict focus is on.</div>'+
     '<div style="margin-top:8px"><b>Today on this laptop</b></div>'+
     (rows||'<div class="mut">Your app usage appears here after a few minutes.</div>')+
-    '<div class="mut" style="margin-top:6px">Websites show only as the browser (for example Google Chrome). Tick your browser only if you study from websites. This list stays on this laptop and is never uploaded.</div>'+
+    (srows?'<div style="margin-top:10px"><b>Websites visited today</b></div>'+srows:'')+
+    '<div style="margin-top:12px"><b>Blocked distracting websites (even inside allowed browsers)</b></div>'+
+    '<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">'+(bChips||'<span class="mut">None</span>')+'</div>'+
+    '<div class="row" style="margin-top:8px;gap:8px"><input type="text" id="dsk-site-in" placeholder="e.g. youtube.com" style="flex:1"><button class="btn sec sm" data-act="dskaddsite">Add site</button></div>'+
+    '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:12px"><input type="checkbox" data-chg="dskopt" data-o="overlay"'+(opt.overlay?' checked':'')+'> Black-screen overlay lock (like Android APK)</label>'+
+    '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-chg="dskopt" data-o="sound"'+(opt.sound?' checked':'')+'> Play sound alert when distracted</label>'+
+    '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-chg="dskopt" data-o="autoclose"'+(opt.autoclose?' checked':'')+'> Auto-close blocked non-browser apps (Strict focus)</label>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" data-chg="dskauto"'+(auto==='1'?' checked':'')+'> Start Studify CA when Windows starts</label>'+
     '<div class="mut" style="margin:4px 0 0 24px">Closing the window keeps it running in the tray so tracking continues. Right-click the tray icon to quit.</div></div>';
 }
@@ -7955,6 +8002,9 @@ function act(a,d){
     else{try{navigator.clipboard.writeText(tx0).then(function(){toast('Copied. Paste it in WhatsApp');},function(){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');});}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');}}return;}
   if(a==='blset'){var bc=readv('bl-code').trim();if(!/^\d{4}$/.test(bc)){toast('Code must be 4 digits');return;}var bo=tmOpts();bo.lock=blHash(bc);bo.strict=true;tmOptSave(bo);toast('Buddy Lock is on. Give the code to your buddy and forget it yourself.');render();return;}
   if(a==='blopen'){var bc2=readv('bl-code').trim(),bo2=tmOpts();if(blHash(bc2)!==bo2.lock){toast('Wrong code');return;}bo2.lock='';tmOptSave(bo2);toast('Lock removed');render();return;}
+  if(a==='dskaddsite'){var ns=readv('dsk-site-in').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').split('/')[0];if(!ns||ns.indexOf('.')<0){toast('Enter a domain like youtube.com');return;}var bls=dskBlockedSites();if(bls.indexOf(ns)<0)bls.push(ns);dskSetBlockedSites(bls);render();return;}
+  if(a==='dskremsite'){var bls2=dskBlockedSites().filter(function(x){return x!==d.s;});dskSetBlockedSites(bls2);render();return;}
+  if(a==='dsktogsite'){var bls3=dskBlockedSites(),ix3=bls3.indexOf(d.s);if(ix3>=0)bls3.splice(ix3,1);else bls3.push(d.s);dskSetBlockedSites(bls3);render();return;}
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
   if(a==='pushon'){guard(pushEnable().then(function(){render();toast('Notifications on');}));return;}
   if(a==='pushoff'){guard(pushDisable().then(function(){render();toast('Notifications off');}));return;}
@@ -8316,6 +8366,7 @@ function chg(k,d,el){
   if(k==='tmopt'){var oo=tmOpts();if(d.o==='every')oo.every=parseInt(el.value,10)||60;else{if(d.o==='strict'&&oo.lock&&!el.checked){toast('Buddy Lock is on. Remove the lock with the code first.');render();return;}oo[d.o]=el.checked;}tmOptSave(oo);if(tmGet())tmPush();render();return;}
   if(k==='gcmode'){guard(rpc('set_group_mode',{p_group:GC.id,p_admins_only:el.checked}).then(function(m){toast(m);return refreshPartner();}));return;}
   if(k==='dskallow'){var al2=dskAllowed(),ix=al2.indexOf(d.o);if(el.checked&&ix<0)al2.push(d.o);if(!el.checked&&ix>=0)al2.splice(ix,1);dskSetAllowed(al2);return;}
+  if(k==='dskopt'){var do2=dskOpts();do2[d.o]=!!el.checked;dskOptSave(do2);return;}
   if(k==='dskauto'){try{localStorage.setItem('ca_studyos_dskauto',el.checked?'1':'0');}catch(e){}try{if(DSK)DSK.setAutoStart(el.checked);}catch(e){}return;}
   if(k==='tmpaper'){ui.tm=ui.tm||{};ui.tm.k=el.value;render();return;}
   if(k==='onattempt'){if(ui.onb){ui.onb.idx=Number(el.value);onbDate(ui.onb);render();}return;}
