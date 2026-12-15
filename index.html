@@ -1973,7 +1973,7 @@ function tmPush(){
 function tmSave(v){tmSet(v);tmPush();}
 
 /* ---------- Windows desktop app bridge (active only inside the Studify CA Windows app) ---------- */
-var DSK=window.studifyDesktop||null,dsk={away:0,awayStart:0,dis:0,sid:'',ldT:0,fg:null,warned:false,blockedOn:false};
+var DSK=window.studifyDesktop||null,dsk={away:0,awayStart:0,dis:0,sid:'',ldT:0,fg:null,warned:false,blockedOn:false,autoResumePending:false};
 var DAK='ca_studyos_dskallow',DBK='ca_studyos_dskblock',DOK='ca_studyos_dskopts';
 var DEF_BSITES=['youtube.com','instagram.com','facebook.com','x.com','twitter.com','reddit.com','netflix.com','hotstar.com','twitch.tv','snapchat.com'];
 function dskAllowed(){try{var a=JSON.parse(localStorage.getItem(DAK)||'[]');return a instanceof Array?a:[];}catch(e){return [];}}
@@ -2004,20 +2004,35 @@ function dskIsBlkWin(a){
   return tl.indexOf('focus lock')>=0||tl.indexOf('data:text/html')>=0||tl==='';
 }
 function dskClearLock(){
-  dsk.blockedOn=false;dsk.away=0;dsk.awayStart=0;dsk.warned=false;
+  dsk.blockedOn=false;dsk.autoResumePending=false;dsk.away=0;dsk.awayStart=0;dsk.warned=false;
   if(DSK&&DSK.hideBlocker){try{DSK.hideBlocker();}catch(e){}}
+}
+function dskOnMainFocus(){
+  if(!DSK)return;
+  var t=tmGet();
+  if(dsk.blockedOn){
+    dsk.blockedOn=false;
+    if(DSK.hideBlocker){try{DSK.hideBlocker();}catch(e){}}
+  }
+  if(dsk.autoResumePending&&t&&t.paused&&!t.manual&&!t.rest){
+    dsk.autoResumePending=false;
+    t.t0=Date.now();t.paused=false;delete t.manual;delete t.rest;
+    tmSave(t);render();
+    toast('Back to Studify — timer resumed!');
+  }
 }
 function dskOnActive(a){
   if(!a)return;
   dsk.fg=a;
   var t=tmGet(),run=!!(t&&t.t0&&!t.paused&&!t.rest);
-  if(t&&t.sid!==dsk.sid){dsk.sid=t.sid;dsk.dis=0;dsk.away=0;dsk.awayStart=0;dsk.warned=false;dsk.blockedOn=false;}
+  if(t&&t.sid!==dsk.sid){dsk.sid=t.sid;dsk.dis=0;dsk.away=0;dsk.awayStart=0;dsk.warned=false;dsk.blockedOn=false;dsk.autoResumePending=false;}
   var blkWin=dskIsBlkWin(a),mainWin=!!(a.self&&!blkWin);
   var bSite=dskMatchSite(a,dskBlockedSites());
   var opt=dskOpts();
   var okApp=a.idle>300||(dskAllowed().indexOf(a.proc)>=0&&!bSite);
   if(dsk.blockedOn){
     if(!t||(t.t0&&!t.paused)||mainWin){
+      dskOnMainFocus();
       dsk.blockedOn=false;
       if(DSK.hideBlocker){try{DSK.hideBlocker();}catch(e){}}
     }else if(!blkWin&&!okApp){
@@ -2031,6 +2046,8 @@ function dskOnActive(a){
     }else{
       return;
     }
+  }else if(mainWin&&dsk.autoResumePending){
+    dskOnMainFocus();
   }
   var ok=mainWin||blkWin||okApp;
   if(!run||ok){
@@ -2047,7 +2064,7 @@ function dskOnActive(a){
   if(dsk.away>=waitLim){
     if(doBlock){
       t.acc=(t.acc||0)+Math.max(0,dsk.awayStart-t.t0);t.t0=0;t.paused=true;delete t.manual;t.broke=(t.broke||0)+1;
-      dsk.away=0;dsk.awayStart=0;dsk.warned=false;
+      dsk.away=0;dsk.awayStart=0;dsk.warned=false;dsk.autoResumePending=true;
       tmSave(t);render();
       var what=bSite?(bSite+' ('+dskName(a.proc)+')'):dskName(a.proc);
       if(opt.overlay&&DSK.showBlocker){
@@ -4102,7 +4119,26 @@ function viewToday(c){
   var phl={learn:'Learning phase',revise:'Revision phase',mock:'Mock and practice phase',over:'Exam date has passed'}[I.phase]||'Learning';
 
   var tm=tmGet(),tmActive=tm&&tm.pid===P.id;
-  var heroBtn=tmActive?'<button class="hbtn timer-pulse" data-act="viewtimer">⏱ Active Focus: '+esc(pfull(tm.k))+' ('+tmText(tm)+')</button>':'<button class="hbtn" data-act="startstudy">▶ Start Study</button>';
+  var heroCtrl='';
+  if(tmActive){
+    var chn='';if(tm.ch){var cc=getCh(P,tm.k,tm.ch);if(cc)chn=lblOf(cc);}
+    var lk=(P.links||[]).filter(function(x){return x.k===tm.k;}).slice(0,3).map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" style="color:#93c5fd">'+esc(x.title)+'</a>';}).join(' \u2022 ');
+    var stNote=tm.paused&&!tm.manual?'<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);font-size:12.5px;color:#fde68a"><b>Focus broken.</b> Timer paused because you left the app.</div>':(tm.paused?'<div style="margin-top:6px;font-size:12.5px;color:#cbd5e1">'+(tm.rest?'On a short break. Timer resumes automatically.':'Paused. Tap Resume whenever you are ready.')+'</div>':'');
+    var dn=(DSK&&dsk.sid===tm.sid&&dsk.dis>=10)?'<div style="margin-top:4px;font-size:12px;color:#94a3b8">Away time tracked: '+Math.floor(dsk.dis/60)+'m '+Math.round(dsk.dis%60)+'s</div>':'';
+    heroCtrl='<div style="width:100%;margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px">'+
+      '<div class="row sp" style="gap:10px;flex-wrap:wrap">'+
+        '<div style="min-width:0"><div style="font-size:14px;font-weight:700;color:#fff">⏱ Studying: '+esc(pfull(tm.k))+'</div>'+(chn?'<div style="font-size:12px;color:#cbd5e1;margin-top:2px">'+esc(chn)+'</div>':'')+'</div>'+
+        '<div id="tm-el" class="timer-pulse" style="font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.02em">'+tmText(tm)+'</div>'+
+      '</div>'+stNote+dn+
+      '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+
+        (tm.paused?'<button class="hbtn" style="margin-top:0;padding:9px 18px;font-size:13.5px" data-act="tmresume">▶ Resume</button>':'<button class="hbtn" style="margin-top:0;padding:9px 18px;font-size:13.5px;background:rgba(255,255,255,.18);color:#fff" data-act="tmpause">⏸ Pause</button>')+
+        '<button class="hbtn" style="margin-top:0;padding:9px 18px;font-size:13.5px;background:#ef4444;color:#fff" data-act="tmstop">⏹ Stop &amp; log</button>'+
+        '<button class="hbtn" style="margin-top:0;padding:9px 14px;font-size:13px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.18)" data-act="tmcancel">Discard</button>'+
+      '</div>'+
+      (lk?'<div style="margin-top:8px;font-size:12px;color:#cbd5e1">Material: '+lk+'</div>':'')+
+    '</div>';
+  }
+  var heroBtn=tmActive?'':'<button class="hbtn" data-act="startstudy">▶ Start Study</button>';
   var C=courseOf(P);
   var lvName=(LEVELS[P.level]?LEVELS[P.level].name:P.level);
   var exLabel=(C.id==='ca'?(aLabel(aIdx(I.ex))+' exam'):'Target Exam');
@@ -4127,6 +4163,7 @@ function viewToday(c){
         heroBtn +
         '<div style="font-size:13px;opacity:.92">Today: <b>'+fmtMin(tmLogged)+'</b> / '+fmtMin(goalMin)+' ('+goalPct+'%)</div>' +
       '</div>' +
+      heroCtrl +
       '<div style="margin-top:12px;background:rgba(255,255,255,.2);border-radius:99px;height:7px;overflow:hidden">' +
         '<div style="width:'+goalPct+'%;background:#4ade80;height:100%;border-radius:99px;transition:width .4s ease"></div>' +
       '</div>' +
@@ -4218,8 +4255,8 @@ function viewToday(c){
     html+='<div class="card"><div class="mut">New content needs about <b>'+(isFinite(I.need)?r1(I.need):'\u221e')+' h/day</b> until '+fmt(addDays(I.t,I.learnLeft))+'. You plan <b>'+P.dailyHours+' h/day</b>. '+(I.status==='behind'?'You are behind: consider raising daily hours or adjusting pace.':'It is tight but possible: protect your study time.')+'</div></div>';
   }
   html+=simBanner(P)+focusCard(c,T);
-  if(S.compact&&I.phase!=='over'){html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+instCard()+dlCard()+cardReview(P)+examCard(P,X,I)+timerCard(P,X)+'<div style="margin:10px 0"><button class="btn sec" data-act="compact">Show the full day</button></div>';return html;}
-  html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+icaiBanner()+instCard()+dlCard()+verdictCard(c)+ringCard(P,I)+burnoutCard(P)+cardReview(P)+levelUpCard(P,c.A)+examCard(P,X,I)+replanCard(P,X,I)+retestCard(P)+attemptCard(P,c.A,X,true)+tipsCard()+sylBanner(P)+partnerGlance()+icaiCard(P,X)+timerCard(P,X);
+  if(S.compact&&I.phase!=='over'){html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+instCard()+dlCard()+cardReview(P)+examCard(P,X,I)+'<div style="margin:10px 0"><button class="btn sec" data-act="compact">Show the full day</button></div>';return html;}
+  html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+icaiBanner()+instCard()+dlCard()+verdictCard(c)+ringCard(P,I)+burnoutCard(P)+cardReview(P)+levelUpCard(P,c.A)+examCard(P,X,I)+replanCard(P,X,I)+retestCard(P)+attemptCard(P,c.A,X,true)+tipsCard()+sylBanner(P)+partnerGlance()+icaiCard(P,X);
   if(I.phase!=='over'){
     html+='<h2>Today\u2019s plan</h2><div class="card">';
     if(T.rest)html+='<div>Today is your rest day. Optional: 20 minutes of light revision.</div>';
@@ -7733,7 +7770,7 @@ function act(a,d){
   if(a==='setonbcourse'){if(!ui.onb)return;var cid=d.c;if(COURSES[cid]){ui.onb.course=cid;ui.onb.level=COURSES[cid].defLevel;ui.onb.date='';ui.onb.auto=true;ui.onb.sessionIdx=0;onbDate(ui.onb);render();}return;}
   if(a==='startstudy'){ui.menu=false;ui.startStudy=true;renderModalOnly();return;}
   if(a==='closestudy'){ui.menu=false;ui.startStudy=false;renderModalOnly();return;}
-  if(a==='viewtimer'){ui.menu=false;ui.startStudy=false;var el=document.getElementById('tm-el');if(el){renderModalOnly();el.scrollIntoView({behavior:'smooth'});}else{ui.tab='today';render();}return;}
+  if(a==='viewtimer'){ui.menu=false;ui.startStudy=false;ui.tab='today';render();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}return;}
   if(a==='setstudysubj'){ui.studySheet=ui.studySheet||{};ui.studySheet.k=d.k;ui.studySheet.ch='';renderModalOnly();return;}
   if(a==='setstudydur'){ui.studySheet=ui.studySheet||{};ui.studySheet.dur=d.d;renderModalOnly();return;}
   if(a==='setstudystyle'){ui.studySheet=ui.studySheet||{};ui.studySheet.style=d.s;renderModalOnly();return;}
@@ -8542,7 +8579,7 @@ function tmCheck(){
 document.addEventListener('visibilitychange',tmCheck);
 window.addEventListener('pagehide',function(){var t=tmGet();if(tmOpts().strict&&!DSK&&t&&t.t0&&!t.hid){t.hid=Date.now();tmSet(t);}});
 tmCheck();
-if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{var da=localStorage.getItem('ca_studyos_dskauto');if(da!==null)DSK.setAutoStart(da==='1');}catch(e){}}
+if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{window.addEventListener('focus',dskOnMainFocus);}catch(e){}try{var da=localStorage.getItem('ca_studyos_dskauto');if(da!==null)DSK.setAutoStart(da==='1');}catch(e){}}
 initCloud();
 setInterval(function(){try{var ae=document.activeElement,tg=ae&&ae.tagName;if(ui.tab==='partner'&&cloud.user&&!document.hidden&&!ui.modal&&!/INPUT|TEXTAREA|SELECT/.test(tg||''))refreshPartner();}catch(e){}},60000);
 setInterval(function(){var e=document.getElementById('tm-el'),t=tmGet();if(e&&t)e.textContent=tmText(t);try{tmTick();}catch(x){}try{var nte=document.getElementById('nt-tm-el');if(nte&&ui.nt&&ui.nt.tm)nte.textContent=ntTmText(ui.nt.tm);}catch(x){}},500);
