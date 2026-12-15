@@ -2126,7 +2126,7 @@ function dskCard(){
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-chg="dskopt" data-o="sound"'+(opt.sound?' checked':'')+'> Play sound alert when distracted</label>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-chg="dskopt" data-o="autoclose"'+(opt.autoclose?' checked':'')+'> Auto-close blocked non-browser apps (Strict focus)</label>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" data-chg="dskauto"'+(auto==='1'?' checked':'')+'> Start Studify CA when Windows starts</label>'+
-    '<div class="mut" style="margin:4px 0 0 24px">Closing the window keeps it running in the tray so tracking continues. Right-click the tray icon to quit.</div></div>';
+    '<div class="mut" style="margin:4px 0 0 24px">'+(DSK.checkUpdate?'Minimize the window while studying so focus tracking stays active. Closing (✕) quits the app normally.':'Closing the window keeps it running in the tray so tracking continues. Right-click the tray icon to quit.')+'</div></div>';
 }
 async function tmPull(){
   if(!cloud.client||!cloud.user)return;
@@ -3918,7 +3918,115 @@ function instCard(){
 }
 var DL_PAGE='https://studifyca.github.io/Studify/download.html';
 var DL_EXE='https://github.com/StudifyCA/studify-desktop/releases/latest/download/Studify-CA-Setup.exe';
-var DL_APK='https://github.com/StudifyCA/studify-desktop/releases/download/android-v1/Studify.CA.apk';
+var DL_APK='https://studifyca.github.io/Studify/download/Studify%20CA.apk';
+var AND_BRIDGE=window.StudifyAndroid||null;
+function cmpSemVer(a,b){
+  var pa=String(a||'0').split('.').map(function(n){return parseInt(n,10)||0;});
+  var pb=String(b||'0').split('.').map(function(n){return parseInt(n,10)||0;});
+  for(var i=0;i<Math.max(pa.length,pb.length);i++){var d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
+  return 0;
+}
+function checkNativeAppUpdate(manual){
+  if(!DSK&&!AND_BRIDGE)return;
+  ui.appUpd=ui.appUpd||{};
+  ui.appUpd.checking=true;
+  if(manual){ui.appUpd.dismissed=false;renderKeep();}
+  if(DSK){
+    if(!DSK.checkUpdate){
+      ui.appUpd={checked:true,checking:false,available:true,platform:'windows',current:DSK.version||'1.0',latest:'1.4.0',url:DL_EXE,notes:'Includes in-app auto-updater and normal window close (no tray hiding).',state:'idle',percent:0};
+      if(manual)renderKeep();
+      return;
+    }
+    DSK.checkUpdate().then(function(res){
+      ui.appUpd.checking=false;ui.appUpd.checked=true;
+      if(res&&res.available){
+        ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'windows',current:res.current||DSK.version,latest:res.latest,url:res.url||DL_EXE,notes:'Desktop app update ready. Installs silently and restarts Studify CA.',state:'idle',percent:0};
+      }else{
+        ui.appUpd.available=false;ui.appUpd.current=(res&&res.current)||DSK.version;
+        if(manual)toast(res&&res.error?('Update check failed: '+res.error):('Windows app v'+(ui.appUpd.current||'')+' is up to date!'));
+      }
+      renderKeep();
+    }).catch(function(e){
+      ui.appUpd.checking=false;
+      if(manual){toast('Could not check updates');renderKeep();}
+    });
+    return;
+  }
+  if(AND_BRIDGE){
+    var curVer='1.0.0',curCode=1;
+    try{curVer=AND_BRIDGE.version()||'1.0.0';}catch(e){}
+    try{if(AND_BRIDGE.versionCode)curCode=Number(AND_BRIDGE.versionCode())||1;}catch(e){}
+    var urls=['android-version.json?t='+Date.now(),'https://studifyca.github.io/Studify/android-version.json?t='+Date.now()];
+    (function tryNext(idx){
+      if(idx>=urls.length){
+        ui.appUpd.checking=false;
+        if(manual){toast('Could not check Android update');renderKeep();}
+        return;
+      }
+      fetch(urls[idx],{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(v){
+        ui.appUpd.checking=false;ui.appUpd.checked=true;
+        var rc=Number(v&&v.versionCode)||0,rn=String((v&&v.versionName)||'');
+        var avail=rc>curCode||(rn&&cmpSemVer(rn,curVer)>0);
+        if(avail){
+          ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'android',current:curVer,latest:rn||('build '+rc),versionCode:rc,url:(v&&v.apkUrl)||DL_APK,notes:(v&&v.notes)||'New Android update ready.',state:'idle',percent:0};
+        }else{
+          ui.appUpd.available=false;ui.appUpd.current=curVer;
+          if(manual)toast('Android app v'+curVer+' is up to date!');
+        }
+        renderKeep();
+      }).catch(function(){tryNext(idx+1);});
+    })(0);
+  }
+}
+function startNativeAppUpdate(){
+  var u=ui.appUpd;if(!u||!u.available)return;
+  if(u.state==='downloading'||u.state==='installing')return;
+  if(u.platform==='windows'){
+    if(!DSK||!DSK.installUpdate){window.open(u.url||DL_EXE,'_blank','noopener');return;}
+    u.state='downloading';u.percent=0;u.error='';renderKeep();
+    DSK.installUpdate().then(function(res){
+      if(res&&!res.ok){u.state='error';u.error=res.error||'Update failed';renderKeep();}
+    }).catch(function(e){u.state='error';u.error=(e&&e.message)||'Update failed';renderKeep();});
+    return;
+  }
+  if(u.platform==='android'&&AND_BRIDGE){
+    if(!AND_BRIDGE.downloadAndInstallUpdate){AND_BRIDGE.openUrl(u.url||DL_APK);return;}
+    if(AND_BRIDGE.canInstallApk&&!AND_BRIDGE.canInstallApk()){
+      u.state='permission';u.pendingPerm=true;renderKeep();
+      try{AND_BRIDGE.openInstallSettings();}catch(e){}
+      toast('Allow "Install unknown apps" for Studify CA, then return.');
+      return;
+    }
+    u.pendingPerm=false;u.state='downloading';u.percent=0;u.error='';renderKeep();
+    var r=AND_BRIDGE.downloadAndInstallUpdate(u.url||DL_APK);
+    if(r==='permission'){u.state='permission';u.pendingPerm=true;renderKeep();}
+  }
+}
+function appUpdBanner(){
+  var u=ui.appUpd;if(!u||!u.available||u.dismissed)return '';
+  var isWin=(u.platform==='windows'),canInApp=isWin?!!(DSK&&DSK.installUpdate):!!(AND_BRIDGE&&AND_BRIDGE.downloadAndInstallUpdate);
+  var body='<div class="mut">'+(esc(u.notes||''))+' ('+esc(u.current)+' → <b>v'+esc(u.latest)+'</b>)</div>';
+  var prog=(u.state==='downloading'||u.state==='installing')?'<div style="margin-top:8px"><div style="height:7px;background:var(--bd);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+Math.max(5,u.percent||0)+'%;background:var(--ac);transition:width .25s"></div></div><div class="mut" style="font-size:12px;margin-top:4px">'+(u.state==='installing'?'Installing & launching update...':'Downloading update... '+(u.percent||0)+'%')+'</div></div>':'';
+  var err=u.state==='error'&&u.error?'<div class="warnbox" style="margin:8px 0 0">'+esc(u.error)+'</div>':'';
+  var btns='';
+  if(u.state==='downloading'||u.state==='installing'){
+    btns='<button class="btn sec sm" disabled>Please wait...</button>';
+  }else if(u.state==='permission'){
+    btns='<button class="btn" data-act="appupdgo">Allow Install & Continue</button><button class="btn sec sm" data-act="appupdlater">Later</button>';
+  }else if(canInApp){
+    btns='<button class="btn" data-act="appupdgo">'+(isWin?'⬆ Update & Restart':'⬆ Install Update')+'</button><button class="btn sec sm" data-act="appupdlater">Later</button>';
+  }else{
+    btns='<button class="btn" data-act="appupdgo">'+(isWin?'Download New .exe':'Download New .apk')+'</button><button class="btn sec sm" data-act="appupdlater">Later</button>';
+  }
+  return '<div class="card" style="border-color:var(--ac)"><h3>⬆ App update available</h3>'+body+prog+err+'<div class="row" style="margin-top:10px;gap:8px">'+btns+'</div></div>';
+}
+function appUpdCard(){
+  if(!DSK&&!AND_BRIDGE)return '';
+  var curLabel=DSK?('Windows Desktop v'+esc(DSK.version||'1.0')):('Android APK v'+esc((function(){try{return AND_BRIDGE.version();}catch(e){return '1.0.0';}})()));
+  var u=ui.appUpd||{};
+  var msg=u.checking?'Checking for updates...':(u.available?('Update available: v'+esc(u.latest)):(u.checked?'You are on the latest version.':'Check GitHub for the latest app build.'));
+  return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div><div class="row" style="margin-top:8px;gap:8px"><button class="btn sec sm" data-act="appupdchk"'+(u.checking?' disabled':'')+'>Check for App Update</button>'+(u.available?'<button class="btn sm" data-act="appupdgo">Install v'+esc(u.latest)+'</button>':'')+'</div></div>';
+}
 function isInApp(){try{return !!DSK||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
 function dlPlat(){var u=navigator.userAgent||'';return /Android/i.test(u)?'android':(/Windows/i.test(u)?'windows':'');}
 function dlHidden(){try{return localStorage.getItem('ca_studyos_dlhide')==='1';}catch(e){return false;}}
@@ -4255,8 +4363,8 @@ function viewToday(c){
     html+='<div class="card"><div class="mut">New content needs about <b>'+(isFinite(I.need)?r1(I.need):'\u221e')+' h/day</b> until '+fmt(addDays(I.t,I.learnLeft))+'. You plan <b>'+P.dailyHours+' h/day</b>. '+(I.status==='behind'?'You are behind: consider raising daily hours or adjusting pace.':'It is tight but possible: protect your study time.')+'</div></div>';
   }
   html+=simBanner(P)+focusCard(c,T);
-  if(S.compact&&I.phase!=='over'){html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+instCard()+dlCard()+cardReview(P)+examCard(P,X,I)+'<div style="margin:10px 0"><button class="btn sec" data-act="compact">Show the full day</button></div>';return html;}
-  html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+icaiBanner()+instCard()+dlCard()+verdictCard(c)+ringCard(P,I)+burnoutCard(P)+cardReview(P)+levelUpCard(P,c.A)+examCard(P,X,I)+replanCard(P,X,I)+retestCard(P)+attemptCard(P,c.A,X,true)+tipsCard()+sylBanner(P)+partnerGlance()+icaiCard(P,X);
+  if(S.compact&&I.phase!=='over'){html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+instCard()+dlCard()+appUpdBanner()+cardReview(P)+examCard(P,X,I)+'<div style="margin:10px 0"><button class="btn sec" data-act="compact">Show the full day</button></div>';return html;}
+  html+=announceBanner()+nudgeBanner()+kalBanner(P)+idBanner()+bakBanner()+wkBanner(P)+newsCard(P)+icaiBanner()+instCard()+dlCard()+appUpdBanner()+verdictCard(c)+ringCard(P,I)+burnoutCard(P)+cardReview(P)+levelUpCard(P,c.A)+examCard(P,X,I)+replanCard(P,X,I)+retestCard(P)+attemptCard(P,c.A,X,true)+tipsCard()+sylBanner(P)+partnerGlance()+icaiCard(P,X);
   if(I.phase!=='over'){
     html+='<h2>Today\u2019s plan</h2><div class="card">';
     if(T.rest)html+='<div>Today is your rest day. Optional: 20 minutes of light revision.</div>';
@@ -5528,7 +5636,7 @@ function viewSettings(c){
   html+=accessCard();
   var secGen=html;html='';
   html+='<div class="card"><h3>Daily reminder</h3><div class="mut">Adds a repeating study reminder to your phone calendar. Open the downloaded file and choose your calendar app.</div><div class="row" style="margin-top:8px">'+timeSel('rm-time','06:30')+'<button class="btn sec" data-act="icsdl">Download reminder</button></div></div>';
-  html+=(DSK?'':instCard()+dlCard(true)+pushCard())+timerOptsCard()+dskCard();
+  html+=(DSK?'':instCard()+dlCard(true)+pushCard())+appUpdCard()+timerOptsCard()+dskCard();
   var secRem=html;html='';
   html+=idCard();
   html+=proCard();
@@ -8116,6 +8224,9 @@ function act(a,d){
   if(a==='blset'){var bc=readv('bl-code').trim();if(!/^\d{4}$/.test(bc)){toast('Code must be 4 digits');return;}var bo=tmOpts();bo.lock=blHash(bc);bo.strict=true;tmOptSave(bo);toast('Buddy Lock is on. Give the code to your buddy and forget it yourself.');render();return;}
   if(a==='blopen'){var bc2=readv('bl-code').trim(),bo2=tmOpts();if(blHash(bc2)!==bo2.lock){toast('Wrong code');return;}bo2.lock='';tmOptSave(bo2);toast('Lock removed');render();return;}
   if(a==='dskaddsite'){var ns=readv('dsk-site-in').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').split('/')[0];if(!ns||ns.indexOf('.')<0){toast('Enter a domain like youtube.com');return;}var bls=dskBlockedSites();if(bls.indexOf(ns)<0)bls.push(ns);dskSetBlockedSites(bls);render();return;}
+  if(a==='appupdchk'){checkNativeAppUpdate(true);return;}
+  if(a==='appupdgo'){startNativeAppUpdate();return;}
+  if(a==='appupdlater'){if(ui.appUpd)ui.appUpd.dismissed=true;render();return;}
   if(a==='dskremsite'){var bls2=dskBlockedSites().filter(function(x){return x!==d.s;});dskSetBlockedSites(bls2);render();return;}
   if(a==='dsktogsite'){var bls3=dskBlockedSites(),ix3=bls3.indexOf(d.s);if(ix3>=0)bls3.splice(ix3,1);else bls3.push(d.s);dskSetBlockedSites(bls3);render();return;}
   if(a==='theme'){var t=theme()==='dark'?'light':'dark';try{localStorage.setItem(TKEY,t);}catch(e){}render();return;}
@@ -8579,7 +8690,9 @@ function tmCheck(){
 document.addEventListener('visibilitychange',tmCheck);
 window.addEventListener('pagehide',function(){var t=tmGet();if(tmOpts().strict&&!DSK&&t&&t.t0&&!t.hid){t.hid=Date.now();tmSet(t);}});
 tmCheck();
-if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{window.addEventListener('focus',dskOnMainFocus);}catch(e){}try{var da=localStorage.getItem('ca_studyos_dskauto');if(da!==null)DSK.setAutoStart(da==='1');}catch(e){}}
+if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{if(DSK.onUpdateProgress)DSK.onUpdateProgress(function(u){if(!ui.appUpd)return;ui.appUpd.state=(u&&u.state)||'downloading';ui.appUpd.percent=Number(u&&u.percent)||0;ui.appUpd.error=(u&&u.error)||'';renderKeep();});}catch(e){}try{window.addEventListener('focus',dskOnMainFocus);}catch(e){}try{var da=localStorage.getItem('ca_studyos_dskauto');if(da!==null)DSK.setAutoStart(da==='1');}catch(e){}}
+if(AND_BRIDGE){window.__stApkUpd=function(u){if(!ui.appUpd)return;ui.appUpd.state=(u&&u.state)||'downloading';ui.appUpd.percent=Number(u&&u.percent)||0;ui.appUpd.error=(u&&u.error)||'';if(u&&u.state==='error'&&u.error)toast('Update error: '+u.error);renderKeep();};window.addEventListener('studify-native-resume',function(){var u=ui.appUpd;if(u&&u.pendingPerm&&AND_BRIDGE.canInstallApk&&AND_BRIDGE.canInstallApk()){u.pendingPerm=false;startNativeAppUpdate();}});}
+if(DSK||AND_BRIDGE){setTimeout(function(){try{checkNativeAppUpdate(false);}catch(e){}},2500);}
 initCloud();
 setInterval(function(){try{var ae=document.activeElement,tg=ae&&ae.tagName;if(ui.tab==='partner'&&cloud.user&&!document.hidden&&!ui.modal&&!/INPUT|TEXTAREA|SELECT/.test(tg||''))refreshPartner();}catch(e){}},60000);
 setInterval(function(){var e=document.getElementById('tm-el'),t=tmGet();if(e&&t)e.textContent=tmText(t);try{tmTick();}catch(x){}try{var nte=document.getElementById('nt-tm-el');if(nte&&ui.nt&&ui.nt.tm)nte.textContent=ntTmText(ui.nt.tm);}catch(x){}},500);
