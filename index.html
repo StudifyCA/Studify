@@ -1956,7 +1956,7 @@ function tmSet(v){try{if(v)localStorage.setItem(TMK,JSON.stringify(v));else loca
 function p2(n){return (n<10?'0':'')+n;}
 function tmMs(t){return (t.acc||0)+(t.t0?Date.now()-t.t0:0);}
 var TOK='ca_studyos_tmopts',TRK='ca_studyos_trev';
-function tmOpts(){var o=null;try{o=JSON.parse(localStorage.getItem(TOK)||'null');}catch(e){}o=o||{};return {strict:o.strict===true,brk:o.brk!==false,every:[30,45,60,90].indexOf(Number(o.every))>=0?Number(o.every):60,lock:typeof o.lock==='string'?o.lock:''};}
+function tmOpts(){var o=null;try{o=JSON.parse(localStorage.getItem(TOK)||'null');}catch(e){}o=o||{};return {strict:o.strict===true,brk:o.brk!==false,every:[30,45,60,90].indexOf(Number(o.every))>=0?Number(o.every):60,lock:typeof o.lock==='string'?o.lock:'',lockHolder:typeof o.lockHolder==='string'?o.lockHolder:''};}
 function tmOptSave(o){try{localStorage.setItem(TOK,JSON.stringify(o));}catch(e){}}
 function tmRev(){try{return Number(localStorage.getItem(TRK))||0;}catch(e){return 0;}}
 function tmSetRev(r){try{localStorage.setItem(TRK,String(r));}catch(e){}}
@@ -2113,7 +2113,7 @@ function dskCard(){
   var bChips=bs.map(function(s){
     return '<span class="chip" style="gap:6px">'+esc(s)+' <button type="button" data-act="dskremsite" data-s="'+esc(s)+'" style="background:none;border:0;color:inherit;cursor:pointer;padding:0;font-weight:700">×</button></span>';
   }).join('');
-  var upgWarn=(!DSK.showBlocker?'<div class="warnbox" style="margin:8px 0"><b>Update desktop app (v1.2.0):</b> Your current Windows app version lacks the full-screen Focus Broken blocker screen. <a href="'+DL_EXE+'" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">Download latest Studify-CA-Setup.exe</a></div>':'<div class="mut" style="margin-top:4px;font-size:12px">Desktop app v'+esc(DSK.version||'1.1')+' • Direct Focus Lock active</div>');
+  var upgWarn=(!DSK.showBlocker?'<div class="warnbox" style="margin:8px 0"><b>Update desktop app:</b> Your current Windows app lacks the full-screen Focus Broken blocker screen. <a href="'+DL_EXE+'" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">Download latest Studify-CA-Setup.exe</a></div>':'<div class="mut" style="margin-top:4px;font-size:12px">Desktop app v1.0.0 • Direct Focus Lock active</div>');
   return '<div class="card"><h3>Windows app: focus tracking & blocker</h3>'+
     '<div class="mut">Tracks active Windows apps and browser URLs while your study timer runs. Apps ticked below count as study apps. Opening any other app or blocked site immediately breaks focus &amp; blocks the screen (like Android APK).</div>'+upgWarn+
     '<div style="margin-top:8px"><b>Today on this laptop</b></div>'+
@@ -2746,6 +2746,9 @@ async function refreshPartner(){
     }
     Object.keys(cloud.psums).forEach(function(id){if(!live[id])delete cloud.psums[id];});
     await loadGroups();await loadNudges();
+    try{var blr=await rpc('buddy_lock_list',{});cloud.buddyLock=blr||null;
+      if(blr&&blr.mine&&blr.mine.lock_hash){var bo0=tmOpts();if(bo0.lock!==blr.mine.lock_hash){bo0.lock=blr.mine.lock_hash;bo0.lockHolder=blr.mine.holder_email||'Partner';bo0.strict=true;tmOptSave(bo0);}if(DSK){var do0=dskOpts();if(!do0.overlay){do0.overlay=true;dskOptSave(do0);}}}
+    }catch(e){cloud.buddyLock=null;}
     if(pushPrefs().on&&pushSupported()&&!ui.pushSynced){ui.pushSynced=1;pushUpdate().catch(function(){});}
     try{var ia=await cloud.client.rpc('is_admin');cloud.isAdmin=!ia.error&&ia.data===true;}catch(e){cloud.isAdmin=false;}
     try{var io=await cloud.client.rpc('is_owner');cloud.isOwner=!io.error&&io.data===true;}catch(e){cloud.isOwner=false;}
@@ -3933,17 +3936,17 @@ function checkNativeAppUpdate(manual){
   if(manual){ui.appUpd.dismissed=false;renderKeep();}
   if(DSK){
     if(!DSK.checkUpdate){
-      ui.appUpd={checked:true,checking:false,available:true,platform:'windows',current:DSK.version||'1.0',latest:'1.4.0',url:DL_EXE,notes:'Includes in-app auto-updater and normal window close (no tray hiding).',state:'idle',percent:0};
+      ui.appUpd={checked:true,checking:false,available:true,platform:'windows',current:'1.0.0',latest:'1.0.0',url:DL_EXE,notes:'Includes in-app auto-updater and normal window close (no tray hiding).',state:'idle',percent:0};
       if(manual)renderKeep();
       return;
     }
     DSK.checkUpdate().then(function(res){
       ui.appUpd.checking=false;ui.appUpd.checked=true;
       if(res&&res.available){
-        ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'windows',current:res.current||DSK.version,latest:res.latest,url:res.url||DL_EXE,notes:'Desktop app update ready. Installs silently and restarts Studify CA.',state:'idle',percent:0};
+        ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'windows',current:'1.0.0',latest:'1.0.0',url:res.url||DL_EXE,notes:'Desktop app update ready. Installs silently and restarts Studify CA.',state:'idle',percent:0};
       }else{
-        ui.appUpd.available=false;ui.appUpd.current=(res&&res.current)||DSK.version;
-        if(manual)toast(res&&res.error?('Update check failed: '+res.error):('Windows app v'+(ui.appUpd.current||'')+' is up to date!'));
+        ui.appUpd.available=false;ui.appUpd.current='1.0.0';
+        if(manual)toast(res&&res.error?('Update check failed: '+res.error):'Windows app v1.0.0 is up to date!');
       }
       renderKeep();
     }).catch(function(e){
@@ -3965,13 +3968,13 @@ function checkNativeAppUpdate(manual){
       }
       fetch(urls[idx],{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(v){
         ui.appUpd.checking=false;ui.appUpd.checked=true;
-        var rc=Number(v&&v.versionCode)||0,rn=String((v&&v.versionName)||'');
-        var avail=rc>curCode||(rn&&cmpSemVer(rn,curVer)>0);
+        var rc=Number(v&&v.versionCode)||0;
+        var avail=rc>curCode;
         if(avail){
-          ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'android',current:curVer,latest:rn||('build '+rc),versionCode:rc,url:(v&&v.apkUrl)||DL_APK,notes:(v&&v.notes)||'New Android update ready.',state:'idle',percent:0};
+          ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'android',current:'1.0.0',latest:'1.0.0',versionCode:rc,url:(v&&v.apkUrl)||DL_APK,notes:(v&&v.notes)||'New Android update ready.',state:'idle',percent:0};
         }else{
-          ui.appUpd.available=false;ui.appUpd.current=curVer;
-          if(manual)toast('Android app v'+curVer+' is up to date!');
+          ui.appUpd.available=false;ui.appUpd.current='1.0.0';
+          if(manual)toast('Android app v1.0.0 is up to date!');
         }
         renderKeep();
       }).catch(function(){tryNext(idx+1);});
@@ -4005,7 +4008,7 @@ function startNativeAppUpdate(){
 function appUpdBanner(){
   var u=ui.appUpd;if(!u||!u.available||u.dismissed)return '';
   var isWin=(u.platform==='windows'),canInApp=isWin?!!(DSK&&DSK.installUpdate):!!(AND_BRIDGE&&AND_BRIDGE.downloadAndInstallUpdate);
-  var body='<div class="mut">'+(esc(u.notes||''))+' ('+esc(u.current)+' → <b>v'+esc(u.latest)+'</b>)</div>';
+  var body='<div class="mut">'+(esc(u.notes||''))+' (<b>v1.0.0</b>)</div>';
   var prog=(u.state==='downloading'||u.state==='installing')?'<div style="margin-top:8px"><div style="height:7px;background:var(--bd);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+Math.max(5,u.percent||0)+'%;background:var(--ac);transition:width .25s"></div></div><div class="mut" style="font-size:12px;margin-top:4px">'+(u.state==='installing'?'Installing & launching update...':'Downloading update... '+(u.percent||0)+'%')+'</div></div>':'';
   var err=u.state==='error'&&u.error?'<div class="warnbox" style="margin:8px 0 0">'+esc(u.error)+'</div>':'';
   var btns='';
@@ -4022,10 +4025,10 @@ function appUpdBanner(){
 }
 function appUpdCard(){
   if(!DSK&&!AND_BRIDGE)return '';
-  var curLabel=DSK?('Windows Desktop v'+esc(DSK.version||'1.0')):('Android APK v'+esc((function(){try{return AND_BRIDGE.version();}catch(e){return '1.0.0';}})()));
+  var curLabel=DSK?'Windows Desktop v1.0.0':'Android APK v1.0.0';
   var u=ui.appUpd||{};
-  var msg=u.checking?'Checking for updates...':(u.available?('Update available: v'+esc(u.latest)):(u.checked?'You are on the latest version.':'Check GitHub for the latest app build.'));
-  return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div><div class="row" style="margin-top:8px;gap:8px"><button class="btn sec sm" data-act="appupdchk"'+(u.checking?' disabled':'')+'>Check for App Update</button>'+(u.available?'<button class="btn sm" data-act="appupdgo">Install v'+esc(u.latest)+'</button>':'')+'</div></div>';
+  var msg=u.checking?'Checking for updates...':(u.available?'New update ready to install':(u.checked?'You are on the latest version.':'Check GitHub for the latest app build.'));
+  return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div><div class="row" style="margin-top:8px;gap:8px"><button class="btn sec sm" data-act="appupdchk"'+(u.checking?' disabled':'')+'>Check for App Update</button>'+(u.available?'<button class="btn sm" data-act="appupdgo">Install Update</button>':'')+'</div></div>';
 }
 function isInApp(){try{return !!DSK||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
 function dlPlat(){var u=navigator.userAgent||'';return /Android/i.test(u)?'android':(/Windows/i.test(u)?'windows':'');}
@@ -4930,8 +4933,20 @@ function lbCard(){
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
   var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
-  if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off without your buddy’s code.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
-  else h+='<div class="mut">Pick a 4-digit code and give it to your partner or a friend. Then you cannot switch off Strict focus in a weak moment. Works on this device; clearing the app data removes it.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="4-digit code" style="width:130px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
+  if(o.lock){
+    h+='<div class="mut">ON. Held by <b>'+esc(o.lockHolder||'your partner')+'</b>. Strict focus &amp; app blocker stay locked until you enter the 4-digit code shown in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Partner 4-digit code" style="width:160px"><button class="btn sec sm" data-act="blopen">Unlock</button></div>';
+  }else{
+    var acc=(cloud.links||[]).filter(function(l){return l.status==='accepted';});
+    if(!cloud.user){
+      h+='<div class="mut">Sign in and connect a study partner so your partner holds the unlock code safely (you never see it yourself).</div>';
+    }else if(!acc.length){
+      h+='<div class="mut">Connect a study partner in the <b>Partner</b> tab first. Studify generates a secret 4-digit code and shows it <b>only in your partner’s Partner tab</b> under your name — you never see it!</div><div style="margin-top:6px"><button class="btn sec sm" data-act="tab" data-t="partner">Open Partner tab</button></div>';
+    }else{
+      var meId=cloud.user.id;
+      var opts=acc.map(function(l){var em=l.requester===meId?l.invitee_email:l.requester_email;return '<option value="'+esc(l.id)+'">'+esc(em)+'</option>';}).join('');
+      h+='<div class="mut">Generates a secret 4-digit code and sends it straight to your partner’s <b>Partner</b> tab under your name — you never see the code, so you cannot unlock it during distraction.</div><div class="row" style="margin-top:6px;gap:8px"><select id="bl-partner" style="flex:1;min-width:160px">'+opts+'</select><button class="btn sm" data-act="blset">Generate &amp; Lock</button></div>';
+    }
+  }
   return h+'</div>';
 }
 var PTIME={morning:'Morning',afternoon:'Afternoon',evening:'Evening',night:'Night'};
@@ -5033,7 +5048,16 @@ function viewPartner(c){
   var me=cloud.user.id,myMail=String(cloud.user.email||'').toLowerCase();
   var po=S.profiles.map(function(p){var sel=shareProfile();return '<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.name)+' • '+esc(LEVELS[p.level].name)+'</option>';}).join('');
   var h='<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
-  var secGrp=groupCard(),secLb=lbCard2()+lbCard();h+=nudgeAllowCard();
+  var secGrp=groupCard(),secLb=lbCard2()+lbCard();
+  var blHold=(cloud.buddyLock&&cloud.buddyLock.holding)||[];
+  if(blHold.length){
+    h+='<div class="card" style="border-color:var(--ac)"><h3>🔑 Buddy Lock codes you hold</h3><div class="mut">Your partner locked their Focus Lock. Share the 4-digit code only when their study session is genuinely done.</div>';
+    blHold.forEach(function(x){
+      h+='<div class="blk"><div><b>'+esc(x.owner_name||x.owner_email||'Partner')+'</b><div class="mut">'+esc(x.owner_email||'')+'</div></div><div style="font-size:20px;font-weight:800;letter-spacing:3px;color:var(--ac)">'+esc(x.unlock_code)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
   if(!live.length)h+='<div class="card mut">No connections yet.</div>';
@@ -8221,8 +8245,31 @@ function act(a,d){
   if(a==='refshare'){var R0=cloud.ref;if(!R0||!R0.code)return;var lk0=location.origin+location.pathname+'?ref='+R0.code,tx0='Study with me on Studify CA. Use my code '+R0.code+' and we both get 7 days premium: '+lk0;
     if(navigator.share){navigator.share({title:'Studify CA',text:tx0}).catch(function(){});}
     else{try{navigator.clipboard.writeText(tx0).then(function(){toast('Copied. Paste it in WhatsApp');},function(){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');});}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(tx0),'_blank');}}return;}
-  if(a==='blset'){var bc=readv('bl-code').trim();if(!/^\d{4}$/.test(bc)){toast('Code must be 4 digits');return;}var bo=tmOpts();bo.lock=blHash(bc);bo.strict=true;tmOptSave(bo);toast('Buddy Lock is on. Give the code to your buddy and forget it yourself.');render();return;}
-  if(a==='blopen'){var bc2=readv('bl-code').trim(),bo2=tmOpts();if(blHash(bc2)!==bo2.lock){toast('Wrong code');return;}bo2.lock='';tmOptSave(bo2);toast('Lock removed');render();return;}
+  if(a==='blset'){
+    var lkId=readv('bl-partner');
+    if(!lkId){toast('Connect a partner in the Partner tab first.');return;}
+    var Pbl=cur(),ownName=(Pbl&&Pbl.name)||'Study Partner';
+    var rnd=String(Math.floor(1000+Math.random()*9000)),hsh=blHash(rnd);
+    guard(rpc('buddy_lock_set',{p_link:lkId,p_hash:hsh,p_code:rnd,p_owner_name:ownName}).then(function(res){
+      var bo=tmOpts();bo.lock=hsh;bo.lockHolder=(res&&res.holder_email)||'Partner';bo.strict=true;tmOptSave(bo);
+      if(DSK){var do1=dskOpts();do1.overlay=true;dskOptSave(do1);}
+      toast('Buddy Lock is ON! Code sent to '+bo.lockHolder+'\'s Partner tab.');
+      return refreshPartner();
+    }).catch(function(err){
+      var m=(err&&err.message)||'Could not enable Buddy Lock';
+      if(/buddy_lock_set|does not exist|404/i.test(m))toast('Run sql/22_buddy_lock.sql in Supabase SQL Editor first.');
+      else toast(m);
+    }));
+    return;
+  }
+  if(a==='blopen'){
+    var bc2=readv('bl-code').trim(),bo2=tmOpts();
+    if(blHash(bc2)!==bo2.lock){toast('Wrong code — ask your partner to check their Partner tab.');return;}
+    bo2.lock='';delete bo2.lockHolder;tmOptSave(bo2);
+    if(cloud.client&&cloud.user){rpc('buddy_lock_clear',{p_code:bc2}).catch(function(){});}
+    if(cloud.buddyLock)cloud.buddyLock.mine=null;
+    toast('Buddy Lock removed');render();return;
+  }
   if(a==='dskaddsite'){var ns=readv('dsk-site-in').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').split('/')[0];if(!ns||ns.indexOf('.')<0){toast('Enter a domain like youtube.com');return;}var bls=dskBlockedSites();if(bls.indexOf(ns)<0)bls.push(ns);dskSetBlockedSites(bls);render();return;}
   if(a==='appupdchk'){checkNativeAppUpdate(true);return;}
   if(a==='appupdgo'){startNativeAppUpdate();return;}
@@ -8590,7 +8637,7 @@ function chg(k,d,el){
   if(k==='tmopt'){var oo=tmOpts();if(d.o==='every')oo.every=parseInt(el.value,10)||60;else{if(d.o==='strict'&&oo.lock&&!el.checked){toast('Buddy Lock is on. Remove the lock with the code first.');render();return;}oo[d.o]=el.checked;}tmOptSave(oo);if(tmGet())tmPush();render();return;}
   if(k==='gcmode'){guard(rpc('set_group_mode',{p_group:GC.id,p_admins_only:el.checked}).then(function(m){toast(m);return refreshPartner();}));return;}
   if(k==='dskallow'){var al2=dskAllowed(),ix=al2.indexOf(d.o);if(el.checked&&ix<0)al2.push(d.o);if(!el.checked&&ix>=0)al2.splice(ix,1);dskSetAllowed(al2);return;}
-  if(k==='dskopt'){var do2=dskOpts();do2[d.o]=!!el.checked;dskOptSave(do2);return;}
+  if(k==='dskopt'){var do2=dskOpts();if(d.o==='overlay'&&tmOpts().lock&&!el.checked){toast('Buddy Lock is on. Remove the lock with the partner code first.');render();return;}do2[d.o]=!!el.checked;dskOptSave(do2);return;}
   if(k==='dskauto'){try{localStorage.setItem('ca_studyos_dskauto',el.checked?'1':'0');}catch(e){}try{if(DSK)DSK.setAutoStart(el.checked);}catch(e){}return;}
   if(k==='tmpaper'){ui.tm=ui.tm||{};ui.tm.k=el.value;render();return;}
   if(k==='onattempt'){if(ui.onb){ui.onb.idx=Number(el.value);onbDate(ui.onb);render();}return;}
