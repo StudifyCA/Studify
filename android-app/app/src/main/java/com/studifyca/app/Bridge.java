@@ -54,7 +54,7 @@ public class Bridge {
         return a.getSharedPreferences("studify_fcm", Context.MODE_PRIVATE).getString("token", "");
     }
 
-    @JavascriptInterface public String version() { return "1.1.0"; }
+    @JavascriptInterface public String version() { return "1.0.0"; }
 
     @JavascriptInterface public int versionCode() {
         try {
