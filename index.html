@@ -3929,24 +3929,37 @@ function cmpSemVer(a,b){
   for(var i=0;i<Math.max(pa.length,pb.length);i++){var d=(pa[i]||0)-(pb[i]||0);if(d)return d;}
   return 0;
 }
+function markAppUpdChecked(avail){
+  ui.appUpd=ui.appUpd||{};
+  ui.appUpd.checkedAt=Date.now();
+  ui.appUpd.coolUntil=avail?0:(Date.now()+30000);
+}
+function updCoolLeft(){
+  var u=ui.appUpd;if(!u||!u.coolUntil||u.available)return 0;
+  return Math.max(0,Math.ceil((u.coolUntil-Date.now())/1000));
+}
 function checkNativeAppUpdate(manual){
   if(!DSK&&!AND_BRIDGE)return;
+  if(manual&&updCoolLeft()>0){toast('Already checked — you are on the latest v1.0.0!');return;}
   ui.appUpd=ui.appUpd||{};
   ui.appUpd.checking=true;
   if(manual){ui.appUpd.dismissed=false;renderKeep();}
   if(DSK){
     if(!DSK.checkUpdate){
       ui.appUpd={checked:true,checking:false,available:true,platform:'windows',current:'1.0.0',latest:'1.0.0',url:DL_EXE,notes:'Includes in-app auto-updater and normal window close (no tray hiding).',state:'idle',percent:0};
+      markAppUpdChecked(true);
       if(manual)renderKeep();
       return;
     }
     DSK.checkUpdate().then(function(res){
       ui.appUpd.checking=false;ui.appUpd.checked=true;
       if(res&&res.available){
-        ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'windows',current:'1.0.0',latest:'1.0.0',url:res.url||DL_EXE,notes:'Desktop app update ready. Installs silently and restarts Studify CA.',state:'idle',percent:0};
+        ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'windows',current:'1.0.0',latest:'1.0.0',url:res.url||DL_EXE,notes:'Desktop app update ready. App will download, close cleanly, install, and restart automatically.',state:'idle',percent:0};
+        markAppUpdChecked(true);
       }else{
         ui.appUpd.available=false;ui.appUpd.current='1.0.0';
-        if(manual)toast(res&&res.error?('Update check failed: '+res.error):'Windows app v1.0.0 is up to date!');
+        markAppUpdChecked(false);
+        if(manual)toast(res&&res.error?('Update check failed: '+res.error):'App is up to date (v1.0.0)!');
       }
       renderKeep();
     }).catch(function(e){
@@ -3972,9 +3985,11 @@ function checkNativeAppUpdate(manual){
         var avail=rc>curCode;
         if(avail){
           ui.appUpd={checked:true,checking:false,available:true,dismissed:false,platform:'android',current:'1.0.0',latest:'1.0.0',versionCode:rc,url:(v&&v.apkUrl)||DL_APK,notes:(v&&v.notes)||'New Android update ready.',state:'idle',percent:0};
+          markAppUpdChecked(true);
         }else{
           ui.appUpd.available=false;ui.appUpd.current='1.0.0';
-          if(manual)toast('Android app v1.0.0 is up to date!');
+          markAppUpdChecked(false);
+          if(manual)toast('App is up to date (v1.0.0)!');
         }
         renderKeep();
       }).catch(function(){tryNext(idx+1);});
@@ -4026,9 +4041,16 @@ function appUpdBanner(){
 function appUpdCard(){
   if(!DSK&&!AND_BRIDGE)return '';
   var curLabel=DSK?'Windows Desktop v1.0.0':'Android APK v1.0.0';
-  var u=ui.appUpd||{};
-  var msg=u.checking?'Checking for updates...':(u.available?'New update ready to install':(u.checked?'You are on the latest version.':'Check GitHub for the latest app build.'));
-  return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div><div class="row" style="margin-top:8px;gap:8px"><button class="btn sec sm" data-act="appupdchk"'+(u.checking?' disabled':'')+'>Check for App Update</button>'+(u.available?'<button class="btn sm" data-act="appupdgo">Install Update</button>':'')+'</div></div>';
+  var u=ui.appUpd||{},cool=updCoolLeft(),tmStr=u.checkedAt?new Date(u.checkedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  var msg=u.checking?'Checking for updates...':(u.available?'New update ready to install':(u.checked?'✅ Up to date'+(tmStr?' (checked at '+tmStr+')':''):'Check for the latest app build.'));
+  var busy=(u.state==='downloading'||u.state==='installing');
+  var chkLbl=u.checking?'Checking...':(cool>0?'✓ Up to date ('+cool+'s)':'Check for App Update');
+  var updBtn='';
+  if(u.available){
+    updBtn=busy?'<button class="btn sm" disabled>'+(u.state==='installing'?'Installing...':'Downloading '+(u.percent||0)+'%')+'</button>':'<button class="btn sm" data-act="appupdgo">'+(DSK?'⬆ Update & Restart':'⬆ Install Update')+'</button>';
+  }
+  var okBox=(u.checked&&!u.available&&!u.checking)?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.38);font-size:12.5px;color:var(--ok,#22c55e)">✅ Your app is completely updated (<b>'+curLabel+'</b>).'+(tmStr?' Verified at '+esc(tmStr)+'.':'')+'</div>':'';
+  return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div>'+okBox+'<div class="row" style="margin-top:10px;gap:8px"><button id="upd-chk-btn" class="btn sec sm" data-act="appupdchk"'+(u.checking||cool>0?' disabled':'')+'>'+chkLbl+'</button>'+updBtn+'</div></div>';
 }
 function isInApp(){try{return !!DSK||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
 function dlPlat(){var u=navigator.userAgent||'';return /Android/i.test(u)?'android':(/Windows/i.test(u)?'windows':'');}
@@ -8742,7 +8764,7 @@ if(AND_BRIDGE){window.__stApkUpd=function(u){if(!ui.appUpd)return;ui.appUpd.stat
 if(DSK||AND_BRIDGE){setTimeout(function(){try{checkNativeAppUpdate(false);}catch(e){}},2500);}
 initCloud();
 setInterval(function(){try{var ae=document.activeElement,tg=ae&&ae.tagName;if(ui.tab==='partner'&&cloud.user&&!document.hidden&&!ui.modal&&!/INPUT|TEXTAREA|SELECT/.test(tg||''))refreshPartner();}catch(e){}},60000);
-setInterval(function(){var e=document.getElementById('tm-el'),t=tmGet();if(e&&t)e.textContent=tmText(t);try{tmTick();}catch(x){}try{var nte=document.getElementById('nt-tm-el');if(nte&&ui.nt&&ui.nt.tm)nte.textContent=ntTmText(ui.nt.tm);}catch(x){}},500);
+setInterval(function(){var e=document.getElementById('tm-el'),t=tmGet();if(e&&t)e.textContent=tmText(t);try{tmTick();}catch(x){}try{var nte=document.getElementById('nt-tm-el');if(nte&&ui.nt&&ui.nt.tm)nte.textContent=ntTmText(ui.nt.tm);}catch(x){}try{var ub=document.getElementById('upd-chk-btn');if(ub&&ui.appUpd&&ui.appUpd.checked&&!ui.appUpd.available&&!ui.appUpd.checking){var cl=updCoolLeft();if(cl>0){ub.textContent='✓ Up to date ('+cl+'s)';ub.disabled=true;}else if(ub.disabled){ub.textContent='Check for App Update';ub.disabled=false;}}}catch(x){}},500);
 setInterval(function(){try{if(!document.hidden)tmPull();}catch(x){}},8000);
 setInterval(simTick,1000);
 setInterval(function(){try{rfTick();}catch(e){}},500);
