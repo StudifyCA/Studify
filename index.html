@@ -2757,6 +2757,7 @@ async function refreshPartner(){
     if(cloud.teamRole==='owner')cloud.isOwner=true;
     if(cloud.teamRole==='owner'||cloud.teamRole==='coadmin'||cloud.teamRole==='admin')cloud.isAdmin=true;
     try{var pr=await cloud.client.rpc('my_pro_status');cloud.pro=(!pr.error&&pr.data)?pr.data:null;}catch(e){cloud.pro=null;}
+    if(!(cloud.pro&&cloud.pro.pro)){try{var cp=await cloud.client.rpc('my_paid_checkout_status');if(!cp.error&&cp.data&&cp.data.pro)cloud.pro=cp.data;}catch(e){}}
     await loadIcai();
     lbSync();
     if(cloud.isAdmin||cloud.isTeam){await loadAdmin();try{if(cloud.isAdmin){var pd=await cloud.client.from('calendar_pending').select('*').eq('status','pending').order('created_at',{ascending:false});cloud.pending=(pd&&pd.data)||[];}}catch(e){cloud.pending=[];}}
@@ -4754,8 +4755,23 @@ function proCard(){
   h+='<label>Choose Plan</label><select id="pro-plan" data-chg="proplan"><option value="monthly"'+(sel==='monthly'?' selected':'')+'>Pro Monthly — ₹49</option><option value="attempt"'+(sel==='attempt'?' selected':'')+'>Attempt Pass (6 Months) — ₹249</option><option value="annual"'+(sel==='annual'?' selected':'')+'>Annual Pass (12 Months) — ₹449</option></select>';
   h+='<label>Referral or Coupon Code (try CA20 or friend code for 20% OFF)</label><div class="row"><input type="text" id="pro-code" maxlength="10" value="'+esc(code)+'" placeholder="CODE" style="flex:1;text-transform:uppercase"><button class="btn sec sm" data-act="propreview">Apply Code</button></div>';
   if(px.discount>0)h+='<div class="chip ok" style="margin-top:6px">\u2713 '+esc(px.label)+' • Save ₹'+esc(px.discount)+'</div>';
-  h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)"><b>Pay ₹'+esc(px.final_price)+' via UPI</b><div class="mut">UPI ID: <b>'+PAY_UPI+'</b> • Or WhatsApp +91 95097 07043</div><div style="margin-top:6px"><a class="btn sec sm" href="upi://pay?pa='+encodeURIComponent(PAY_UPI)+'&pn=Studify%20CA&am='+px.final_price+'&cu=INR&tn=Studify%20Pro" style="text-decoration:none">Open UPI App (₹'+px.final_price+')</a></div></div>';
-  h+='<label>Enter 12-digit UPI Ref / UTR after payment</label><div class="row"><input type="text" id="pro-utr" maxlength="32" placeholder="UPI UTR / Transaction ID" style="flex:1"><button class="btn" data-act="proorder">Submit & Unlock</button></div>';
+  if(ui.proCheckout){
+    h+='<div style="margin-top:10px;padding:12px;border:1px solid var(--ac);border-radius:12px;background:var(--ac2)">'+
+      '<b>Waiting for ₹'+esc(ui.proCheckout.price)+' payment confirmation...</b>'+
+      '<div class="mut" style="margin-top:4px">Finish UPI payment in GPay / PhonePe / Paytm. Pro unlocks &amp; confirmation email sends automatically as soon as payment completes.</div>'+
+      '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+
+        '<button class="btn sm" data-act="proautoverify"'+(ui.proCheckout.busy?' disabled':'')+'>'+(ui.proCheckout.busy?'Verifying...':'✓ I Have Paid — Verify & Unlock')+'</button>'+
+        '<a class="btn sec sm" href="'+esc(ui.proCheckout.url)+'" target="_blank" rel="noopener">Re-open Payment Page</a>'+
+        '<button class="btn sec sm" data-act="proautocancel">Cancel</button>'+
+      '</div></div>';
+  }else{
+    h+='<div style="margin-top:10px"><button class="btn" style="width:100%" data-act="proautopay"'+(ui.proBusy?' disabled':'')+'>'+(ui.proBusy?'Creating secure checkout...':'⚡ Pay ₹'+esc(px.final_price)+' via UPI (Instant Auto-Unlock)')+'</button></div>';
+  }
+  h+='<div style="margin-top:8px"><button class="btn sec sm" data-act="promanualtog">'+(ui.proManualOpen?'Hide manual UPI / UTR form':'Or pay manually via UPI ID ('+PAY_UPI+') &amp; enter UTR')+'</button></div>';
+  if(ui.proManualOpen){
+    h+='<div style="margin-top:8px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)"><b>Manual UPI ₹'+esc(px.final_price)+'</b><div class="mut">UPI ID: <b>'+PAY_UPI+'</b> • Or WhatsApp +91 95097 07043</div><div style="margin-top:6px"><a class="btn sec sm" href="upi://pay?pa='+encodeURIComponent(PAY_UPI)+'&pn=Studify%20CA&am='+px.final_price+'&cu=INR&tn=Studify%20Pro" style="text-decoration:none">Open UPI App (₹'+px.final_price+')</a></div>'+
+      '<label>Enter 12-digit UPI Ref / UTR after payment</label><div class="row"><input type="text" id="pro-utr" maxlength="32" placeholder="UPI UTR / Transaction ID" style="flex:1"><button class="btn" data-act="proorder">Submit & Unlock</button></div></div>';
+  }
   return h+'</div>';
 }
 function viewAI(c){
@@ -5182,8 +5198,77 @@ function kbAct(a,d){
   }
   return false;
 }
+var _proPollTimer=null;
+function proStopPoll(){if(_proPollTimer){clearInterval(_proPollTimer);_proPollTimer=null;}}
+function verifyProCheckoutNow(manual){
+  var pc=ui.proCheckout;if(!pc||!cloud.client||!cloud.user||pc.busy)return;
+  pc.busy=true;if(manual)renderKeep();
+  cloud.client.functions.invoke('pro-verify',{body:{rzp_link_id:pc.linkId}}).then(async function(r){
+    pc.busy=false;
+    if(r.data&&r.data.paid){
+      proStopPoll();ui.proCheckout=null;
+      await refreshPartner();
+      toast('✓ Payment verified! Studify Pro is now active & confirmation email sent.');
+      render();
+      return;
+    }
+    if(manual){
+      toast((r.data&&r.data.error)||'Payment not received yet. Complete payment and try again.');
+    }
+    renderKeep();
+  }).catch(function(e){
+    pc.busy=false;
+    if(manual)toast((e&&e.message)||'Verification failed');
+    renderKeep();
+  });
+}
+function proStartPoll(){
+  proStopPoll();
+  var tries=0;
+  _proPollTimer=setInterval(function(){
+    tries++;
+    if(!ui.proCheckout||tries>45){proStopPoll();return;}
+    verifyProCheckoutNow(false);
+  },4000);
+}
 function cact(a,d){
   if(a==='kbload'||a==='kbsave'||a==='kbdel')return kbAct(a,d);
+  if(a==='promanualtog'){ui.proManualOpen=!ui.proManualOpen;render();return true;}
+  if(a==='proautocancel'){proStopPoll();ui.proCheckout=null;render();return true;}
+  if(a==='proautoverify'){verifyProCheckoutNow(true);return true;}
+  if(a==='proautopay'){
+    if(!cloud.client||!cloud.user){toast('Sign in first (Settings → Account)');return true;}
+    if(ui.proBusy)return true;
+    var plA=readv('pro-plan')||ui.proPlan||'monthly',pcA=readv('pro-code').trim().toUpperCase();
+    ui.proBusy=true;renderKeep();
+    cloud.client.functions.invoke('pro-checkout',{body:{plan:plA,code:pcA}}).then(function(r){
+      ui.proBusy=false;
+      if(r.error){
+        ui.proManualOpen=true;
+        toast('Auto UPI checkout unavailable — use manual UPI below.');
+        renderKeep();return;
+      }
+      var res=r.data||{};
+      if(res.gateway_not_configured){
+        ui.proManualOpen=true;
+        toast('Razorpay keys not added yet — use manual UPI below.');
+        renderKeep();return;
+      }
+      if(!res.ok||!res.short_url){
+        toast(res.error||'Could not start payment');
+        renderKeep();return;
+      }
+      ui.proCheckout={linkId:res.rzp_link_id,url:res.short_url,price:res.final_price,busy:false};
+      proStartPoll();
+      try{window.open(res.short_url,'_blank','noopener');}catch(e){}
+      render();
+    }).catch(function(e){
+      ui.proBusy=false;ui.proManualOpen=true;
+      toast((e&&e.message)||'Could not start auto checkout');
+      renderKeep();
+    });
+    return true;
+  }
   if(a==='propreview'){
     var pc0=readv('pro-code').trim().toUpperCase(),pl0=readv('pro-plan')||ui.proPlan||'monthly';
     ui.proCode=pc0;ui.proPlan=pl0;
@@ -8771,7 +8856,8 @@ document.addEventListener('visibilitychange',tmCheck);
 window.addEventListener('pagehide',function(){var t=tmGet();if(tmOpts().strict&&!DSK&&t&&t.t0&&!t.hid){t.hid=Date.now();tmSet(t);}});
 tmCheck();
 if(DSK){try{DSK.onActive(dskOnActive);}catch(e){}try{if(DSK.onUpdateProgress)DSK.onUpdateProgress(function(u){if(!ui.appUpd)return;ui.appUpd.state=(u&&u.state)||'downloading';ui.appUpd.percent=Number(u&&u.percent)||0;ui.appUpd.error=(u&&u.error)||'';renderKeep();});}catch(e){}try{window.addEventListener('focus',dskOnMainFocus);}catch(e){}try{var da=localStorage.getItem('ca_studyos_dskauto');if(da!==null)DSK.setAutoStart(da==='1');}catch(e){}}
-if(AND_BRIDGE){window.__stApkUpd=function(u){if(!ui.appUpd)return;ui.appUpd.state=(u&&u.state)||'downloading';ui.appUpd.percent=Number(u&&u.percent)||0;ui.appUpd.error=(u&&u.error)||'';if(u&&u.state==='error'&&u.error)toast('Update error: '+u.error);renderKeep();};window.addEventListener('studify-native-resume',function(){var u=ui.appUpd;if(u&&u.pendingPerm&&AND_BRIDGE.canInstallApk&&AND_BRIDGE.canInstallApk()){u.pendingPerm=false;startNativeAppUpdate();}});}
+if(AND_BRIDGE){window.__stApkUpd=function(u){if(!ui.appUpd)return;ui.appUpd.state=(u&&u.state)||'downloading';ui.appUpd.percent=Number(u&&u.percent)||0;ui.appUpd.error=(u&&u.error)||'';if(u&&u.state==='error'&&u.error)toast('Update error: '+u.error);renderKeep();};window.addEventListener('studify-native-resume',function(){var u=ui.appUpd;if(u&&u.pendingPerm&&AND_BRIDGE.canInstallApk&&AND_BRIDGE.canInstallApk()){u.pendingPerm=false;startNativeAppUpdate();}if(ui.proCheckout)verifyProCheckoutNow(false);});}
+window.addEventListener('focus',function(){if(ui.proCheckout)verifyProCheckoutNow(false);});
 if(DSK||AND_BRIDGE){setTimeout(function(){try{checkNativeAppUpdate(false);}catch(e){}},2500);}
 initCloud();
 setInterval(function(){try{var ae=document.activeElement,tg=ae&&ae.tagName;if(ui.tab==='partner'&&cloud.user&&!document.hidden&&!ui.modal&&!/INPUT|TEXTAREA|SELECT/.test(tg||''))refreshPartner();}catch(e){}},60000);
