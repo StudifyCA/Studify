@@ -787,7 +787,7 @@ th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bd)
   to { opacity: 1; transform: scale(1); }
 }
 
-.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 99px; z-index: 80; font-size: 14px; font-weight: 500; max-width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 99px; z-index: 120; font-size: 14px; font-weight: 500; max-width: 90%; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
 .opt { display: flex; gap: 10px; flex-wrap: wrap; }
 .opt label { margin: 0; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; color: var(--tx); cursor: pointer; display: flex; gap: 8px; align-items: center; background: var(--bg); transition: all 0.15s; }
 .opt label:hover { border-color: var(--ac); }
@@ -5204,17 +5204,27 @@ function cact(a,d){
     }));return true;
   }
   if(a==='progrant'){
-    var emg=readv('pr-em').trim(),catg=readv('pr-cat')||'special',daysg=parseInt(readv('pr-days'),10)||0,noteg=readv('pr-note').trim();
+    var emg=readv('pr-em').trim().toLowerCase(),catg=readv('pr-cat')||'special',daysg=parseInt(readv('pr-days'),10)||0,noteg=readv('pr-note').trim();
     if(!emg){toast('Enter student email');return true;}
-    guard(rpc('admin_grant_pro',{p_email:emg,p_days:daysg,p_category:catg,p_note:noteg}).then(async function(){toast('Free Pro Pass granted to '+emg);await loadAdmin();render();}));
+    guard(rpc('admin_grant_pro',{p_email:emg,p_days:daysg,p_category:catg,p_note:noteg}).then(async function(res){
+      if(typeof res==='string'&&res&&!/^(ok|granted|success)/i.test(res)){toast(res);return;}
+      if(res&&res.error){toast(res.error);return;}
+      toast('Free Pro Pass granted to '+emg);await loadAdmin();await refreshPartner();render();
+    }));
     return true;
   }
   if(a==='prorevoke'&&d&&d.u){
-    guard(rpc('admin_revoke_pro',{p_user:d.u}).then(async function(){toast('Pro access revoked');await loadAdmin();render();}));
+    guard(rpc('admin_revoke_pro',{p_user:d.u}).then(async function(res){
+      if(typeof res==='string'&&res&&!/^(ok|revoked|success)/i.test(res)){toast(res);return;}
+      toast('Pro access revoked');await loadAdmin();await refreshPartner();render();
+    }));
     return true;
   }
   if((a==='proordok'||a==='proordno')&&d&&d.id){
-    guard(rpc('admin_pro_order_action',{p_id:Number(d.id),p_action:a==='proordok'?'approve':'reject'}).then(async function(){toast(a==='proordok'?'Approved & Pro activated!':'Rejected');await loadAdmin();render();}));
+    guard(rpc('admin_pro_order_action',{p_id:Number(d.id),p_action:a==='proordok'?'approve':'reject'}).then(async function(res){
+      if(typeof res==='string'&&res&&!/^(ok|approved|rejected|success)/i.test(res)){toast(res);return;}
+      toast(a==='proordok'?'Approved & Pro activated!':'Rejected');await loadAdmin();await refreshPartner();render();
+    }));
     return true;
   }
   if(a==='teamset'){
@@ -7848,6 +7858,7 @@ function setDone(P,k,ch){
 function allKeys(P){var L=LEVELS[P.level],k=[];Object.keys(L.groups).forEach(function(g){k=k.concat(L.groups[g].p);});return k;}
 
 function act(a,d){
+  if(cact(a,d))return;
   if(a==='enableallcourses'){
     var s={};Object.keys(COURSES).forEach(function(cid){s[cid]=true;});
     saveCourseStatus(s);toast('All courses are now OPEN for students!');render();return;
