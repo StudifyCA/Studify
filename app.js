@@ -3288,7 +3288,7 @@ function timerOptsCard(){
     '<div class="row" style="margin:6px 0 0 24px;align-items:center"><span class="mut">Remind me every</span><select data-chg="tmopt" data-o="every">'+ev+'</select><span class="mut">of study</span></div>'+
     '<div class="mut" style="margin:4px 0 8px 24px">Shows on screen, and as a notification if the app is closed (turn on Notifications above). You can tap Skip any time.</div>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="tmopt" data-o="strict"'+(o.strict?' checked':'')+'> Strict focus (pause the timer if I leave the app)</label>'+
-    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+blBlock(o)+'</div>';
+    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+(cloud.user?'<div class="mut" style="margin-top:10px">🔒 Buddy Lock (a friend holds the code to your Strict focus) is now in the <b>Partner</b> tab.</div>':'')+'</div>';
 }
 function tmTick(){
   try{natSync();}catch(e){}
@@ -4054,7 +4054,7 @@ function lbCard(){
 /* ===== v1: buddy lock, global leaderboard, referral, first-day hint ===== */
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
-  var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
+  var h='<div><h3>🔒 Buddy Lock</h3>';
   if(!cloud.user)return h+'<div class="mut">Sign in to use Buddy Lock. Your friend sets the lock, so you cannot remove it yourself.</div></div>';
   if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off until your buddy'+(ui.blBuddy?' ('+esc(ui.blBuddy)+')':'')+' tells you the 4-digit code. The code is in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Code from buddy" style="width:150px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
   else h+='<div class="mut">Type your partner’s email. The app makes a secret 4-digit code and shows it only in your partner’s Partner tab. You cannot see it or remove the lock without them.</div><div class="row" style="margin-top:6px"><input type="email" id="bl-mail" placeholder="Partner email" style="width:220px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
@@ -4173,7 +4173,7 @@ function viewPartner(c){
   if(!cloud.user)return '<div class="card"><h3>Partner</h3><p>Sign in first (Settings → Cloud account).</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Go to Settings</button></div>';
   var me=cloud.user.id,myMail=String(cloud.user.email||'').toLowerCase();
   var po=S.profiles.map(function(p){var sel=shareProfile();return '<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.name)+' • '+esc(LEVELS[p.level].name)+'</option>';}).join('');
-  var h=blCodesCard()+'<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
+  var h=blCodesCard()+'<div class="card">'+blBlock(tmOpts())+'</div><div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
   var secGrp=groupCard(),secLb=lbCard2()+lbCard();h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
