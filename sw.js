@@ -9,6 +9,7 @@ self.addEventListener('fetch',function(e){
   if(r.method!=='GET'||(u.origin!==self.location.origin&&!cdn))return; // never touch Supabase API calls; only the app and its cloud library are cached
   if(u.pathname.indexOf('/download/')>=0||u.pathname.indexOf('/downloads/')>=0||/[.](apk|aab|exe|dmg|msi|zip)$/i.test(u.pathname))return; // app downloads go straight to the network, never cached or replaced by the page
   if(u.pathname.indexOf('/papers/')>=0&&/[.]pdf$/i.test(u.pathname))return; // big PDFs go straight to the network
+  if(/[.]mp4$/i.test(u.pathname))return; // guide videos stream directly with Range support
   e.respondWith(fetch(r,cdn?undefined:{cache:'no-cache'}).then(function(res){
     var copy=res.clone();caches.open(CACHE).then(function(c){c.put(r,copy);});return res;
   }).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||caches.match('./',{ignoreSearch:true})||caches.match('index.html',{ignoreSearch:true});});}));

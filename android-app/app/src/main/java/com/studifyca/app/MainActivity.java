@@ -47,10 +47,10 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
-        s.setUserAgentString(s.getUserAgentString() + " StudifyApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " StudifyApp/1.1");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        web.addJavascriptInterface(new Bridge(this), "StudifyAndroid");
+        web.addJavascriptInterface(new Bridge(this, web), "StudifyAndroid");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
 
     void ensureBlocker() {
         try {
-            if (BlockerService.wanted(this) && new Bridge(this).hasUsageAccess() && android.provider.Settings.canDrawOverlays(this)) BlockerService.start(this);
+            if (BlockerService.wanted(this) && new Bridge(this, web).hasUsageAccess() && android.provider.Settings.canDrawOverlays(this)) BlockerService.start(this);
         } catch (Exception ignored) { }
     }
 
