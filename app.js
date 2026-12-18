@@ -3446,6 +3446,7 @@ function viewToday(c){
     var pSub=C.id==='school'?'Chapter PDFs & PYQ':(C.id==='college'?'Past university papers':(C.id==='gov'?'Past papers & syllabus':(C.id==='med_eng'?'NTA question papers':'Official study material')));
     toolkit='<div class="toolkit-grid">'+
       '<div class="toolkit-item" data-act="tab" data-t="papers"><div class="t-icon">📚</div><div class="t-tit">Subjects & Syllabus</div><div class="t-sub">Chapter progress & confidence</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="nt"><div class="t-icon">🧠</div><div class="t-tit">Study Notes</div><div class="t-sub">AI notes, flowcharts & quiz</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="ai"><div class="t-icon">✨</div><div class="t-tit">AI Tutor</div><div class="t-sub">Concept doubt solver</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="icai"><div class="t-icon">🏛️</div><div class="t-tit">'+esc(pLbl)+'</div><div class="t-sub">'+esc(pSub)+'</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="plan"><div class="t-icon">🗺️</div><div class="t-tit">Study Plan</div><div class="t-sub">Countdown & roadmap</div></div>'+
@@ -6224,7 +6225,6 @@ function ntTopic(P,u,t,ti){
 }
 function viewNT(c){
   var P=c.P;
-  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Study notes are currently available for Studify CA. Check your syllabus in <b>Papers</b> or ask doubts in <b>AI Tutor</b>.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
   var n=ntSt();ntLoad();
   var css='<style>.ntfl{margin:8px 0}.ntbx{border:2px solid var(--ac);border-radius:10px;padding:8px 10px;font-weight:600;display:flex;gap:8px;align-items:center;background:var(--card)}.ntn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.ntar{text-align:center;color:var(--ac);font-size:18px;line-height:1.1}</style>';
   if(n.cur&&n.cur.loading)return css+'<div class="card"><h3>Study notes</h3><div class="mut">Opening...</div></div>';
@@ -6242,21 +6242,23 @@ function viewNT(c){
       ntTimerCard(P,u,n)+
       u.topics.map(function(t,i){return ntTopic(P,u,t,i);}).join('');
   }
-  var h=css+'<div class="card"><h3>Study notes</h3><div class="mut">Learn a chapter from zero, in simple words. Each topic has a short explanation, a flowchart, an example and a quick check. Written by AI from ICAI study material, so confirm exact wording in the original.</div></div>';
+  var h=css+'<div class="card"><h3>Study notes</h3><div class="mut">Learn a chapter from zero, in simple words. Each topic has a short explanation, a flowchart, an example and a quick check. Written by AI from official study material, so confirm exact wording in the original.</div></div>';
   if(n.err)h+='<div class="card"><div class="mut">'+esc(n.err)+'</div></div>';
   if(!n.idx)return h+'<div class="card"><div class="mut">Loading...</div></div>';
   if(!n.idx.length)return h+'<div class="card"><div class="mut">Notes are being prepared. New chapters appear here every day.</div></div>';
   var RK={foundation:0,inter:1,final:2},LV=[['foundation','Foundation'],['inter','Intermediate'],['final','Final']];
+  var nonCA=ntCid(P)!=='ca';
   var my=RK[P.level]!=null?RK[P.level]:0;
   var lv=n.lv;if(lv==null||RK[lv]==null||RK[lv]>my)lv=(RK[P.level]!=null?P.level:'foundation');n.lv=lv;
+  if(nonCA&&!n.idx.some(function(x){return ntMine(P,x);}))return h+'<div class="card"><div class="mut">Notes for '+esc(courseOf(P).name)+' are being prepared. New chapters appear here every few hours.</div></div>';
   var q=n.q||'';
   h+='<div class="card"><input type="text" id="nt-q" placeholder="Search chapter or unit..." value="'+esc(q)+'" autocomplete="off"></div>';
   h+='<div id="nt-res" style="display:'+(q?'block':'none')+'">'+(q?ntSearchHtml(q,P):'')+'</div><div id="nt-nav" style="display:'+(q?'none':'block')+'">';
-  h+='<div class="card"><div class="mut" style="margin-bottom:6px">Level</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+LV.map(function(l){
+  if(!nonCA)h+='<div class="card"><div class="mut" style="margin-bottom:6px">Level</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+LV.map(function(l){
     if(RK[l[0]]>my)return '<button class="btn sec sm" data-act="ntlock" data-lv="'+l[0]+'" style="opacity:.6">🔒 '+l[1]+'</button>';
     var ct=n.idx.filter(function(x){return ntLv(x)===l[0];}).length;
     return '<button class="btn '+(lv===l[0]?'':'sec')+' sm" data-act="ntlv" data-lv="'+l[0]+'">'+l[1]+(ct?' ('+ct+')':'')+'</button>';}).join('')+'</div></div>';
-  var shown=n.idx.filter(function(x){return ntLv(x)===lv;});
+  var shown=n.idx.filter(function(x){return nonCA?ntMine(P,x):(ntMine(P,x)&&ntLv(x)===lv);});
   if(!shown.length)return h+'<div class="card"><div class="mut">No notes for this level yet. New chapters are added every day.</div></div></div>';
   var papers=[],pm={};shown.forEach(function(x){if(!pm[x.paper]){pm[x.paper]={name:x.paper,it:[]};papers.push(pm[x.paper]);}pm[x.paper].it.push(x);});
   papers.sort(function(a,b){
@@ -6282,12 +6284,15 @@ function viewNT(c){
   h+=ch.it.map(function(x){return '<button class="btn sec" style="width:100%;text-align:left;margin-bottom:8px" data-act="ntopen" data-id="'+esc(x.id)+'">'+esc(x.unit)+' <span class="mut">('+x.topics+' topics)</span></button>';}).join('');
   return h+'</div>';
 }
+function ntCid(P){try{return courseOf(P).id||'ca';}catch(e){return 'ca';}}
+function ntMine(P,x){var c=ntCid(P),xc=x.courseId||'ca';if(c==='ca')return xc==='ca';return xc===c&&(!x.level||!P.level||x.level===P.level||!ntHasLv(P,c));}
+function ntHasLv(P,c){var n=ntSt();return (n.idx||[]).some(function(x){return x.courseId===c&&x.level===P.level;});}
 function ntLv(x){var c=String(x.course||'').toLowerCase();return c.indexOf('found')===0?'foundation':(c.indexOf('inter')===0?'inter':(c.indexOf('final')===0?'final':'other'));}
-function ntChaps(items){var out=[],m={};items.forEach(function(x){var direct=!/^Ch\s*\d/i.test(x.chapter),t=direct?x.unit:x.chapter;
+function ntChaps(items){var out=[],m={};items.forEach(function(x){var direct=x.courseId&&x.courseId!=='ca'?(x.chapter===x.unit||!x.chapter):!/^Ch\s*\d/i.test(x.chapter),t=direct?x.unit:x.chapter;
   if(!m[t]){m[t]={t:t,direct:direct,it:[]};out.push(m[t]);}m[t].it.push(x);});return out;}
 function ntSearchHtml(q,P){var n=ntSt(),RK={foundation:0,inter:1,final:2},my=RK[P.level]!=null?RK[P.level]:0;
   var words=String(q).toLowerCase().split(/\s+/).filter(Boolean);
-  var r=(n.idx||[]).filter(function(x){if(RK[ntLv(x)]==null||RK[ntLv(x)]>my)return false;var hay=(x.course+' '+x.paper+' '+x.chapter+' '+x.unit).toLowerCase();return words.every(function(w){return hay.indexOf(w)>=0;});}).slice(0,40);
+  var r=(n.idx||[]).filter(function(x){if(!ntMine(P,x))return false;if(ntCid(P)==='ca'&&(RK[ntLv(x)]==null||RK[ntLv(x)]>my))return false;var hay=(x.course+' '+x.paper+' '+x.chapter+' '+x.unit).toLowerCase();return words.every(function(w){return hay.indexOf(w)>=0;});}).slice(0,40);
   if(!r.length)return '<div class="card"><div class="mut">No chapter or unit found. Notes for more chapters are added every day.</div></div>';
   return r.map(function(x){return '<button class="btn sec" style="width:100%;text-align:left;margin-bottom:8px" data-act="ntopen" data-id="'+esc(x.id)+'">'+esc(x.unit)+'<div class="mut">'+esc(x.course)+' • '+esc(x.paper)+(/^Ch\s*\d/i.test(x.chapter)?' • '+esc(x.chapter):'')+'</div></button>';}).join('');}
 document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='nt-q')return;var n=ntSt();n.q=t.value;
@@ -6910,7 +6915,7 @@ function render(){
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
   var curCourseId = courseOf(P).id;
-  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','yt'];
   if(curCourseId !== 'ca' && caOnlyTabs.indexOf(ui.tab) !== -1){
     ui.tab = 'today';
   }
@@ -7064,7 +7069,7 @@ function act(a,d){
     if(nP){
       ui.course=courseOf(nP).id;
       if(ui.course!=='ca'){
-        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','yt'];
         if(caOnlyTabs.indexOf(ui.tab)!==-1)ui.tab='today';
       }
     }
