@@ -10,7 +10,7 @@ android {
         applicationId 'com.studifyca.app'
         minSdk 24
         targetSdk 34
-        versionCode 2
+        versionCode (System.getenv('ANDROID_BUILD') ? Integer.parseInt(System.getenv('ANDROID_BUILD')) : 2)
         versionName '1.0.0'
     }
     signingConfigs {
