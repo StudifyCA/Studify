@@ -2005,7 +2005,7 @@ function head(P){
     '<option value="__switch_course">⇄ Switch Course / Stream...</option>'+
     '<option value="__switch_level">⇄ Switch Level / Stage...</option>'+
     '<option value="__new_prof">＋ Create New Profile...</option>';
-  return '<header>'+(S.profiles.length?'<button class="btn sec sm" data-act="menu" title="Menu" style="position:relative;font-size:18px;padding:6px 10px">\u2630'+(gcUnread()>0?'<i class="ndot" style="top:2px;left:auto;right:2px"></i>':'')+'</button>':'')+'<img src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px"><h1>'+esc(C.name)+'</h1><button class="chip" data-act="opencourseswitcher" style="cursor:pointer;border:0;font-weight:700;margin-left:2px;background:var(--ac2);color:var(--ac)" title="Switch course">'+esc(C.short)+' ▾</button>'+(S.profiles.length?'<select data-chg="prof">'+opts+'</select>':'')+
+  return '<header>'+(S.profiles.length?'<button class="btn sec sm" data-act="msopen" title="Search anything" style="font-size:16px;padding:6px 9px">\ud83d\udd0d</button><button class="btn sec sm" data-act="menu" title="Menu" style="position:relative;font-size:18px;padding:6px 10px">\u2630'+(gcUnread()>0?'<i class="ndot" style="top:2px;left:auto;right:2px"></i>':'')+'</button>':'')+'<img src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px"><h1>'+esc(C.name)+'</h1><button class="chip" data-act="opencourseswitcher" style="cursor:pointer;border:0;font-weight:700;margin-left:2px;background:var(--ac2);color:var(--ac)" title="Switch course">'+esc(C.short)+' ▾</button>'+(S.profiles.length?'<select data-chg="prof">'+opts+'</select>':'')+
     '<button class="btn sec sm" data-act="newprof" title="Add profile">\uff0b</button>'+
     '<button class="btn sec sm hdr-btn-lang" data-act="lang" title="Language">\ud83c\udf10</button><button class="btn sec sm" data-act="theme" title="Theme">\u25d0</button></header>'+
     cloudBadge()+offBanner()+(storageOK?'':'<div class="warnbox">Your browser is blocking saving. Data will be lost when you close this page. Use Settings \u2192 Export backup often.</div>');
@@ -3990,6 +3990,58 @@ function shareOut(tx,okMsg){
   if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({title:'Studify CA',text:tx}).catch(function(e){if(!e||e.name!=='AbortError'){ui.shareSheet={tx:tx,ok:okMsg};render();}});return;}
   ui.shareSheet={tx:tx,ok:okMsg};render();
 }
+var MS_IDX=[
+ ['Today / Dashboard','home today streak momentum start study timer','today',''],
+ ['Study notes (AI)','notes ai notes chapter flowchart quiz learn','nt',''],
+ ['Subjects & Syllabus','papers syllabus subjects chapter progress confidence','papers',''],
+ ['Study plan','plan roadmap countdown schedule','plan',''],
+ ['Results','results marks exam result attempt','results',''],
+ ['Daily homework','homework hw daily practice','hw','',1],
+ ['MCQ practice / Past papers','practice mcq mtp rtp past papers test pt','pt','',1],
+ ['Quick revision','quick revision qr revise','qr','',1],
+ ['Starred questions','star starred bookmarks','star','',1],
+ ['Repeat / revision list','repeat revision spaced 1-2-7','rep','',1],
+ ['Exam guide / trends','exam guide trends weightage','guide','',1],
+ ['Calculator','calculator calc','calc','',1],
+ ['Video notes','video youtube notes yt','yt','',1],
+ ['Official material / portal','icai material portal hub official study material','icai',''],
+ ['AI Tutor','ai tutor doubt solver chat ask','ai',''],
+ ['Study log','log history sessions','log',''],
+ ['Partner','partner study buddy friend group leaderboard','partner',''],
+ ['Buddy Lock','buddy lock partner code block phone lock','partner',''],
+ ['Settings: Profile','settings profile name level exam date daily hours groups','settings','gen'],
+ ['Settings: Reminders','reminder notification alarm calendar daily reminder','settings','rem'],
+ ['Settings: Account / sign in','account login sign in google password reset email roll number registration id logout','settings','acct'],
+ ['Help & feedback','help support report bug feedback faq','settings','help'],
+ ['Upgrade to Pro / UPI payment','pro upgrade pay upi qr premium price subscription','settings','acct'],
+ ['Share the app','share app link invite whatsapp','settings','gen'],
+ ['Switch course / stream','switch course stream ca cs cma neet jee school college','act:opencourseswitcher',''],
+ ['Switch level / stage','switch level stage foundation inter final class','act:openlevelmodal',''],
+ ['Bugs & QA (admin)','bugs qa admin errors reports','settings','bugs'],
+ ['Master sync (admin)','master sync update cloud config','settings','gen']
+];
+function msResults(q,P){
+  var ws=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return [];
+  var ca=courseOf(P).id==='ca',out=[];
+  MS_IDX.forEach(function(x){if(x[4]&&!ca)return;var hay=(x[0]+' '+x[1]).toLowerCase();
+    if(ws.every(function(w){return hay.indexOf(w)>=0;}))out.push({l:x[0],t:x[2],s:x[3],i:'\ud83d\udd0e'});});
+  var n=ntSt();ntLoad();
+  (n.idx||[]).forEach(function(x){if(out.length>=14||!ntMine(P,x))return;var hay=(x.paper+' '+x.chapter+' '+x.unit).toLowerCase();
+    if(ws.every(function(w){return hay.indexOf(w)>=0;}))out.push({l:'Notes: '+x.unit,sub:x.paper,nid:x.id,i:'\ud83e\udde0'});});
+  return out.slice(0,14);
+}
+function msList(q,P){
+  var r=msResults(q,P);ui.msearch.r=r;
+  if(!String(q||'').trim())return '<div class="mut" style="padding:8px 2px">Type a feature, tab, setting or chapter name. Example: reminder, upi, buddy lock, share, notes.</div>';
+  if(!r.length)return '<div class="mut" style="padding:8px 2px">Nothing found. Try another word.</div>';
+  return r.map(function(x,i){return '<button class="btn sec" data-act="msgo" data-i="'+i+'" style="width:100%;text-align:left;margin-bottom:6px">'+x.i+' '+esc(x.l)+(x.sub?'<div class="mut">'+esc(x.sub)+'</div>':'')+'</button>';}).join('');
+}
+function msModal(P){
+  return '<div class="ov" onclick="if(event.target===this)act(\'msclose\')"><div class="modal" style="max-width:460px;border-radius:20px;padding:16px 18px;background:var(--card);color:var(--fg,inherit)">'+
+   '<div class="row sp" style="margin-bottom:8px"><b style="font-size:17px">\ud83d\udd0d Search Studify</b><button class="btn sec sm" data-act="msclose">\u2715</button></div>'+
+   '<input type="text" id="ms-q" placeholder="Search feature, setting or chapter..." autocomplete="off" value="'+esc(ui.msearch.q||'')+'">'+
+   '<div id="ms-res" style="margin-top:10px;max-height:55vh;overflow:auto">'+msList(ui.msearch.q,P)+'</div></div></div>';
+}
 function shareSheetModal(){
   var sh=ui.shareSheet,t=encodeURIComponent(sh.tx),u=encodeURIComponent(siteUrl());
   var apps=[['WhatsApp','#25D366','https://wa.me/?text='+t],['Telegram','#2AABEE','https://t.me/share/url?url='+u+'&text='+encodeURIComponent(sh.tx.replace(siteUrl(),'').trim())],['Email','#6b7280','mailto:?subject='+encodeURIComponent('Studify: free study planner')+'&body='+t],['SMS','#16a34a','sms:?body='+t],['X / Twitter','#111827','https://twitter.com/intent/tweet?text='+t],['Facebook','#1877F2','https://www.facebook.com/sharer/sharer.php?u='+u]];
@@ -4982,6 +5034,7 @@ function stageSwitchModal(P){
 
 function modalHtml(c){
   if(ui.shareSheet)return shareSheetModal();
+  if(ui.msearch)return msModal(c.P);
   if(ui.stageSwitch)return stageSwitchModal(c.P);
   if(ui.courseSwitcher)return courseSwitcherModal(c.P);
   if(ui.levelModal)return levelModal(c.P);
@@ -6295,7 +6348,8 @@ function ntSearchHtml(q,P){var n=ntSt(),RK={foundation:0,inter:1,final:2},my=RK[
   var r=(n.idx||[]).filter(function(x){if(!ntMine(P,x))return false;if(ntCid(P)==='ca'&&(RK[ntLv(x)]==null||RK[ntLv(x)]>my))return false;var hay=(x.course+' '+x.paper+' '+x.chapter+' '+x.unit).toLowerCase();return words.every(function(w){return hay.indexOf(w)>=0;});}).slice(0,40);
   if(!r.length)return '<div class="card"><div class="mut">No chapter or unit found. Notes for more chapters are added every day.</div></div>';
   return r.map(function(x){return '<button class="btn sec" style="width:100%;text-align:left;margin-bottom:8px" data-act="ntopen" data-id="'+esc(x.id)+'">'+esc(x.unit)+'<div class="mut">'+esc(x.course)+' • '+esc(x.paper)+(/^Ch\s*\d/i.test(x.chapter)?' • '+esc(x.chapter):'')+'</div></button>';}).join('');}
-document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='nt-q')return;var n=ntSt();n.q=t.value;
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='ms-q'&&ui.msearch){ui.msearch.q=t.value;var rr=document.getElementById('ms-res');if(rr)rr.innerHTML=msList(t.value,cur());return;}
+if(!t||t.id!=='nt-q')return;var n=ntSt();n.q=t.value;
   var res=document.getElementById('nt-res'),nav=document.getElementById('nt-nav');if(!res||!nav)return;var c=cur();
   res.innerHTML=n.q?ntSearchHtml(n.q,c.P||c):'';res.style.display=n.q?'block':'none';nav.style.display=n.q?'none':'block';});
 function ntAct(a,d,P){
@@ -7014,6 +7068,12 @@ function act(a,d){
     }
     return;
   }
+  if(a==='msopen'){ui.menu=false;ui.msearch={q:'',r:[]};render();setTimeout(function(){var e=document.getElementById('ms-q');if(e)e.focus();},60);return;}
+  if(a==='msclose'){ui.msearch=null;render();return;}
+  if(a==='msgo'){var it=ui.msearch&&ui.msearch.r&&ui.msearch.r[Number(d.i)];if(!it)return;ui.msearch=null;
+    if(String(it.t||'').indexOf('act:')===0){ui.modal=null;act(it.t.slice(4),{});return;}
+    navHid=false;ui.menu=false;if(it.nid){ui.tab='nt';render();ntOpen(it.nid);window.scrollTo(0,0);return;}
+    ui.tab=it.t;if(it.t==='settings'&&it.s)ui.stab=it.s;render();window.scrollTo(0,0);if(it.t==='partner'&&cloud.user)refreshPartner();return;}
   if(a==='sharedone'){setTimeout(function(){ui.shareSheet=null;render();},250);return;}
   if(a==='sharecopy'){var sh0=ui.shareSheet;ui.shareSheet=null;render();if(sh0)copyOut(sh0.tx,sh0.ok);return;}
   if(a==='opencourseswitcher'){ui.menu=false;ui.courseSwitcher=true;render();return;}
@@ -7885,7 +7945,8 @@ document.addEventListener('change',function(e){
 window.act=act;
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  if(ui.shareSheet){act('sharedone');}
+  if(ui.msearch){act('msclose');}
+  else if(ui.shareSheet){act('sharedone');}
   else if(ui.stageSwitch){act('stageswitchcancel');}
   else if(ui.courseSwitcher){act('closecourseswitcher');}
   else if(ui.levelModal){act('closelevelmodal');}
