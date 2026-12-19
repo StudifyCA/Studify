@@ -80,7 +80,7 @@ public class Bridge {
         if (updating) return "busy";
         final String target = (apkUrl != null && apkUrl.startsWith("https://"))
                 ? apkUrl
-                : "https://studifyca.github.io/Studify/download/Studify%20CA.apk";
+                : "https://studify.studifyca-official.workers.dev/download/Studify%20CA.apk";
         updating = true;
         emitUpdate("downloading", 0, null);
         new Thread(() -> {
