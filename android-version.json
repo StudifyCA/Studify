@@ -1,8 +1,8 @@
 {
-  "versionCode": 34,
+  "versionCode": 37,
   "versionName": "1.0.0",
-  "apkUrl": "https://studifyca.github.io/Studify/download/Studify%20CA.apk",
-  "sha256": "f8b010d32b5b82b8373552ef7c8048eccbaec19222ebc837e45a7d10150c33fe",
-  "updatedAt": "2026-12-19T04:57:22.215Z",
+  "apkUrl": "https://studify.studifyca-official.workers.dev/download/Studify%20CA.apk",
+  "sha256": "93a02c23045108f2619d9c675ad944d4da4637d3d86ab3febb4d79b080cb16b3",
+  "updatedAt": "2026-12-19T05:58:38.648Z",
   "notes": "Latest Studify CA Android build (v1.0.0)."
 }
