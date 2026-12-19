@@ -3288,7 +3288,7 @@ function timerOptsCard(){
     '<div class="row" style="margin:6px 0 0 24px;align-items:center"><span class="mut">Remind me every</span><select data-chg="tmopt" data-o="every">'+ev+'</select><span class="mut">of study</span></div>'+
     '<div class="mut" style="margin:4px 0 8px 24px">Shows on screen, and as a notification if the app is closed (turn on Notifications above). You can tap Skip any time.</div>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="tmopt" data-o="strict"'+(o.strict?' checked':'')+'> Strict focus (pause the timer if I leave the app)</label>'+
-    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+blBlock(o)+'</div>';
+    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+(cloud.user?'<div class="mut" style="margin-top:10px">🔒 Buddy Lock (a friend holds the code to your Strict focus) is now in the <b>Partner</b> tab.</div>':'')+'</div>';
 }
 function tmTick(){
   try{natSync();}catch(e){}
@@ -3446,6 +3446,7 @@ function viewToday(c){
     var pSub=C.id==='school'?'Chapter PDFs & PYQ':(C.id==='college'?'Past university papers':(C.id==='gov'?'Past papers & syllabus':(C.id==='med_eng'?'NTA question papers':'Official study material')));
     toolkit='<div class="toolkit-grid">'+
       '<div class="toolkit-item" data-act="tab" data-t="papers"><div class="t-icon">📚</div><div class="t-tit">Subjects & Syllabus</div><div class="t-sub">Chapter progress & confidence</div></div>'+
+      '<div class="toolkit-item" data-act="tab" data-t="nt"><div class="t-icon">🧠</div><div class="t-tit">Study Notes</div><div class="t-sub">AI notes, flowcharts & quiz</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="ai"><div class="t-icon">✨</div><div class="t-tit">AI Tutor</div><div class="t-sub">Concept doubt solver</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="icai"><div class="t-icon">🏛️</div><div class="t-tit">'+esc(pLbl)+'</div><div class="t-sub">'+esc(pSub)+'</div></div>'+
       '<div class="toolkit-item" data-act="tab" data-t="plan"><div class="t-icon">🗺️</div><div class="t-tit">Study Plan</div><div class="t-sub">Countdown & roadmap</div></div>'+
@@ -4054,7 +4055,7 @@ function lbCard(){
 /* ===== v1: buddy lock, global leaderboard, referral, first-day hint ===== */
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
-  var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
+  var h='<div><h3>🔒 Buddy Lock</h3>';
   if(!cloud.user)return h+'<div class="mut">Sign in to use Buddy Lock. Your friend sets the lock, so you cannot remove it yourself.</div></div>';
   if(o.lock)h+='<div class="mut">ON. Strict focus cannot be switched off until your buddy'+(ui.blBuddy?' ('+esc(ui.blBuddy)+')':'')+' tells you the 4-digit code. The code is in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Code from buddy" style="width:150px"><button class="btn sec sm" data-act="blopen">Remove lock</button></div>';
   else h+='<div class="mut">Type your partner’s email. The app makes a secret 4-digit code and shows it only in your partner’s Partner tab. You cannot see it or remove the lock without them.</div><div class="row" style="margin-top:6px"><input type="email" id="bl-mail" placeholder="Partner email" style="width:220px"><button class="btn sm" data-act="blset">Turn on lock</button></div>';
@@ -4173,7 +4174,7 @@ function viewPartner(c){
   if(!cloud.user)return '<div class="card"><h3>Partner</h3><p>Sign in first (Settings → Cloud account).</p><button class="btn" data-act="tab" data-t="settings" data-s="acct">Go to Settings</button></div>';
   var me=cloud.user.id,myMail=String(cloud.user.email||'').toLowerCase();
   var po=S.profiles.map(function(p){var sel=shareProfile();return '<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.name)+' • '+esc(LEVELS[p.level].name)+'</option>';}).join('');
-  var h=blCodesCard()+'<div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
+  var h=blCodesCard()+'<div class="card">'+blBlock(tmOpts())+'</div><div class="card"><h3>Profile you share with your partner</h3><select data-chg="shareprof">'+po+'</select><div class="mut" style="margin-top:6px">Your partner only sees what you switch on for her below. Notes, mistakes, pending work and anything private are never shared.</div></div>';
   var secGrp=groupCard(),secLb=lbCard2()+lbCard();h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
@@ -6224,7 +6225,6 @@ function ntTopic(P,u,t,ti){
 }
 function viewNT(c){
   var P=c.P;
-  if(courseOf(P).id!=='ca')return '<div class="card"><h3>'+esc(courseOf(P).name)+'</h3><div class="mut">Study notes are currently available for Studify CA. Check your syllabus in <b>Papers</b> or ask doubts in <b>AI Tutor</b>.</div><button class="btn sm" data-act="tab" data-t="today" style="margin-top:10px">Go to Today</button></div>';
   var n=ntSt();ntLoad();
   var css='<style>.ntfl{margin:8px 0}.ntbx{border:2px solid var(--ac);border-radius:10px;padding:8px 10px;font-weight:600;display:flex;gap:8px;align-items:center;background:var(--card)}.ntn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.ntar{text-align:center;color:var(--ac);font-size:18px;line-height:1.1}</style>';
   if(n.cur&&n.cur.loading)return css+'<div class="card"><h3>Study notes</h3><div class="mut">Opening...</div></div>';
@@ -6242,21 +6242,23 @@ function viewNT(c){
       ntTimerCard(P,u,n)+
       u.topics.map(function(t,i){return ntTopic(P,u,t,i);}).join('');
   }
-  var h=css+'<div class="card"><h3>Study notes</h3><div class="mut">Learn a chapter from zero, in simple words. Each topic has a short explanation, a flowchart, an example and a quick check. Written by AI from ICAI study material, so confirm exact wording in the original.</div></div>';
+  var h=css+'<div class="card"><h3>Study notes</h3><div class="mut">Learn a chapter from zero, in simple words. Each topic has a short explanation, a flowchart, an example and a quick check. Written by AI from official study material, so confirm exact wording in the original.</div></div>';
   if(n.err)h+='<div class="card"><div class="mut">'+esc(n.err)+'</div></div>';
   if(!n.idx)return h+'<div class="card"><div class="mut">Loading...</div></div>';
   if(!n.idx.length)return h+'<div class="card"><div class="mut">Notes are being prepared. New chapters appear here every day.</div></div>';
   var RK={foundation:0,inter:1,final:2},LV=[['foundation','Foundation'],['inter','Intermediate'],['final','Final']];
+  var nonCA=ntCid(P)!=='ca';
   var my=RK[P.level]!=null?RK[P.level]:0;
   var lv=n.lv;if(lv==null||RK[lv]==null||RK[lv]>my)lv=(RK[P.level]!=null?P.level:'foundation');n.lv=lv;
+  if(nonCA&&!n.idx.some(function(x){return ntMine(P,x);}))return h+'<div class="card"><div class="mut">Notes for '+esc(courseOf(P).name)+' are being prepared. New chapters appear here every few hours.</div></div>';
   var q=n.q||'';
   h+='<div class="card"><input type="text" id="nt-q" placeholder="Search chapter or unit..." value="'+esc(q)+'" autocomplete="off"></div>';
   h+='<div id="nt-res" style="display:'+(q?'block':'none')+'">'+(q?ntSearchHtml(q,P):'')+'</div><div id="nt-nav" style="display:'+(q?'none':'block')+'">';
-  h+='<div class="card"><div class="mut" style="margin-bottom:6px">Level</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+LV.map(function(l){
+  if(!nonCA)h+='<div class="card"><div class="mut" style="margin-bottom:6px">Level</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+LV.map(function(l){
     if(RK[l[0]]>my)return '<button class="btn sec sm" data-act="ntlock" data-lv="'+l[0]+'" style="opacity:.6">🔒 '+l[1]+'</button>';
     var ct=n.idx.filter(function(x){return ntLv(x)===l[0];}).length;
     return '<button class="btn '+(lv===l[0]?'':'sec')+' sm" data-act="ntlv" data-lv="'+l[0]+'">'+l[1]+(ct?' ('+ct+')':'')+'</button>';}).join('')+'</div></div>';
-  var shown=n.idx.filter(function(x){return ntLv(x)===lv;});
+  var shown=n.idx.filter(function(x){return nonCA?ntMine(P,x):(ntMine(P,x)&&ntLv(x)===lv);});
   if(!shown.length)return h+'<div class="card"><div class="mut">No notes for this level yet. New chapters are added every day.</div></div></div>';
   var papers=[],pm={};shown.forEach(function(x){if(!pm[x.paper]){pm[x.paper]={name:x.paper,it:[]};papers.push(pm[x.paper]);}pm[x.paper].it.push(x);});
   papers.sort(function(a,b){
@@ -6282,12 +6284,15 @@ function viewNT(c){
   h+=ch.it.map(function(x){return '<button class="btn sec" style="width:100%;text-align:left;margin-bottom:8px" data-act="ntopen" data-id="'+esc(x.id)+'">'+esc(x.unit)+' <span class="mut">('+x.topics+' topics)</span></button>';}).join('');
   return h+'</div>';
 }
+function ntCid(P){try{return courseOf(P).id||'ca';}catch(e){return 'ca';}}
+function ntMine(P,x){var c=ntCid(P),xc=x.courseId||'ca';if(c==='ca')return xc==='ca';return xc===c&&(!x.level||!P.level||x.level===P.level||!ntHasLv(P,c));}
+function ntHasLv(P,c){var n=ntSt();return (n.idx||[]).some(function(x){return x.courseId===c&&x.level===P.level;});}
 function ntLv(x){var c=String(x.course||'').toLowerCase();return c.indexOf('found')===0?'foundation':(c.indexOf('inter')===0?'inter':(c.indexOf('final')===0?'final':'other'));}
-function ntChaps(items){var out=[],m={};items.forEach(function(x){var direct=!/^Ch\s*\d/i.test(x.chapter),t=direct?x.unit:x.chapter;
+function ntChaps(items){var out=[],m={};items.forEach(function(x){var direct=x.courseId&&x.courseId!=='ca'?(x.chapter===x.unit||!x.chapter):!/^Ch\s*\d/i.test(x.chapter),t=direct?x.unit:x.chapter;
   if(!m[t]){m[t]={t:t,direct:direct,it:[]};out.push(m[t]);}m[t].it.push(x);});return out;}
 function ntSearchHtml(q,P){var n=ntSt(),RK={foundation:0,inter:1,final:2},my=RK[P.level]!=null?RK[P.level]:0;
   var words=String(q).toLowerCase().split(/\s+/).filter(Boolean);
-  var r=(n.idx||[]).filter(function(x){if(RK[ntLv(x)]==null||RK[ntLv(x)]>my)return false;var hay=(x.course+' '+x.paper+' '+x.chapter+' '+x.unit).toLowerCase();return words.every(function(w){return hay.indexOf(w)>=0;});}).slice(0,40);
+  var r=(n.idx||[]).filter(function(x){if(!ntMine(P,x))return false;if(ntCid(P)==='ca'&&(RK[ntLv(x)]==null||RK[ntLv(x)]>my))return false;var hay=(x.course+' '+x.paper+' '+x.chapter+' '+x.unit).toLowerCase();return words.every(function(w){return hay.indexOf(w)>=0;});}).slice(0,40);
   if(!r.length)return '<div class="card"><div class="mut">No chapter or unit found. Notes for more chapters are added every day.</div></div>';
   return r.map(function(x){return '<button class="btn sec" style="width:100%;text-align:left;margin-bottom:8px" data-act="ntopen" data-id="'+esc(x.id)+'">'+esc(x.unit)+'<div class="mut">'+esc(x.course)+' • '+esc(x.paper)+(/^Ch\s*\d/i.test(x.chapter)?' • '+esc(x.chapter):'')+'</div></button>';}).join('');}
 document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='nt-q')return;var n=ntSt();n.q=t.value;
@@ -6910,7 +6915,7 @@ function render(){
   if(!P||ui.onb){app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
   var curCourseId = courseOf(P).id;
-  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+  var caOnlyTabs = ['qr','hw','pt','star','rep','guide','calc','yt'];
   if(curCourseId !== 'ca' && caOnlyTabs.indexOf(ui.tab) !== -1){
     ui.tab = 'today';
   }
@@ -7064,7 +7069,7 @@ function act(a,d){
     if(nP){
       ui.course=courseOf(nP).id;
       if(ui.course!=='ca'){
-        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','nt','yt'];
+        var caOnlyTabs=['qr','hw','pt','star','rep','guide','calc','yt'];
         if(caOnlyTabs.indexOf(ui.tab)!==-1)ui.tab='today';
       }
     }
