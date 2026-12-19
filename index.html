@@ -4060,7 +4060,7 @@ function appUpdCard(){
   var okBox=(u.checked&&!u.available&&!u.checking)?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.38);font-size:12.5px;color:var(--ok,#22c55e)">✅ Your app is completely updated (<b>'+curLabel+'</b>).'+(tmStr?' Verified at '+esc(tmStr)+'.':'')+'</div>':'';
   return '<div class="card"><h3>App updates</h3><div class="mut">Installed: <b>'+curLabel+'</b> • '+msg+'</div>'+okBox+'<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button id="upd-chk-btn" class="btn sec sm" data-act="appupdchk"'+(u.checking||cool>0?' disabled':'')+'>'+chkLbl+'</button>'+updBtn+'</div></div>';
 }
-function isInApp(){try{return !!DSK||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
+function isInApp(){try{return !!DSK||!!AND_BRIDGE||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0;}catch(e){return false;}}
 function dlPlat(){var u=navigator.userAgent||'';return /Android/i.test(u)?'android':(/Windows/i.test(u)?'windows':'');}
 function dlHidden(){try{return localStorage.getItem('ca_studyos_dlhide')==='1';}catch(e){return false;}}
 function dlCard(full){
@@ -5784,7 +5784,7 @@ function viewSettings(c){
   html+=accessCard();
   var secGen=html;html='';
   html+='<div class="card"><h3>Daily reminder</h3><div class="mut">Adds a repeating study reminder to your phone calendar. Open the downloaded file and choose your calendar app.</div><div class="row" style="margin-top:8px">'+timeSel('rm-time','06:30')+'<button class="btn sec" data-act="icsdl">Download reminder</button></div></div>';
-  html+=(DSK?'':instCard()+dlCard(true)+pushCard())+appUpdCard()+timerOptsCard()+dskCard();
+  html+=((DSK||AND_BRIDGE)?'':instCard()+dlCard(true)+pushCard())+appUpdCard()+timerOptsCard()+dskCard();
   var secRem=html;html='';
   html+=idCard();
   html+=proCard();
@@ -7851,7 +7851,7 @@ function viewGate(){
     return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+logo+'<div class="card" style="text-align:center"><h3>Loading your profile\u2026</h3><div class="mut">'+esc(cloud.syncMsg||'Please wait')+'</div></div></div>';
   }
   if(cloud.user)return '';
-  if(window.renderStudifyLanding)return window.renderStudifyLanding({mk:mk,autoOpenAuth:!!cloud.msg});
+  if(window.renderStudifyLanding&&!isInApp())return window.renderStudifyLanding({mk:mk,autoOpenAuth:!!cloud.msg});
   return '<div class="wrap" style="max-width:460px;margin:0 auto;padding:16px">'+logo+'<div class="card"><h3>Sign in</h3><div class="mut">Sign in first. If you already made a profile on another device, it opens here automatically.</div>'+mk+
     '<label>Email</label><input type="text" id="cl-email" autocomplete="email">'+
     '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
@@ -7885,7 +7885,7 @@ function render(){
   var actC=P?courseOf(P):(ui.onb&&COURSES[ui.onb.course]?COURSES[ui.onb.course]:(ui.course&&COURSES[ui.course]?COURSES[ui.course]:COURSES.ca));
   if(actC&&actC.name)document.title=actC.name+' - Smart Study System';
   document.documentElement.dataset.theme=theme();applyFs();accApply();
-  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){syncModalRoot('');app.style.maxWidth=(cloud.sessChecked&&!cloud.user&&window.renderStudifyLanding)?'1140px':'';app.innerHTML=gt;if(cloud.sessChecked&&!cloud.user&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
+  if(!P&&!ui.onb&&!ui.skipLogin){var gt=viewGate();if(gt){syncModalRoot('');var isLp=(cloud.sessChecked&&!cloud.user&&!isInApp()&&window.renderStudifyLanding);app.style.maxWidth=isLp?'1140px':'';app.innerHTML=gt;if(isLp&&window.bindStudifyLanding)window.bindStudifyLanding(render);applyLang(app);return;}}
   app.style.maxWidth='';
   if(!P||ui.onb){syncModalRoot('');app.innerHTML=head(P)+viewOnboard();applyLang(app);return;}
   normP(P);
