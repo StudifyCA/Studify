@@ -3920,9 +3920,9 @@ function feedbackCard(){
 function instCard(){
   return ui.inst?'<div class="card"><h3>Install the app</h3><div class="mut">Opens like a normal app, works offline and can send reminders.</div><div style="margin-top:8px"><button class="btn" data-act="installapp">Install</button></div></div>':'';
 }
-var DL_PAGE='https://studifyca.github.io/Studify/download.html';
+var DL_PAGE='https://studify.studifyca-official.workers.dev/download.html';
 var DL_EXE='https://github.com/StudifyCA/studify-desktop/releases/latest/download/Studify-CA-Setup.exe';
-var DL_APK='https://studifyca.github.io/Studify/download/Studify%20CA.apk';
+var DL_APK='https://studify.studifyca-official.workers.dev/download/Studify%20CA.apk';
 var AND_BRIDGE=window.StudifyAndroid||null;
 function cmpSemVer(a,b){
   var pa=String(a||'0').split('.').map(function(n){return parseInt(n,10)||0;});
@@ -3973,7 +3973,7 @@ function checkNativeAppUpdate(manual){
     var curVer='1.0.0',curCode=1;
     try{curVer=AND_BRIDGE.version()||'1.0.0';}catch(e){}
     try{if(AND_BRIDGE.versionCode)curCode=Number(AND_BRIDGE.versionCode())||1;}catch(e){}
-    var urls=['android-version.json?t='+Date.now(),'https://studifyca.github.io/Studify/android-version.json?t='+Date.now()];
+    var urls=['android-version.json?t='+Date.now(),'https://studify.studifyca-official.workers.dev/android-version.json?t='+Date.now(),'https://studifyca.github.io/Studify/android-version.json?t='+Date.now()];
     (function tryNext(idx){
       if(idx>=urls.length){
         ui.appUpd.checking=false;
