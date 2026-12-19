@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p download
           cp android-app/app/build/outputs/apk/release/app-release.apk "download/Studify CA.apk"
-          node -e "const fs=require('fs'),c=require('crypto');const h=c.createHash('sha256').update(fs.readFileSync('download/Studify CA.apk')).digest('hex');fs.writeFileSync('android-version.json',JSON.stringify({versionCode:${{ github.run_number }},versionName:'1.0.0',apkUrl:'https://studifyca.github.io/Studify/download/Studify%20CA.apk',sha256:h,updatedAt:new Date().toISOString(),notes:'Latest Studify CA Android build (v1.0.0).'},null,2)+'\n');"
+          node -e "const fs=require('fs'),c=require('crypto');const h=c.createHash('sha256').update(fs.readFileSync('download/Studify CA.apk')).digest('hex');fs.writeFileSync('android-version.json',JSON.stringify({versionCode:${{ github.run_number }},versionName:'1.0.0',apkUrl:'https://studify.studifyca-official.workers.dev/download/Studify%20CA.apk',sha256:h,updatedAt:new Date().toISOString(),notes:'Latest Studify CA Android build (v1.0.0).'},null,2)+'\n');"
 
       - uses: actions/upload-artifact@v4
         with:

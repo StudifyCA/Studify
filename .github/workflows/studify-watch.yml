@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Check live Studify CA pages and alert on failure
         env:
-          SITE_URL: https://studifyca.github.io/Studify
+          SITE_URL: https://studify.studifyca-official.workers.dev
           BUG_ALERT_URL: https://tcbjmzbrdgivdjvhrlas.supabase.co/functions/v1/bug-alert
           BUG_WATCH_SECRET: ${{ secrets.BUG_WATCH_SECRET }}
         run: |
@@ -30,7 +30,7 @@ jobs:
               curl -s -X POST "$BUG_ALERT_URL" \
                 -H "Content-Type: application/json" \
                 -H "x-watch-secret: $BUG_WATCH_SECRET" \
-                -d "$(jq -n --arg d "$FAILS" '{source:"cron",severity:"critical",title:"Studify CA Live Asset Down",details:$d,page_url:"https://studifyca.github.io/Studify/",send_email:true}')"
+                -d "$(jq -n --arg d "$FAILS" '{source:"cron",severity:"critical",title:"Studify CA Live Asset Down",details:$d,page_url:"https://studify.studifyca-official.workers.dev/",send_email:true}')"
             fi
             exit 1
           fi
