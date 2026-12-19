@@ -528,6 +528,9 @@
             ? `<button class="btn" style="flex:1" data-act="signin">Sign in</button>`
             : `<button class="btn" style="flex:1" data-act="signup">Create account</button>`}
         </div>
+        <div style="margin-top:8px">
+          <button class="btn sec" style="width:100%" data-act="google">Continue with Google</button>
+        </div>
         <div style="margin-top:10px;text-align:center">
           <button class="btn sec sm" data-act="skiplogin">Or try offline without an account</button>
         </div>

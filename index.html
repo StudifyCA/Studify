@@ -2624,6 +2624,22 @@ async function doAuth(mode,email,pw){
   }catch(e){cmsg((e&&e.message)||'Something went wrong','bad');}
   render();
 }
+async function googleSignIn(){
+  if(!cloud.client){cmsg('Loading... please press again in a moment.');initCloud();render();return;}
+  var nat=window.StudifyAndroid;
+  if(DSK){
+    cmsg('In the Windows desktop app, sign in with Email & Password below (if you used Google earlier, tap "Forgot password?" on your Gmail to set a password).','');
+    render();
+    return;
+  }
+  var opt={redirectTo:nat?'studifyca://auth':location.origin+location.pathname};
+  if(nat)opt.skipBrowserRedirect=true;
+  try{
+    var r=await cloud.client.auth.signInWithOAuth({provider:'google',options:opt});
+    if(r.error)throw r.error;
+    if(nat&&r.data&&r.data.url)nat.openUrl(r.data.url);
+  }catch(e){cmsg((e&&e.message)||'Google sign-in failed. Check the Google setup in Supabase.','bad');render();}
+}
 async function rpc(name,args){
   if(!cloud.client||!cloud.user)throw new Error('Please sign in first');
   var r=await cloud.client.rpc(name,args);
@@ -2835,7 +2851,7 @@ function head(P){
     '<option value="__switch_course">⇄ Switch Course / Stream...</option>'+
     '<option value="__switch_level">⇄ Switch Level / Stage...</option>'+
     '<option value="__new_prof">＋ Create New Profile...</option>';
-  return '<header>'+(S.profiles.length?'<button class="btn sec sm" data-act="menu" title="Menu" style="position:relative;font-size:18px;padding:6px 10px">\u2630'+(gcUnread()>0?'<i class="ndot" style="top:2px;left:auto;right:2px"></i>':'')+'</button>':'')+'<img src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px"><h1>'+esc(C.name)+'</h1><button class="chip" data-act="opencourseswitcher" style="cursor:pointer;border:0;font-weight:700;margin-left:2px;background:var(--ac2);color:var(--ac)" title="Switch course">'+esc(C.short)+' ▾</button>'+(S.profiles.length?'<select data-chg="prof">'+opts+'</select>':'')+
+  return '<header>'+(S.profiles.length?'<button class="btn sec sm" data-act="msopen" title="Search anything" style="font-size:16px;padding:6px 9px">\ud83d\udd0d</button><button class="btn sec sm" data-act="menu" title="Menu" style="position:relative;font-size:18px;padding:6px 10px">\u2630'+(gcUnread()>0?'<i class="ndot" style="top:2px;left:auto;right:2px"></i>':'')+'</button>':'')+'<img src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px"><h1>'+esc(C.name)+'</h1><button class="chip" data-act="opencourseswitcher" style="cursor:pointer;border:0;font-weight:700;margin-left:2px;background:var(--ac2);color:var(--ac)" title="Switch course">'+esc(C.short)+' ▾</button>'+(S.profiles.length?'<select data-chg="prof">'+opts+'</select>':'')+
     '<button class="btn sec sm" data-act="newprof" title="Add profile">\uff0b</button>'+
     '<button class="btn sec sm hdr-btn-lang" data-act="lang" title="Language">\ud83c\udf10</button><button class="btn sec sm" data-act="theme" title="Theme">\u25d0</button></header>'+
     cloudBadge()+offBanner()+(storageOK?'':'<div class="warnbox">Your browser is blocking saving. Data will be lost when you close this page. Use Settings \u2192 Export backup often.</div>');
@@ -4206,7 +4222,7 @@ function timerOptsCard(){
     '<div class="row" style="margin:6px 0 0 24px;align-items:center"><span class="mut">Remind me every</span><select data-chg="tmopt" data-o="every">'+ev+'</select><span class="mut">of study</span></div>'+
     '<div class="mut" style="margin:4px 0 8px 24px">Shows on screen, and as a notification if the app is closed (turn on Notifications above). You can tap Skip any time.</div>'+
     '<label style="color:var(--tx);display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="tmopt" data-o="strict"'+(o.strict?' checked':'')+'> Strict focus (pause the timer if I leave the app)</label>'+
-    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+blBlock(o)+'</div>';
+    '<div class="mut" style="margin:4px 0 0 24px">Off by default. '+(DSK?'In the Windows app this pauses the timer if you stay in an app that is not ticked as a study app for 10 seconds (see Windows app: focus tracking below).':'The timer keeps running when the screen is off or you use another app. The app cannot see which other apps or sites you use.')+'</div>'+(cloud.user?'<div class="mut" style="margin-top:10px">🔒 Buddy Lock (a friend holds the code to your Strict focus) is now in the <b>Partner</b> tab.</div>':'')+'</div>';
 }
 function tmTick(){
   var t=tmGet();if(!t)return;
@@ -4683,7 +4699,7 @@ function cloudCard(){
     h+='<div class="mut">Project: '+esc(cloud.cfg.url)+'</div>'+mk+
       '<label>Email</label><input type="text" id="cl-email" autocomplete="email">'+
       '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
-      '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn danger sm" data-act="cloudclear">Disconnect</button></div>';
+      '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button><button class="btn sec" data-act="google">Continue with Google</button><button class="btn danger sm" data-act="cloudclear">Disconnect</button></div>';
   }else{
     h+='<div>Signed in as <b>'+esc(cloud.user.email||'')+'</b></div><div class="mut">'+esc(cloud.syncMsg||'')+'</div>'+mk+
       '<div class="row" style="margin-top:10px"><button class="btn" data-act="syncnow">Sync now</button><button class="btn sec" data-act="signout">Sign out</button></div>'+
@@ -4977,7 +4993,7 @@ function lbCard(){
 /* ===== v1: buddy lock, global leaderboard, referral, first-day hint ===== */
 function blHash(c){var q='studify|'+c,h=5381;for(var i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return 'b'+h.toString(36);}
 function blBlock(o){
-  var h='<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><b>🔒 Buddy Lock</b>';
+  var h='<div><h3>🔒 Buddy Lock</h3>';
   if(o.lock){
     h+='<div class="mut">ON. Held by <b>'+esc(o.lockHolder||'your partner')+'</b>. Strict focus &amp; app blocker stay locked until you enter the 4-digit code shown in their Partner tab.</div><div class="row" style="margin-top:6px"><input type="password" inputmode="numeric" id="bl-code" maxlength="4" placeholder="Partner 4-digit code" style="width:160px"><button class="btn sec sm" data-act="blopen">Unlock</button></div>';
   }else{
@@ -5102,6 +5118,7 @@ function viewPartner(c){
     });
     h+='</div>';
   }
+  h+='<div class="card">'+blBlock(tmOpts())+'</div>';
   h+=nudgeAllowCard();
   h+='<div class="card"><h3>Invite a partner or friend</h3><div class="row"><input type="text" id="pt-email" placeholder="partner@email.com" style="flex:1;min-width:180px"><button class="btn" data-act="invite">Send invite</button></div><div class="mut" style="margin-top:6px">They need their own account (same app link). The invite shows up in their Partner tab.</div></div>';
   var live=cloud.links.filter(function(l){return l.status==='pending'||l.status==='accepted';});
@@ -5369,6 +5386,7 @@ function cact(a,d){
     return true;
   }
   if(a==='skiplogin'){ui.skipLogin=true;render();return true;}
+  if(a==='google'){googleSignIn();return true;}
   if(a==='signin'||a==='signup'){
     var em=readv('cl-email').trim(),pw=readv('cl-pw');
     if(!em||!pw){cmsg('Enter your email and password','bad');render();return true;}
@@ -5942,7 +5960,66 @@ function levelModal(P){
     '</div></div></div>';
 }
 
+var MS_IDX=[
+ ['Today / Dashboard','home today streak momentum start study timer','today',''],
+ ['Study notes (AI)','notes ai notes chapter flowchart quiz learn','nt',''],
+ ['Subjects & Syllabus','papers syllabus subjects chapter progress confidence','papers',''],
+ ['Study plan','plan roadmap countdown schedule','plan',''],
+ ['Results','results marks exam result attempt','results',''],
+ ['Daily homework','homework hw daily practice','hw','',1],
+ ['MCQ practice / Past papers','practice mcq mtp rtp past papers test pt','pt','',1],
+ ['Quick revision','quick revision qr revise','qr','',1],
+ ['Starred questions','star starred bookmarks','star','',1],
+ ['Repeat / revision list','repeat revision spaced 1-2-7','rep','',1],
+ ['Exam guide / trends','exam guide trends weightage','guide','',1],
+ ['Calculator','calculator calc','calc','',1],
+ ['Official material / portal','icai material portal hub official study material','icai',''],
+ ['AI Tutor','ai tutor doubt solver chat ask','ai',''],
+ ['Study log','log history sessions','log',''],
+ ['Partner','partner study buddy friend group leaderboard','partner',''],
+ ['Buddy Lock','buddy lock partner code block phone lock','partner',''],
+ ['Settings: Profile','settings profile name level exam date daily hours groups','settings','gen'],
+ ['Settings: Reminders','reminder notification alarm calendar daily reminder','settings','rem'],
+ ['Settings: App updates','update app check reinstall version','settings','rem'],
+ ['Settings: Account / sign in','account login sign in google password reset email roll number registration id logout','settings','acct'],
+ ['Help & feedback','help support report bug feedback faq','settings','help'],
+ ['Upgrade to Pro / UPI payment','pro upgrade pay upi qr premium price subscription','settings','acct'],
+ ['Share the app','share app link invite whatsapp','settings','gen'],
+ ['Switch course / stream','switch course stream ca cs cma neet jee school college','act:opencourseswitcher',''],
+ ['Switch level / stage','switch level stage foundation inter final class','act:openlevelmodal',''],
+ ['Bugs & QA (admin)','bugs qa admin errors reports','settings','bugs'],
+ ['Master sync (admin)','master sync update cloud config','settings','gen']
+];
+function msResults(q,P){
+  var ws=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return [];
+  var C=courseOf(P),ca=C.id==='ca',out=[];
+  MS_IDX.forEach(function(x){if(x[4]&&!ca)return;var hay=(x[0]+' '+x[1]).toLowerCase();
+    if(ws.every(function(w){return hay.indexOf(w)>=0;}))out.push({l:x[0],t:x[2],s:x[3],i:'\ud83d\udd0e'});});
+  var n=ntSt();ntLoad();
+  var RK={foundation:0,inter:1,final:2},my=RK[P.level]!=null?RK[P.level]:0;
+  (n.idx||[]).forEach(function(x){
+    if(out.length>=14||!ntMatchCourse(x,C))return;
+    if(ca&&(RK[ntLv(x)]==null||RK[ntLv(x)]>my))return;
+    var hay=(x.paper+' '+x.chapter+' '+x.unit).toLowerCase();
+    if(ws.every(function(w){return hay.indexOf(w)>=0;}))out.push({l:'Notes: '+x.unit,sub:x.paper,nid:x.id,i:'\ud83e\udde0'});
+  });
+  return out.slice(0,14);
+}
+function msList(q,P){
+  var r=msResults(q,P);ui.msearch.r=r;
+  if(!String(q||'').trim())return '<div class="mut" style="padding:8px 2px">Type a feature, tab, setting or chapter name. Example: reminder, upi, buddy lock, share, notes.</div>';
+  if(!r.length)return '<div class="mut" style="padding:8px 2px">Nothing found. Try another word.</div>';
+  return r.map(function(x,i){return '<button class="btn sec" data-act="msgo" data-i="'+i+'" style="width:100%;text-align:left;margin-bottom:6px">'+x.i+' '+esc(x.l)+(x.sub?'<div class="mut">'+esc(x.sub)+'</div>':'')+'</button>';}).join('');
+}
+function msModal(P){
+  return '<div class="ov" data-ovclose="msclose"><div class="modal" style="max-width:460px;border-radius:20px;padding:16px 18px;background:var(--card);color:var(--fg,inherit)">'+
+   '<div class="row sp" style="margin-bottom:8px"><b style="font-size:17px">\ud83d\udd0d Search Studify</b><button class="btn sec sm" data-act="msclose">\u2715</button></div>'+
+   '<input type="text" id="ms-q" placeholder="Search feature, setting or chapter..." autocomplete="off" value="'+esc(ui.msearch.q||'')+'">'+
+   '<div id="ms-res" style="margin-top:10px;max-height:55vh;overflow:auto">'+msList(ui.msearch.q,P)+'</div></div></div>';
+}
+
 function modalHtml(c){
+  if(ui.msearch)return msModal(c.P);
   if(ui.courseSwitcher)return courseSwitcherModal(c.P);
   if(ui.levelModal)return levelModal(c.P);
   if(ui.startStudy)return startStudyModal(c.P,c.X);
@@ -7857,7 +7934,8 @@ function viewGate(){
     '<label>Password (min 6 characters)</label><input type="password" id="cl-pw" autocomplete="current-password">'+
     '<div style="text-align:right;margin-top:4px"><a href="#" data-act="forgotpw" style="font-size:12px;color:var(--ac);text-decoration:none">Forgot password?</a></div>'+
     '<div class="row" style="margin-top:10px"><button class="btn" data-act="signin">Sign in</button><button class="btn sec" data-act="signup">Create account</button></div>'+
-    '<div style="margin-top:14px"><button class="btn sec sm" data-act="skiplogin">Continue without an account (this device only)</button></div></div></div>';
+    '<div style="margin-top:8px"><button class="btn sec" style="width:100%" data-act="google">Continue with Google</button></div>'+
+    '<div style="margin-top:12px"><button class="btn sec sm" data-act="skiplogin">Continue without an account (this device only)</button></div></div></div>';
 }
 function getModalRoot(){
   var mr=document.getElementById('modal-root');
@@ -7984,6 +8062,12 @@ function act(a,d){
     }
     return;
   }
+  if(a==='msopen'){ui.menu=false;ui.msearch={q:'',r:[]};renderModalOnly();setTimeout(function(){var e=document.getElementById('ms-q');if(e)e.focus();},60);return;}
+  if(a==='msclose'){ui.msearch=null;renderModalOnly();return;}
+  if(a==='msgo'){var it=ui.msearch&&ui.msearch.r&&ui.msearch.r[Number(d.i)];if(!it)return;ui.msearch=null;
+    if(String(it.t||'').indexOf('act:')===0){ui.modal=null;renderModalOnly();act(it.t.slice(4),{});return;}
+    navHid=false;ui.menu=false;if(it.nid){ui.tab='nt';render();ntOpen(it.nid);window.scrollTo(0,0);return;}
+    ui.tab=it.t;if(it.t==='settings'&&it.s)ui.stab=it.s;render();window.scrollTo(0,0);if(it.t==='partner'&&cloud.user)refreshPartner();return;}
   if(a==='opencourseswitcher'){ui.menu=false;ui.courseSwitcher=true;render();return;}
   if(a==='closecourseswitcher'){ui.menu=false;ui.courseSwitcher=false;render();return;}
   if(a==='openlevelmodal'){ui.menu=false;ui.levelModal=true;render();return;}
@@ -8818,6 +8902,7 @@ if(k==='onsession'){
 
 document.addEventListener('input',function(e){
   var t=e.target,d=t.dataset||{};
+  if(t&&t.id==='ms-q'&&ui.msearch){ui.msearch.q=t.value;var rr=document.getElementById('ms-res');if(rr)rr.innerHTML=msList(t.value,cur());return;}
   if(d.ob&&ui.onb)ui.onb[d.ob]=t.type==='checkbox'?t.checked:t.value;
   if(d.mk&&ui.res)ui.res.marks[d.mk]=t.value===''?undefined:Number(t.value);
   if(d.hm&&ui.hf)ui.hf.marks[d.hm]=t.value===''?undefined:Number(t.value);
@@ -8842,6 +8927,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
+  if(ui.msearch){act('msclose');return;}
   if(ui.startStudy){act('closestudy');return;}
   if(ui.courseSwitcher){act('closecourseswitcher');return;}
   if(ui.levelModal){act('closelevelmodal');return;}
