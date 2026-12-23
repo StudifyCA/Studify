@@ -1,37 +1,3 @@
-  pdfs on https://www.icai.org/post/exam-nov-dec-2022 : 7
-  pdfs on https://www.icai.org/category/examination-students/1 : 6
-  pdfs on https://www.icai.org/category/examination-students/12 : 8
-page failed https://www.icai.org/category/examination-students/new_category.html?archive=1&c_id=410 HTTP Error 404: Not Found
-  pdfs on https://www.icai.org/post/exam-spmt-070325 : 1
-  pdfs on https://www.icai.org/category/examination-students/13 : 11
-  pdfs on https://www.icai.org/category/examination-students/14 : 11
-  pdfs on https://www.icai.org/post/exam-announ-221223 : 1
-  pdfs on https://www.icai.org/category/examination-students/15 : 3
-pages read: 220 | pdf links found: 2546
-saved 95544bos-221226-jan2027-disclaimer-7bcdaf.pdf 70510
-saved 95540bos-221226-jan2027-p1-a8ce66.pdf 1694616
-saved 95541bos-221226-jan2027-p2-9927d8.pdf 1449936
-saved 95542bos-221226-jan2027-p3-53198d.pdf 1286640
-saved 95543bos-221226-jan2027-p4-4ac31e.pdf 1119978
-skip https://resource.cdn.icai.org/91127exam-aps4306-guidance-January2027-final.pdf HTTP Error 404: Not Found
-skip https://resource.cdn.icai.org/91129exam-aps4306-guidance-January2027-int.pdf HTTP Error 404: Not Found
-skip https://resource.cdn.icai.org/90792exam-priya100226-permanent-January2027.pdf HTTP Error 404: Not Found
-skip https://resource.cdn.icai.org/90607exam-aps3980-final-January2027.pdf HTTP Error 404: Not Found
-skip https://resource.cdn.icai.org/90596exam-aps3980-city-master-January2027.pdf HTTP Error 404: Not Found
-saved 93349bos-aps5886-ip-m1-5e5e1c.pdf 798078
-saved 93667bos-aps5886-ip-m2-c6a20c.pdf 783361
-saved 93491bos-aps5886-ip-m3-a6eee4.pdf 732019
-saved 93486bos-aps5886-ch11u2-annex-f9dfe1.pdf 421723
-saved 87688bos-aps2158-ch1-389dd8.pdf 1041106
-saved 87689bos-aps2158-ch2-80d603.pdf 1053413
-saved 87690bos-aps2158-ch3-071e50.pdf 1005301
-saved 87691bos-aps2158-ch4u1-7e19d9.pdf 848622
-saved 87692bos-aps2158-ch4u2-e1a9e1.pdf 950711
-saved 87693bos-aps2158-ch4u3-e06dc5.pdf 913756
-saved 87694bos-aps2158-ch4u4-d59294.pdf 941127
-saved 87695bos-aps2158-ch4u5-f9ce56.pdf 986435
-saved 87696bos-aps2158-ch4u6-1722bd.pdf 806448
-saved 87697bos-aps2158-ch4u7-9b3def.pdf 982125
 saved 87702bos-aps2158-ch5u1-fdae4f.pdf 967073
 saved 87703bos-aps2158-ch5u2-275a0d.pdf 1101584
 saved 87704bos-aps2158-ch5u3-30159a.pdf 1076435
@@ -56,5 +22,39 @@ saved 87724bos-aps2158-ch11u2-9e2fea.pdf 1469989
 saved 87725bos-aps2158-ch12-0024e2.pdf 1506825
 saved 87726bos-aps2158-ch13-ce93a4.pdf 1785396
 saved 87727bos-aps2158-ch14-4ccea5.pdf 1477032
+saved 88910bos-aps2801-m1-ch1-24a133.pdf 1178543
+saved 88911bos-aps2801-m1-ch2-f239df.pdf 1021230
+saved 88912bos-aps2801-m1-ch3-b9f0c5.pdf 1163437
+saved 88913bos-aps2801-m1-ch4u1-bcefc7.pdf 775136
+saved 88914bos-aps2801-m1-ch4u2-51457a.pdf 1076472
+saved 88915bos-aps2801-m1-ch4u3-a9426a.pdf 1458588
+saved 88916bos-aps2801-m1-ch4u4-d1a0ac.pdf 983293
+saved 88917bos-aps2801-m1-ch4u5-04ec50.pdf 764094
+saved 88918bos-aps2801-m1-ch4u6-62d8c2.pdf 553184
+saved 88919bos-aps2801-m1-ch4u7-d5031c.pdf 1049694
+saved 88921bos-aps2801-m2-ch5u1-f9de61.pdf 1600499
+saved 88922bos-aps2801-m2-ch5u2-716321.pdf 2061330
+saved 88923bos-aps2801-m2-ch5u3-fc909b.pdf 2531526
+saved 88924bos-aps2801-m2-ch5u4-adf91b.pdf 2078305
+saved 88925bos-aps2801-m2-ch5u5-e8f05d.pdf 1758658
+saved 88926bos-aps2801-m2-ch5u6-aa0cf9.pdf 1807106
+saved 88927bos-aps2801-m2-ch5u7-34fb6f.pdf 1937840
+saved 88928bos-aps2801-m2-ch6u1-fcc389.pdf 1680497
+saved 88929bos-aps2801-m2-ch6u2-69e618.pdf 1476773
+saved 88930bos-aps2801-m2-ch7u1-7cf1ed.pdf 1320369
+saved 88931bos-aps2801-m2-ch7u2-4e885b.pdf 1399230
+saved 88932bos-aps2801-m2-ch7u3-d2d167.pdf 1739499
+saved 88933bos-aps2801-m2-ch7u4-f045a0.pdf 1463824
+saved 88934bos-aps2801-m2-ch8u1-c9a930.pdf 2707236
+saved 88935bos-aps2801-m2-ch8u2-38a5dc.pdf 1563675
+saved 88946bos-aps2801-m2-ch9u2-4981f3.pdf 1449437
+saved 88947bos-aps2801-m2-ch10u1-b61561.pdf 2889646
+saved 88948bos-aps2801-m2-ch10u2-872aa3.pdf 1746311
+saved 88949bos-aps2801-m2-ch10u3-718495.pdf 1854353
+saved 89070bos-aps2801-m3-ch11u1-bff7d4.pdf 2574250
+saved 89071bos-aps2801-m3-ch11u2-98e405.pdf 2289692
+saved 89072bos-aps2801-m3-ch12-87420e.pdf 2532291
+saved 89073bos-aps2801-m3-ch13-d68161.pdf 3057610
+saved 89074bos-aps2801-m3-ch14-7673ab.pdf 2312118
 link-only items: 9
 announcements: 25 | new this run: 0
