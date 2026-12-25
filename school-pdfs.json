@@ -39,118 +39,126 @@
    "b": "keph2",
    "n": 1,
    "u": "https://ncert.nic.in/textbook/pdf/keph201.pdf"
-  }
- ],
- "SC_MA11": [
-  {
-   "b": "kemh1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/kemh101.pdf"
-  }
- ],
- "SC_PH12": [
-  {
-   "b": "leph1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/leph101.pdf"
   },
   {
-   "b": "leph1",
+   "b": "keph2",
    "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/leph102.pdf"
-  }
- ],
- "SC_MA12": [
-  {
-   "b": "lemh1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/lemh101.pdf"
-  }
- ],
- "SC_PS12": [
-  {
-   "b": "leps1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/leps101.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph202.pdf"
   },
   {
-   "b": "leps1",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/leps102.pdf"
-  },
-  {
-   "b": "leps1",
+   "b": "keph2",
    "n": 3,
-   "u": "https://ncert.nic.in/textbook/pdf/leps103.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph203.pdf"
   },
   {
-   "b": "leps1",
+   "b": "keph2",
    "n": 4,
-   "u": "https://ncert.nic.in/textbook/pdf/leps104.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph204.pdf"
   },
   {
-   "b": "leps1",
+   "b": "keph2",
    "n": 5,
-   "u": "https://ncert.nic.in/textbook/pdf/leps105.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph205.pdf"
   },
   {
-   "b": "leps1",
+   "b": "keph2",
    "n": 6,
-   "u": "https://ncert.nic.in/textbook/pdf/leps106.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph206.pdf"
   },
   {
-   "b": "leps1",
+   "b": "keph2",
    "n": 7,
-   "u": "https://ncert.nic.in/textbook/pdf/leps107.pdf"
-  },
-  {
-   "b": "leps2",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/leps201.pdf"
-  },
-  {
-   "b": "leps2",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/leps202.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/keph207.pdf"
   }
  ],
- "SC_AC12": [
+ "SC_CH11": [
   {
-   "b": "leac2",
+   "b": "kech1",
    "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/leac201.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/kech101.pdf"
+  }
+ ],
+ "SC_HS12": [
+  {
+   "b": "lehs1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lehs101.pdf"
   },
   {
-   "b": "leac2",
+   "b": "lehs1",
    "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/leac202.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lehs102.pdf"
+  }
+ ],
+ "SC_SO12": [
+  {
+   "b": "lesy2",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy201.pdf"
   },
   {
-   "b": "leac2",
+   "b": "lesy2",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy202.pdf"
+  },
+  {
+   "b": "lesy2",
    "n": 3,
-   "u": "https://ncert.nic.in/textbook/pdf/leac203.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lesy203.pdf"
   },
   {
-   "b": "leac2",
+   "b": "lesy2",
    "n": 4,
-   "u": "https://ncert.nic.in/textbook/pdf/leac204.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lesy204.pdf"
   },
   {
-   "b": "leac2",
+   "b": "lesy2",
    "n": 5,
-   "u": "https://ncert.nic.in/textbook/pdf/leac205.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lesy205.pdf"
   },
   {
-   "b": "leac2",
+   "b": "lesy2",
    "n": 6,
-   "u": "https://ncert.nic.in/textbook/pdf/leac206.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lesy206.pdf"
+  }
+ ],
+ "SC_HI11": [
+  {
+   "b": "khar1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/khar101.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/khar102.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/khar103.pdf"
+  },
+  {
+   "b": "khar1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/khar104.pdf"
   }
  ],
  "SC_BS12": [
   {
-   "b": "lebs1",
+   "b": "lebs2",
    "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/lebs101.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/lebs201.pdf"
+  },
+  {
+   "b": "lebs2",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/lebs202.pdf"
+  },
+  {
+   "b": "lebs2",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/lebs203.pdf"
   }
  ]
 }
