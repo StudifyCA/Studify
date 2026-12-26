@@ -19,12 +19,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       - name: Install
         working-directory: reels
         run: |
           npm install
           npx playwright install --with-deps chromium
           which ffmpeg || sudo apt-get install -y ffmpeg
+          pip install -q edge-tts
       - name: Build video
         working-directory: reels
         env:
