@@ -1,9 +1,10 @@
 // Posts reels/out/dayNN.mp4 to Instagram (Facebook Graph API with Page Token, resumable upload)
 const fs = require('fs'), path = require('path');
+const getVideo = require('./get_video');
 const R = __dirname, OUT = path.join(R, 'out');
 if (fs.existsSync(path.join(OUT, 'SKIP'))) { console.log('Skipped: no video today'); process.exit(0); }
 const day = +process.argv[2]; const nn = String(day).padStart(2, '0');
-const v = JSON.parse(fs.readFileSync(path.join(R, 'videos.json'), 'utf8')).find(x => x.day === day);
+const v = getVideo(day, R);
 const TOKEN = process.env.IG_TOKEN, ID = process.env.IG_USER_ID;
 if (!TOKEN || !ID || !v) throw new Error('Missing IG_TOKEN, IG_USER_ID or video entry');
 const base = 'https://graph.facebook.com/v21.0', sleep = ms => new Promise(r => setTimeout(r, ms));

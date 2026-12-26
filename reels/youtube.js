@@ -1,14 +1,15 @@
 // Uploads reels/out/dayNN.mp4 to YouTube as a Short (Data API v3, resumable upload)
 const fs=require('fs'),path=require('path');
+const getVideo=require('./get_video');
 const R=__dirname,OUT=path.join(R,'out');
 if(fs.existsSync(path.join(OUT,'SKIP'))){console.log('Skipped: no video today');process.exit(0);}
 const day=+process.argv[2];const nn=String(day).padStart(2,'0');
-const v=JSON.parse(fs.readFileSync(path.join(R,'videos.json'),'utf8')).find(x=>x.day===day);
+const v=getVideo(day,R);
 const {YT_CLIENT_ID:CID,YT_CLIENT_SECRET:CS,YT_REFRESH_TOKEN:RT}=process.env;
 if(!CID||!CS||!RT||!v)throw new Error('Missing YT secrets or video entry');
 const cap=String(v.caption||'');
 const tags=[...new Set((cap.match(/#[\w]+/g)||[]).map(t=>t.slice(1)))].slice(0,15);
-let title=String(v.title||cap.split('\n')[0].replace(/#[\w]+/g,'').trim()||('Studify CA Day '+day)).slice(0,90);
+let title=String(v.title||cap.split('\n')[0].replace(/#[\w]+/g,'').trim()||('Studify Day '+day)).slice(0,90);
 if(!/#shorts/i.test(title)&&title.length<=91)title+=' #Shorts';
 const desc=(cap+(/#shorts/i.test(cap)?'':'\n\n#Shorts')).slice(0,4900);
 async function j(url,opt){const r=await fetch(url,opt);const t=await r.text();if(!r.ok)throw new Error(r.status+' '+t);return {r,t};}
