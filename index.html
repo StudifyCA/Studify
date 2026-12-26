@@ -5037,18 +5037,24 @@ function lbCard2(){
   if(L.err)return h+'<div class="warnbox">Could not load the leaderboard.'+(L.msg?'<br><span class="mut">Reason: '+esc(L.msg)+'</span>':'')+'</div><div style="margin-top:8px"><button class="btn sec sm" data-act="lb2">Try again</button></div></div>';
   if(!L.joined){
     var mp=shareProfile(),nn=ui.lbNick!==undefined?ui.lbNick:String((mp&&mp.name)||'').split(' ')[0];
-    return h+'<div class="mut">Join to see your rank. Everyone sees only your <b>nickname</b>, study time and streak. Never your real name, email, chapters or marks. You can leave any time.</div><label>Nickname (2 to 20 characters)</label><input type="text" id="lb-nick" maxlength="20" value="'+esc(nn)+'"><div style="margin-top:8px"><button class="btn" data-act="lbjoin">Join leaderboard</button></div></div>';
+    return h+'<div class="mut">Join to see your rank. Only your accepted <b>partners</b> can see your name/nickname — strangers on Global only see <b>Rank #</b>, never your name or email. You can leave any time.</div><label>Nickname (shown only to your partners, 2–20 chars)</label><input type="text" id="lb-nick" maxlength="20" value="'+esc(nn)+'"><div style="margin-top:8px"><button class="btn" data-act="lbjoin">Join leaderboard</button></div></div>';
   }
   var sc=ui.lbs||'global',pr=ui.lbp||'week';
   h+='<div class="row" style="margin:6px 0">'+[['global','Global'],['friends','Friends']].map(function(x){return '<button class="btn '+(sc===x[0]?'':'sec')+' sm" data-act="lbs" data-ls="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
   h+='<div class="row" style="margin:6px 0">'+LBP.map(function(x){return '<button class="btn '+(pr===x[0]?'':'sec')+' sm" data-act="lbp" data-lp="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(sc==='global')h+='<div class="mut" style="font-size:12px;margin:4px 0 6px">Privacy on: strangers only see <b>Rank #</b>. Only your accepted partners can see your name.</div>';
   var rows=L.rows||[];
+  var lbLbl=function(r,idx){
+    if(r.me)return esc(r.nick||'You')+' (you)';
+    if(r.partner||sc==='friends')return esc(r.nick||'Partner');
+    return 'Rank #'+(r.rk||(idx+1));
+  };
   if(!rows.length)h+='<div class="mut" style="margin:10px 0">'+(sc==='friends'?'None of your partners has studied in this period, or they have not joined yet.':'Nobody has logged study time in this period yet. Be the first.')+'</div>';
   else{
     var med=['🥇','🥈','🥉'];
     h+='<div class="row" style="align-items:flex-end;gap:8px;margin:10px 0;flex-wrap:nowrap">'+[1,0,2].filter(function(i){return rows[i];}).map(function(i){var r=rows[i];
-      return '<div style="flex:1;min-width:0;text-align:center;padding:'+(i===0?'14px':'8px')+' 4px;border:1px solid '+(r.me?'var(--ac)':'var(--bd)')+';border-radius:12px"><div style="font-size:'+(i===0?28:22)+'px">'+med[i]+'</div><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.nick)+'</div><div>'+esc(lbFmt(r.m))+'</div><div class="mut">🔥 '+esc(r.s)+'</div></div>';}).join('')+'</div>';
-    rows.slice(3).forEach(function(r){h+='<div class="row sp"'+(r.me?' id="lb-me"':'')+' style="margin-top:6px;padding:4px 6px;border-radius:8px'+(r.me?';background:var(--bg2,rgba(99,102,241,.12))':'')+'"><span>'+esc(r.rk)+'. '+esc(r.nick)+(r.me?' (you)':'')+'</span><span><b>'+esc(lbFmt(r.m))+'</b> <span class="mut">🔥 '+esc(r.s)+'</span></span></div>';});
+      return '<div style="flex:1;min-width:0;text-align:center;padding:'+(i===0?'14px':'8px')+' 4px;border:1px solid '+(r.me?'var(--ac)':'var(--bd)')+';border-radius:12px"><div style="font-size:'+(i===0?28:22)+'px">'+med[i]+'</div><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+lbLbl(r,i)+'</div><div>'+esc(lbFmt(r.m))+'</div><div class="mut">🔥 '+esc(r.s)+'</div></div>';}).join('')+'</div>';
+    rows.slice(3).forEach(function(r,idx){h+='<div class="row sp"'+(r.me?' id="lb-me"':'')+' style="margin-top:6px;padding:4px 6px;border-radius:8px'+(r.me?';background:var(--bg2,rgba(99,102,241,.12))':'')+'"><span>'+esc(r.rk)+'. '+lbLbl(r,idx+3)+'</span><span><b>'+esc(lbFmt(r.m))+'</b> <span class="mut">🔥 '+esc(r.s)+'</span></span></div>';});
     if(rows.slice(0,3).some(function(r){return r.me;}))h=h.replace('<div class="row" style="align-items:flex-end','<div id="lb-me" class="row" style="align-items:flex-end');
   }
   if(L.me)h+='<div class="card" style="border-color:var(--ac);margin-top:10px"><div class="row sp"><span>Your rank <b>#'+esc(L.me.rk)+'</b> of '+esc(L.me.n)+'</span><span><b>'+esc(lbFmt(L.me.m))+'</b> <span class="mut">🔥 '+esc(L.me.s)+'</span></span></div><button class="btn sec sm" style="margin-top:6px" data-act="lbfind">Find me</button></div>';
