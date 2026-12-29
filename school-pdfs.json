@@ -76,139 +76,105 @@
    "b": "kech1",
    "n": 1,
    "u": "https://ncert.nic.in/textbook/pdf/kech101.pdf"
+  }
+ ],
+ "SC_PS12": [
+  {
+   "b": "leps1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/leps101.pdf"
   },
   {
-   "b": "kech1",
+   "b": "leps1",
    "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/kech102.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps102.pdf"
   },
   {
-   "b": "kech1",
+   "b": "leps1",
    "n": 3,
-   "u": "https://ncert.nic.in/textbook/pdf/kech103.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps103.pdf"
   },
   {
-   "b": "kech1",
+   "b": "leps1",
    "n": 4,
-   "u": "https://ncert.nic.in/textbook/pdf/kech104.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps104.pdf"
   },
   {
-   "b": "kech1",
+   "b": "leps1",
    "n": 5,
-   "u": "https://ncert.nic.in/textbook/pdf/kech105.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps105.pdf"
   },
   {
-   "b": "kech1",
+   "b": "leps1",
    "n": 6,
-   "u": "https://ncert.nic.in/textbook/pdf/kech106.pdf"
-  }
- ],
- "SC_MA11": [
-  {
-   "b": "kemh1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/kemh101.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps106.pdf"
   },
   {
-   "b": "kemh1",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/kemh102.pdf"
-  }
- ],
- "SC_CH12": [
-  {
-   "b": "lech1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/lech101.pdf"
-  },
-  {
-   "b": "lech1",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/lech102.pdf"
-  },
-  {
-   "b": "lech1",
-   "n": 3,
-   "u": "https://ncert.nic.in/textbook/pdf/lech103.pdf"
-  },
-  {
-   "b": "lech1",
-   "n": 4,
-   "u": "https://ncert.nic.in/textbook/pdf/lech104.pdf"
-  },
-  {
-   "b": "lech1",
-   "n": 5,
-   "u": "https://ncert.nic.in/textbook/pdf/lech105.pdf"
-  }
- ],
- "SC_AC11": [
-  {
-   "b": "keac2",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/keac201.pdf"
-  },
-  {
-   "b": "keac2",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/keac202.pdf"
-  }
- ],
- "SC_BS11": [
-  {
-   "b": "kebs1",
-   "n": 1,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs101.pdf"
-  },
-  {
-   "b": "kebs1",
-   "n": 2,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs102.pdf"
-  },
-  {
-   "b": "kebs1",
-   "n": 3,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs103.pdf"
-  },
-  {
-   "b": "kebs1",
-   "n": 4,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs104.pdf"
-  },
-  {
-   "b": "kebs1",
-   "n": 5,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs105.pdf"
-  },
-  {
-   "b": "kebs1",
-   "n": 6,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs106.pdf"
-  },
-  {
-   "b": "kebs1",
+   "b": "leps1",
    "n": 7,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs107.pdf"
+   "u": "https://ncert.nic.in/textbook/pdf/leps107.pdf"
   },
   {
-   "b": "kebs1",
-   "n": 8,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs108.pdf"
+   "b": "leps2",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/leps201.pdf"
   },
   {
-   "b": "kebs1",
-   "n": 9,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs109.pdf"
+   "b": "leps2",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/leps202.pdf"
   },
   {
-   "b": "kebs1",
-   "n": 10,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs110.pdf"
+   "b": "leps2",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/leps203.pdf"
   },
   {
-   "b": "kebs1",
-   "n": 11,
-   "u": "https://ncert.nic.in/textbook/pdf/kebs111.pdf"
+   "b": "leps2",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/leps204.pdf"
+  }
+ ],
+ "SC_SO12": [
+  {
+   "b": "lesy1",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy101.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 2,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy102.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 3,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy103.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 4,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy104.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 5,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy105.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 6,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy106.pdf"
+  },
+  {
+   "b": "lesy1",
+   "n": 7,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy107.pdf"
+  },
+  {
+   "b": "lesy2",
+   "n": 1,
+   "u": "https://ncert.nic.in/textbook/pdf/lesy201.pdf"
   }
  ]
 }
